@@ -1,0 +1,351 @@
+import React, { useState, useRef } from 'react';
+import { Trophy, Coins, Gift, Info, Zap, AlertCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useAuth } from '../hooks/useAuth';
+import { useWheelSpin } from '../hooks/useWheelSpin';
+import { useFiatCurrency } from '../hooks/useFiatCurrency';
+
+interface WheelSegment {
+  id: number;
+  label: string;
+  value: string;
+  color: string;
+}
+
+const SpinTheWheel: React.FC = () => {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const { eligibleDeposit, loading: depositLoading, error: depositError, spinWheel } = useWheelSpin(user?.id);
+  const { formatEur, formatFiat, formatUsd } = useFiatCurrency();
+  const formatDepositAmount = (amount: number) => {
+    if (eligibleDeposit?.currency === 'EUR') return formatEur(amount);
+    if (eligibleDeposit?.currency === 'USD') return formatUsd(amount);
+    return formatFiat(amount);
+  };
+  const [isSpinning, setIsSpinning] = useState(false);
+  const [rotation, setRotation] = useState(0);
+  const [result, setResult] = useState<WheelSegment | null>(null);
+  const [spinError, setSpinError] = useState<string | null>(null);
+  const wheelRef = useRef<HTMLDivElement>(null);
+
+  const segments: WheelSegment[] = [
+    { id: 1, label: '5%', value: '5', color: '#167d88' },
+    { id: 2, label: '10%', value: '10', color: '#2f8794' },
+    { id: 3, label: '20%', value: '20', color: '#4395a0' },
+    { id: 4, label: '❌', value: '0', color: '#738394' },
+    { id: 5, label: '50%', value: '50', color: '#58a2aa' },
+    { id: 6, label: '70%', value: '70', color: '#6cb0b5' },
+    { id: 7, label: '80%', value: '80', color: '#82bfc0' },
+    { id: 8, label: '100%', value: '100', color: '#9acecd' },
+  ];
+
+  const totalSegments = segments.length;
+  const segmentAngle = 360 / totalSegments;
+
+  const handleSpinWheel = async () => {
+    if (isSpinning || !eligibleDeposit) return;
+
+    setIsSpinning(true);
+    setResult(null);
+    setSpinError(null);
+
+    let winningSegment: WheelSegment;
+    try {
+      const outcome = await spinWheel();
+      const confirmedSegment = segments.find(segment => Number(segment.value) === outcome.percentage);
+      if (!confirmedSegment) throw new Error('The wheel returned an unsupported prize');
+      winningSegment = confirmedSegment;
+    } catch (error) {
+      console.error('Error processing spin:', error);
+      setSpinError(error instanceof Error ? error.message : 'Failed to process the spin. Please contact support.');
+      setIsSpinning(false);
+      return;
+    }
+
+    const fullRotations = 5 + Math.floor(Math.random() * 5);
+
+    const segmentIndex = segments.findIndex(s => s.id === winningSegment.id);
+    const segmentCenterAngle = (segmentIndex + 0.5) * segmentAngle;
+    const targetRotation = (360 - segmentCenterAngle) % 360;
+    const currentRotation = ((rotation % 360) + 360) % 360;
+    const rotationToTarget = (targetRotation - currentRotation + 360) % 360;
+    const finalRotation = rotation + (fullRotations * 360) + rotationToTarget;
+
+    setRotation(finalRotation);
+
+    setTimeout(() => {
+      setIsSpinning(false);
+      setResult(winningSegment);
+    }, 4000);
+  };
+
+  return (
+    <div className="trading-feature-page min-h-screen text-white">
+      <div className="w-full px-4 py-5 sm:px-5 sm:py-6 lg:px-6">
+        <div className="mb-5 border-b border-white/[0.08] pb-5">
+          <h1 className="text-xl font-semibold text-white sm:text-2xl">
+            {t('spinWheel.title')}
+          </h1>
+          <p className="mt-1 text-sm text-slate-400">
+            {t('spinWheel.subtitle')}
+          </p>
+        </div>
+
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] 2xl:grid-cols-[minmax(280px,1fr)_minmax(500px,1.3fr)_minmax(320px,1fr)]">
+          <div className="order-2 min-w-0 space-y-5 lg:col-start-2 lg:row-start-1 2xl:col-start-1">
+            <div className="app-surface-primary rounded-2xl p-6 border border-cyan-500/30">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center">
+                  <Info className="w-5 h-5 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-white">{t('spinWheel.howToPlay')}</h3>
+              </div>
+              <p className="text-slate-300 leading-relaxed">
+                {t('spinWheel.howToPlayDesc')}
+              </p>
+            </div>
+
+            <div className="app-surface-primary rounded-2xl p-6 border border-cyan-500/30">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center">
+                  <Coins className="w-5 h-5 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-white">
+                  {eligibleDeposit?.source_type === 'crm_grant' ? t('spinWheel.crmBonusSpin') : t('spinWheel.lastDeposit')}
+                </h3>
+              </div>
+              {depositLoading ? (
+                <div className="text-slate-400">{t('common.loading')}</div>
+              ) : eligibleDeposit ? (
+                <>
+                  <div className="text-3xl font-black text-cyan-400 mb-2">
+                    {formatDepositAmount(Number(eligibleDeposit.amount))}
+                  </div>
+                  <div className="text-sm text-slate-400">
+                    {t('spinWheel.potentialWin')}: <span className="text-cyan-400 font-bold">{formatDepositAmount(Number(eligibleDeposit.amount) * 0.05)} - {formatDepositAmount(Number(eligibleDeposit.amount))}</span>
+                  </div>
+                </>
+              ) : (
+                <div className="text-slate-400">
+                  {depositError || t('spinWheel.noEligibleDeposit') || 'No eligible spins. Make a deposit or contact support.'}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="order-1 flex min-w-0 flex-col items-center gap-5 rounded-xl border border-white/[0.08] bg-[#11151b] p-4 sm:p-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 2xl:col-start-2 2xl:row-span-1">
+          <div className="relative flex aspect-square w-full max-w-[520px] items-center justify-center">
+
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 z-20">
+              <div className="relative">
+                <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+                  <path
+                    d="M30 45 L15 15 L30 20 L45 15 Z"
+                    fill="url(#arrowGradient)"
+                    stroke="rgba(255, 255, 255, 0.8)"
+                    strokeWidth="2"
+                    filter="drop-shadow(0 4px 12px rgba(34, 211, 238, 0.8))"
+                  />
+                  <defs>
+                    <linearGradient id="arrowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#fbbf24" />
+                      <stop offset="50%" stopColor="#f59e0b" />
+                      <stop offset="100%" stopColor="#ea580c" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0" style={{
+                  background: 'radial-gradient(circle, rgba(251, 191, 36, 0.4) 0%, transparent 70%)',
+                  filter: 'blur(10px)',
+                }}></div>
+              </div>
+            </div>
+
+            <div className="relative w-[95%] h-[95%]">
+              <div className="absolute inset-0 rounded-full" style={{
+                background: 'radial-gradient(circle at 30% 30%, rgba(99, 102, 241, 0.58), rgba(139, 92, 246, 0.64), rgba(168, 85, 247, 0.56))',
+                boxShadow: '0 0 32px rgba(124, 58, 237, 0.18), inset 0 0 36px rgba(255, 255, 255, 0.06)',
+              }}>
+                <div className="absolute inset-2 rounded-full bg-gradient-to-br from-indigo-500/16 via-purple-500/16 to-fuchsia-500/14 backdrop-blur-sm border-4 border-cyan-500/50" style={{
+                  boxShadow: 'inset 0 0 40px rgba(34, 211, 238, 0.3)',
+                }}>
+
+                  <div
+                    ref={wheelRef}
+                    className="absolute inset-8 rounded-full overflow-hidden"
+                    style={{
+                      transform: `rotate(${rotation}deg)`,
+                      transition: isSpinning ? 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)' : 'none',
+                      boxShadow: 'inset 0 4px 20px rgba(0, 0, 0, 0.5)',
+                    }}
+                  >
+                    <svg className="w-full h-full" viewBox="0 0 100 100" style={{ transform: 'rotate(-90deg)' }}>
+                      {segments.map((segment, index) => {
+                        const startAngle = (index * 360) / totalSegments;
+                        const endAngle = ((index + 1) * 360) / totalSegments;
+                        const largeArcFlag = endAngle - startAngle > 180 ? 1 : 0;
+
+                        const startX = 50 + 50 * Math.cos((startAngle * Math.PI) / 180);
+                        const startY = 50 + 50 * Math.sin((startAngle * Math.PI) / 180);
+                        const endX = 50 + 50 * Math.cos((endAngle * Math.PI) / 180);
+                        const endY = 50 + 50 * Math.sin((endAngle * Math.PI) / 180);
+
+                        const midAngle = startAngle + (endAngle - startAngle) / 2;
+                        const textRadius = 32;
+                        const textX = 50 + textRadius * Math.cos((midAngle * Math.PI) / 180);
+                        const textY = 50 + textRadius * Math.sin((midAngle * Math.PI) / 180);
+
+                        return (
+                          <g key={segment.id}>
+                            <path
+                              d={`M 50 50 L ${startX} ${startY} A 50 50 0 ${largeArcFlag} 1 ${endX} ${endY} Z`}
+                              fill={segment.color}
+                              stroke="rgba(255, 255, 255, 0.15)"
+                              strokeWidth="0.3"
+                            />
+                            <text
+                              x={textX}
+                              y={textY}
+                              fill="white"
+                              fontSize="7"
+                              fontWeight="900"
+                              textAnchor="middle"
+                              dominantBaseline="middle"
+                              transform={`rotate(${midAngle + 90} ${textX} ${textY})`}
+                              style={{
+                                filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5))',
+                                paintOrder: 'stroke fill',
+                                stroke: 'rgba(0, 0, 0, 0.3)',
+                                strokeWidth: '0.5px',
+                              }}
+                            >
+                              {segment.label}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </svg>
+
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-20 w-20 rounded-full" style={{
+                      background: 'radial-gradient(circle at 30% 30%, #818cf8, #8b5cf6, #c026d3)',
+                      boxShadow: '0 0 18px rgba(124, 58, 237, 0.35), inset 0 0 16px rgba(255, 255, 255, 0.2)',
+                    }}>
+                      <div className="absolute inset-2 rounded-full bg-gradient-to-br from-purple-200/40 to-transparent"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {result && (
+            <div className="text-center">
+              <div className={`text-xl font-semibold ${
+                result.value === '0' ? 'text-red-400' : 'text-white'
+              }`}>
+                {result.value === '0' ? 'No Win - Try Again!' : `You Won ${result.label}!`}
+              </div>
+            </div>
+          )}
+
+          {!result && (
+            <div className="text-xl font-semibold text-white">
+              Spin to Win!
+            </div>
+          )}
+
+          {spinError && (
+            <div className="bg-red-500/20 border border-red-500/50 rounded-xl p-4 flex items-center gap-3">
+              <AlertCircle className="w-5 h-5 text-red-400" />
+              <p className="text-red-300">{spinError}</p>
+            </div>
+          )}
+
+          {!eligibleDeposit && !depositLoading && (
+            <div className="bg-yellow-500/20 border border-yellow-500/50 rounded-xl p-4 flex items-center gap-3">
+              <AlertCircle className="w-5 h-5 text-yellow-400" />
+              <p className="text-yellow-300">
+                {depositError || t('spinWheel.noEligibleDeposit') || 'Make a deposit or wait for a CRM bonus spin.'}
+              </p>
+            </div>
+          )}
+
+          <button
+            onClick={handleSpinWheel}
+            disabled={isSpinning || !eligibleDeposit || depositLoading}
+            className="app-action-primary rounded-lg px-8 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed"
+          >
+            <span>{isSpinning ? `${t('common.loading')}` : t('spinWheel.spinButton')}</span>
+          </button>
+        </div>
+
+        <div className="order-3 min-w-0 space-y-5 lg:col-start-2 lg:row-start-2 2xl:col-start-3 2xl:row-start-1">
+          <div className="app-surface-primary rounded-2xl p-6 border border-cyan-500/30">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center">
+                <Gift className="w-5 h-5 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-white">{t('spinWheel.prizes')}</h3>
+            </div>
+            <p className="text-slate-300 mb-4">
+              {t('spinWheel.prizesDesc')}
+            </p>
+            <div className="space-y-2">
+              {[
+                { percent: '100%', color: 'from-purple-500 to-fuchsia-500' },
+                { percent: '80%', color: 'from-indigo-500 to-purple-500' },
+                { percent: '70%', color: 'from-indigo-500 to-purple-600' },
+                { percent: '50%', color: 'from-purple-500 to-fuchsia-500' },
+                { percent: '20%', color: 'from-indigo-400 to-purple-500' },
+                { percent: '10%', color: 'from-purple-400 to-fuchsia-500' },
+                { percent: '5%', color: 'from-indigo-400 to-purple-400' },
+              ].map((prize) => (
+                <div key={prize.percent} className="flex items-center gap-3 p-2 rounded-lg bg-gradient-to-br from-indigo-500/10 via-purple-500/12 to-fuchsia-500/12">
+                  <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${prize.color} flex items-center justify-center shadow-lg`}>
+                    <Zap className="w-4 h-4 text-white" />
+                  </div>
+                  <span className="text-white font-bold">{prize.percent}</span>
+                  <span className="text-slate-400 ml-auto">
+                    {eligibleDeposit ? formatDepositAmount((Number(eligibleDeposit.amount) * parseInt(prize.percent)) / 100) : '-'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="app-surface-primary rounded-2xl p-6 border border-cyan-500/30">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center">
+                <Trophy className="w-5 h-5 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-white">{t('spinWheel.rulesTitle')}</h3>
+            </div>
+            <ul className="space-y-3 text-slate-300">
+              <li className="flex items-start gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-purple-400 mt-2 flex-shrink-0"></div>
+                <span>{t('spinWheel.rule1')}</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-purple-400 mt-2 flex-shrink-0"></div>
+                <span>{t('spinWheel.rule2')}</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-purple-400 mt-2 flex-shrink-0"></div>
+                <span>{t('spinWheel.rule3')}</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-purple-400 mt-2 flex-shrink-0"></div>
+                <span>{t('spinWheel.rule4')}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      </div>
+
+    </div>
+  );
+};
+
+export default SpinTheWheel;
+

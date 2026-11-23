@@ -1,0 +1,272 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Bitcoin, Eye, EyeOff, TrendingUp, TrendingDown, Info, Search, Euro, DollarSign } from 'lucide-react';
+import { DatabaseUserAsset } from '../hooks/useDatabase';
+import { useBybitData } from '../contexts/BybitDataContext';
+import { useFiatCurrency } from '../hooks/useFiatCurrency';
+
+interface CryptoHoldingsProps {
+  usdtBalance: number;
+  usdBalance: number;
+  btcBalance: number;
+  currentBtcPrice: number;
+  userAssets?: DatabaseUserAsset[];
+}
+
+interface CryptoAsset {
+  symbol: string;
+  name: string;
+  icon: React.ReactNode;
+  balance: number;
+  usdValue: number;
+  change24h?: number;
+}
+
+const CryptoHoldings: React.FC<CryptoHoldingsProps> = ({
+  usdtBalance,
+  usdBalance,
+  btcBalance,
+  userAssets = []
+}) => {
+  const { t } = useTranslation();
+  const { code, convertUsdToEur, formatFiat } = useFiatCurrency();
+  const { getCryptoDataBySymbol } = useBybitData();
+  const [showBalances, setShowBalances] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [cryptoAssets, setCryptoAssets] = useState<CryptoAsset[]>([]);
+  const [totalValue, setTotalValue] = useState(0);
+  const [totalChange, setTotalChange] = useState(0);
+
+  // Use the USD value of the stored Twelve Data quote for portfolio accounting.
+  const getPriceForSymbol = useCallback((symbol: string): number => {
+    return getCryptoDataBySymbol(symbol === 'USDT' ? 'USDTUSD' : `${symbol}USDT`)?.price_usd || 0;
+  }, [getCryptoDataBySymbol]);
+
+  // Initialize assets with all holdings
+  useEffect(() => {
+    const assetList: CryptoAsset[] = [];
+    let portfolioValue = 0;
+    let weightedChange = 0;
+    
+    // The historical usdt_balance column is the internal fiat ledger; present it as EUR.
+    if (usdtBalance > 0) {
+      assetList.push({
+        symbol: 'EUR',
+        name: 'Euro',
+        icon: <Euro size={20} className="text-green-400" />,
+        balance: convertUsdToEur(usdtBalance),
+        usdValue: usdtBalance,
+        change24h: 0
+      });
+      portfolioValue += usdtBalance;
+    }
+
+    if (usdBalance > 0) {
+      assetList.push({
+        symbol: 'USD', name: 'US Dollar',
+        icon: <DollarSign size={20} className="text-emerald-400" />,
+        balance: usdBalance, usdValue: usdBalance, change24h: 0,
+      });
+      portfolioValue += usdBalance;
+    }
+    
+    // Add BTC if balance > 0
+    if (btcBalance > 0) {
+      const btcPrice = getPriceForSymbol('BTC');
+      const btcValue = btcBalance * btcPrice;
+      const btcMarketData = getCryptoDataBySymbol('BTCUSDT');
+      const btcChangePercentage = btcMarketData?.change_24h || 0;
+      const btcValueChange = btcValue * (btcChangePercentage / 100);
+
+      assetList.push({
+        symbol: 'BTC',
+        name: 'Bitcoin',
+        icon: <Bitcoin size={20} className="text-orange-400" />,
+        balance: btcBalance,
+        usdValue: btcValue,
+        change24h: btcChangePercentage,
+      });
+
+      portfolioValue += btcValue;
+      weightedChange += btcValueChange;
+    }
+    
+    // Add other assets if they have a balance > 0
+    const allAssets = userAssets;
+    // Create a Map to deduplicate assets by symbol
+    const assetMap = new Map();
+    allAssets.forEach(asset => {
+      // Skip BTC and USDT as they're already handled above
+      if (asset.asset_symbol === 'BTC' || asset.asset_symbol === 'USDT') return;
+      
+      // If we already have this asset, use the one with higher balance
+      if (assetMap.has(asset.asset_symbol)) {
+        const existing = assetMap.get(asset.asset_symbol);
+        if (asset.balance > existing.balance) {
+          assetMap.set(asset.asset_symbol, asset);
+        }
+      } else {
+        assetMap.set(asset.asset_symbol, asset);
+      }
+    });
+    
+    // Process the deduplicated assets
+    Array.from(assetMap.values()).forEach(asset => {
+      if (asset.balance > 0) {
+        // Get price using multi-strategy lookup
+        const price = getPriceForSymbol(asset.asset_symbol);
+        const assetMarketData = getCryptoDataBySymbol(`${asset.asset_symbol}USDT`);
+        const changePercentage = assetMarketData?.change_24h || 0;
+
+        if (price > 0) {
+          const usdValue = asset.balance * price;
+          const valueChange = usdValue * (changePercentage / 100);
+
+          assetList.push({
+            symbol: asset.asset_symbol,
+            name: asset.asset_symbol, // We could improve this with a name lookup
+            icon: <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-500/20 text-xs font-bold text-blue-400">
+              {asset.asset_symbol.substring(0, 2)}
+            </div>,
+            balance: asset.balance,
+            usdValue,
+            change24h: changePercentage
+          });
+
+          portfolioValue += usdValue;
+          weightedChange += valueChange;
+        }
+      }
+    });
+    
+    // Calculate total change percentage
+    const totalChangePercentage = portfolioValue > 0 ? (weightedChange / portfolioValue) * 100 : 0;
+    
+    setCryptoAssets(assetList);
+    setTotalValue(portfolioValue);
+    setTotalChange(totalChangePercentage);
+  }, [usdtBalance, usdBalance, btcBalance, userAssets, getPriceForSymbol, getCryptoDataBySymbol, convertUsdToEur]);
+
+  // Filter assets based on search term
+  const filteredAssets = cryptoAssets.filter(asset => {
+    if (!searchTerm) return true;
+    const term = searchTerm.toLowerCase();
+    return (
+      asset.symbol.toLowerCase().includes(term) ||
+      asset.name.toLowerCase().includes(term)
+    );
+  });
+
+  return (
+    <div className="space-y-6">
+      {/* Total Portfolio Value */}
+      <div className="app-surface-primary rounded-2xl p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            {code === 'EUR' ? <Euro size={20} className="text-green-400" /> : <DollarSign size={20} className="text-emerald-400" />}
+            {t('wallet.totalPortfolioValue')}
+          </h3>
+          <button
+            onClick={() => setShowBalances(!showBalances)}
+            className="text-slate-400 hover:text-white transition-colors"
+          >
+            {showBalances ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
+        <div className="text-3xl font-bold text-white mb-2">
+          {showBalances 
+            ? formatFiat(totalValue)
+            : '••••••'}
+        </div>
+        <div className={`text-sm flex items-center gap-1 ${totalChange >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+          {totalChange >= 0 ? (
+            <TrendingUp size={14} />
+          ) : (
+            <TrendingDown size={14} />
+          )}
+          {totalChange >= 0 ? '+' : ''}{totalChange.toFixed(2)}% ({t('wallet.24h')})
+        </div>
+      </div>
+
+      {/* Crypto Holdings */}
+      <div className="app-surface-primary rounded-2xl p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-lg font-semibold">{t('wallet.cryptoHoldings')}</h3>
+          <div className="text-xs text-slate-400 bg-slate-700/50 px-3 py-1 rounded-full">
+            {cryptoAssets.length} {t('wallet.assets')}
+          </div>
+        </div>
+
+        {/* Search */}
+        <div className="relative mb-4">
+          <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder={t('wallet.searchAssets')}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full bg-slate-700/50 text-white pl-10 pr-4 py-2 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-1 focus:ring-blue-500/50 text-sm"
+          />
+        </div>
+
+        <div className="space-y-4">
+          {filteredAssets.map((asset) => (
+            <div 
+              key={asset.symbol}
+              className="flex items-center justify-between p-4 bg-slate-700/30 rounded-xl hover:bg-slate-700/50 transition-all duration-300"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-700/50">
+                  {asset.icon}
+                </div>
+                <div>
+                  <div className="font-medium text-white">{asset.name}</div>
+                  <div className="text-sm text-slate-400">{asset.symbol}</div>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="font-bold text-white">
+                  {showBalances ? asset.balance.toFixed(['EUR', 'USD'].includes(asset.symbol) ? 2 : 6) : '••••••'}
+                </div>
+                <div className="flex items-center justify-end gap-1 text-sm">
+                  <span className="text-slate-400">
+                    {showBalances ? formatFiat(asset.usdValue) : '••••••'}
+                  </span>
+                  {asset.change24h !== undefined && asset.change24h !== 0 && (
+                    <span className={`flex items-center ${asset.change24h >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                      {asset.change24h >= 0 ? (
+                        <TrendingUp size={12} className="mr-1" />
+                      ) : (
+                        <TrendingDown size={12} className="mr-1" />
+                      )}
+                      {asset.change24h >= 0 ? '+' : ''}{asset.change24h.toFixed(2)}%
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {filteredAssets.length === 0 && (
+            <div className="text-center py-8 text-slate-400">
+              {t('wallet.noAssetsFound', { searchTerm })}
+            </div>
+          )}
+        </div>
+
+        {/* Info Message */}
+        <div className="mt-6 bg-blue-500/10 border border-blue-500/30 rounded-xl p-4 flex items-start gap-3">
+          <Info size={18} className="text-blue-400 mt-0.5 flex-shrink-0" />
+          <div>
+            <p className="text-blue-400 text-sm font-medium">{t('wallet.aboutCryptoHoldings')}</p>
+            <p className="text-slate-300 text-xs mt-1">
+              {t('wallet.aboutCryptoHoldingsDescription')}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CryptoHoldings;

@@ -1,0 +1,113 @@
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Line } from 'react-chartjs-2';
+import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, type ChartOptions } from 'chart.js';
+import { ArrowDown, ArrowUp, ArrowUpDown, BarChart3 as ChartNoAxesColumn, CandlestickChart, ChevronLeft, ChevronRight, MonitorDown, MonitorUp, Repeat2, UserRound, Wallet, Sparkles } from 'lucide-react';
+import type { User } from '@supabase/supabase-js';
+import type { TradingMode } from '../App';
+import { useFuturesTrading } from '../hooks/useFuturesTrading';
+import { useFiatCurrency, type DisplayCurrency } from '../hooks/useFiatCurrency';
+import { useAppearance } from '../hooks/useAppearance';
+import { getChartLabelColor } from '../utils/chartTheme';
+import AppSelect from './AppSelect';
+import { supabase } from '../lib/supabaseClient';
+
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
+interface Props {
+  balancesReady?: boolean;
+  marginReady?: boolean;
+  user: User;
+  usdtBalance: number;
+  usdBalance: number;
+  pnl: number;
+  usedMargin: number;
+  availableMargin: number;
+  tier: string;
+  onNavigate: (mode: TradingMode) => void;
+  onWalletAction: (action: 'overview' | 'deposit' | 'withdraw' | 'transactions', currency?: DisplayCurrency) => void;
+  children?: ReactNode;
+}
+const dateValue = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+export default function AccountDashboard({ balancesReady = true, marginReady = true, user, usdtBalance, usdBalance, pnl, usedMargin, availableMargin, tier, onNavigate, onWalletAction, children }: Props) {
+  const { code, setCurrency, formatFiat, formatEur, formatUsd, convertUsdToEur, convertUsdToDisplay } = useFiatCurrency();
+  const { appearance } = useAppearance();
+  const { positionHistory, loadPositionHistory, error, loading } = useFuturesTrading();
+  const [clientId, setClientId] = useState<string>(user.user_metadata?.client_id || '');
+  useEffect(() => {
+    let active = true;
+    void supabase.rpc('get_my_client_onboarding').then(({ data, error: accountError }) => {
+      if (active && !accountError && data?.profile?.client_id) setClientId(data.profile.client_id);
+    });
+    return () => { active = false; };
+  }, [user.id]);
+  const [account, setAccount] = useState('all');
+  const [interval, setInterval] = useState('daily');
+  const [start, setStart] = useState(() => { const date = new Date(); date.setDate(date.getDate() - 30); return dateValue(date); });
+  const [end, setEnd] = useState(() => dateValue(new Date()));
+  useEffect(() => { void loadPositionHistory(); }, [loadPositionHistory]);
+  const name = user.user_metadata?.first_name || user.user_metadata?.full_name?.split(' ')[0] || user.email?.split('@')[0] || 'Client';
+  const dateError = start > end;
+  const trades = useMemo(() => positionHistory.filter(trade => {
+    const day = dateValue(new Date(trade.closeTime));
+    return !dateError && account !== 'usd' && day >= start && day <= end;
+  }), [positionHistory, account, start, end, dateError]);
+  const winning = trades.filter(trade => trade.pnl > 0).length;
+  const losing = trades.filter(trade => trade.pnl < 0).length;
+  const profit = trades.reduce((total, trade) => total + trade.pnl, 0);
+  const hitRate = trades.length ? Math.round(winning / trades.length * 100) : 0;
+  const chartData = useMemo(() => {
+    const buckets = new Map<string, number>();
+    const day = new Date(`${start}T12:00:00`);
+    const last = new Date(`${end}T12:00:00`);
+    let count = 0;
+    while (day <= last && count++ < 3700) {
+      const bucket = new Date(day);
+      if (interval === 'weekly') bucket.setDate(bucket.getDate() - (bucket.getDay() + 6) % 7);
+      if (interval === 'monthly') bucket.setDate(1);
+      buckets.set(dateValue(bucket), 0);
+      day.setDate(day.getDate() + 1);
+    }
+    trades.forEach(trade => {
+      const date = new Date(trade.closeTime);
+      if (interval === 'weekly') date.setDate(date.getDate() - (date.getDay() + 6) % 7);
+      if (interval === 'monthly') date.setDate(1);
+      const key = dateValue(date);
+      buckets.set(key, (buckets.get(key) || 0) + convertUsdToDisplay(trade.pnl));
+    });
+    const entries = [...buckets.entries()].sort(([a], [b]) => a.localeCompare(b));
+    return { labels: entries.map(([day]) => new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })), datasets: [{ label: `Profit / Loss (${code})`, data: trades.length ? entries.map(([, value]) => value) : entries.map(() => null), borderColor: '#157d88', backgroundColor: 'rgba(21,125,136,0.06)', fill: true, pointRadius: 0, borderWidth: 1.7, tension: 0.15 }] };
+  }, [trades, start, end, interval, convertUsdToDisplay, code]);
+  const options: ChartOptions<'line'> = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: appearance === 'light' ? '#d8deec' : '#263345' }, ticks: { color: getChartLabelColor, maxTicksLimit: 8, maxRotation: 0, font: { size: 11 } }, border: { display: false } }, y: { grid: { color: appearance === 'light' ? '#d8deec' : '#263345' }, ticks: { color: getChartLabelColor, maxTicksLimit: 6, font: { size: 11 } }, border: { display: false }, ...(trades.length ? {} : { min: 0, max: 1 }) } } };
+  const movePeriod = (direction: number) => {
+    const from = new Date(`${start}T12:00:00`); const to = new Date(`${end}T12:00:00`);
+    const days = Math.max(1, Math.round((to.getTime() - from.getTime()) / 86400000) + 1);
+    from.setDate(from.getDate() + days * direction); to.setDate(to.getDate() + days * direction);
+    setStart(dateValue(from)); setEnd(dateValue(to));
+  };
+  const quickAccess = [
+    { label: 'Web Trader', description: 'Open Web Trader and start trading now', icon: CandlestickChart, color: 'green', action: () => onNavigate('cfd') },
+    { label: 'Profile', description: 'View profile information and personal documents', icon: UserRound, color: 'blue', action: () => onNavigate('profile') },
+    { label: 'Transactions', description: 'Track all of your transactions in one place', icon: Repeat2, color: 'purple', action: () => onWalletAction('transactions') },
+    { label: 'Account Types', description: 'View your trading account details', icon: Wallet, color: 'orange', action: () => onNavigate('profile') },
+    { label: 'Positions', description: 'Access an overview of all your positions', icon: ChartNoAxesColumn, color: 'yellow', action: () => onNavigate('futures') },
+  ];
+  return <div className="account-dashboard">
+    <div className="dashboard-welcome"><div><h1>Welcome, {name}</h1><span className="dashboard-client-id" title={clientId || user.id}>{clientId || `${user.id.slice(0, 16).toUpperCase()}...`}</span><span className="dashboard-tier">{tier}</span></div><div className="dashboard-funding"><button type="button" className="ref-button ref-button-primary" disabled={!balancesReady} onClick={() => onWalletAction('deposit')}><MonitorDown size={18} />Deposit</button><button type="button" className="ref-button ref-button-quiet" disabled={!balancesReady || !marginReady} onClick={() => onWalletAction('withdraw')}><MonitorUp size={18} />Withdraw</button></div></div>
+    <section className="dashboard-statistics" aria-label="Trading statistics">
+      <div className="dashboard-statistics-left">
+        <div className="dashboard-filters"><label>Select account<AppSelect aria-label="Statistics account" className="ref-select" value={account} onChange={event => setAccount(event.target.value)}><option value="all">All accounts</option><option value="trading">Trading account</option><option value="usd">USD cash account</option></AppSelect></label><div><span className="ref-field-label">Pick a date</span><div className="dashboard-date-range"><input aria-label="Start date" type="date" value={start} max={end} onChange={event => { if (event.target.value) setStart(event.target.value); }} /><span>–</span><input aria-label="End date" type="date" value={end} min={start} onChange={event => { if (event.target.value) setEnd(event.target.value); }} /></div></div><label>Currency<AppSelect aria-label="Dashboard currency" className="ref-select" value={code} onChange={event => setCurrency(event.target.value as DisplayCurrency)}><option value="EUR">EUR</option><option value="USD">USD</option></AppSelect></label></div>
+        <span className="dashboard-period">{new Date(`${start}T12:00:00`).toLocaleDateString('en-GB')} – {new Date(`${end}T12:00:00`).toLocaleDateString('en-GB')}</span>
+        <h2>Statistics</h2>
+        {error && <p role="alert" className="ref-negative">Trade statistics could not be loaded. <button type="button" onClick={() => void loadPositionHistory()}>Try again</button></p>}
+        {dateError && <p role="alert" className="ref-negative">The start date must be before the end date.</p>}
+        <div className="dashboard-stat-cards"><div className="dashboard-stat-total"><div className="dashboard-hit-rate" style={{ background: `conic-gradient(#177f89 ${hitRate}%, var(--ref-line) 0)` }}><div><strong>{hitRate}%</strong><span>Hit rate</span></div></div><div className="dashboard-stat-count"><ArrowUpDown size={30} /><strong>{loading ? '…' : trades.length}</strong><span>Total trades</span></div></div><div className="dashboard-stat-card is-winning"><ArrowUp size={32} strokeWidth={1.3} /><strong>{loading ? '…' : winning}</strong><span>Winning trades</span></div><div className="dashboard-stat-card is-losing"><ArrowDown size={32} strokeWidth={1.3} /><strong>{loading ? '…' : losing}</strong><span>Losing trades</span></div><div className="dashboard-stat-card is-profit"><ChartNoAxesColumn size={32} strokeWidth={1.3} /><strong>{formatFiat(profit)}</strong><span>Total Profit</span></div></div>
+      </div>
+      <div className="dashboard-pnl"><div className="dashboard-section-heading"><h2>Profit & Loss</h2><div><button type="button" className="ref-icon-button" aria-label="Previous period" onClick={() => movePeriod(-1)} disabled={dateError}><ChevronLeft size={16} /></button><button type="button" className="ref-icon-button" aria-label="Next period" onClick={() => movePeriod(1)} disabled={dateError}><ChevronRight size={16} /></button><AppSelect aria-label="Profit and loss interval" value={interval} onChange={event => setInterval(event.target.value)} className="ref-select"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></AppSelect></div></div><div className="dashboard-pnl-chart"><Line data={chartData} options={options} />{!trades.length && <p>{loading ? 'Loading trades…' : error ? 'Trade data unavailable' : 'No closed trades in this period'}</p>}</div></div>
+    </section>
+    <div className="dashboard-bottom-grid"><section><div className="dashboard-section-heading"><h2>Trading Accounts</h2><button type="button" className="ref-button ref-button-primary" onClick={() => onWalletAction('overview')}>Manage accounts</button></div><div className="dashboard-account-cards">{(['EUR', 'USD'] as const).map(currency => {
+      const balance = !balancesReady ? '--' : currency === 'EUR' ? formatEur(convertUsdToEur(usdtBalance)) : formatUsd(usdBalance);
+      const display = (value: number) => !balancesReady || !marginReady ? '--' : currency === 'EUR' ? formatEur(convertUsdToEur(value)) : formatUsd(value);
+      return <article key={currency} className="dashboard-account"><div className="dashboard-account-header"><div><button type="button" className="dashboard-account-name" onClick={() => { setCurrency(currency); onWalletAction('overview', currency); }}>{currency} Account</button><span className="ref-live-badge">{balancesReady ? 'Live' : 'Not set up'}</span></div><div className="dashboard-account-actions"><button type="button" className="ref-button ref-button-dark" onClick={() => onNavigate('robot')}><Sparkles size={17} />AI Trading</button><button type="button" className="ref-button ref-button-primary" disabled={!balancesReady} onClick={() => onWalletAction('deposit', currency)}><MonitorDown size={17} />Deposit</button><button type="button" className="ref-button ref-button-quiet" disabled={!balancesReady || !marginReady} onClick={() => onWalletAction('withdraw', currency)}><MonitorUp size={17} />Withdraw</button></div></div><strong className="dashboard-account-balance">{balance}</strong><span className="ref-muted">Balance</span><dl className="dashboard-account-metrics"><div><dd>{currency === 'EUR' ? display(usdtBalance + pnl) : balance}</dd><dt>Equity</dt></div><div><dd>{currency === 'EUR' ? display(availableMargin) : balance}</dd><dt>Free margin</dt></div><div><dd>{currency === 'EUR' ? display(pnl) : '—'}</dd><dt>Profit/Loss</dt></div><div><dd>{currency === 'EUR' ? display(usedMargin) : '—'}</dd><dt>Used margin</dt></div><div><dd className="ref-positive">{balancesReady && marginReady && currency === 'EUR' && usedMargin > 0 ? `${((usdtBalance + pnl) / usedMargin * 100).toFixed(2)}%` : '—'}</dd><dt>Margin Level</dt></div></dl></article>;
+    })}</div></section><section><div className="dashboard-section-heading"><h2>Quick Access</h2></div><div className="dashboard-quick-access">{quickAccess.map(({ label, description, icon: Icon, color, action }) => <button type="button" key={label} onClick={action}><span className={`dashboard-quick-icon is-${color}`}><Icon size={24} strokeWidth={1.3} /></span><span><strong>{label}</strong><small>{description}</small></span></button>)}</div></section></div>
+    {children && <details className="dashboard-insights"><summary>Market overview, activity and portfolio insights</summary>{children}</details>}
+  </div>;
+}
