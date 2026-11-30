@@ -1,5 +1,5 @@
 import { translate, useLocale } from '../lib/localization';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import CaseNumberLabel from './CaseNumberLabel';
 import { Line } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, type ChartOptions } from 'chart.js';
@@ -26,10 +26,9 @@ interface Props {
   tier: string;
   onNavigate: (mode: TradingMode) => void;
   onWalletAction: (action: 'overview' | 'deposit' | 'withdraw' | 'transactions', currency?: DisplayCurrency) => void;
-  children?: ReactNode;
 }
 const dateValue = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-export default function AccountDashboard({ balancesReady = true, marginReady = true, user, usdtBalance, usdBalance, pnl, usedMargin, availableMargin, tier, onNavigate, onWalletAction, children }: Props) {
+export default function AccountDashboard({ balancesReady = true, marginReady = true, user, usdtBalance, usdBalance, pnl, usedMargin, availableMargin, tier, onNavigate, onWalletAction }: Props) {
   const locale = useLocale();
   const { code, setCurrency, formatFiat, formatEur, formatUsd, convertUsdToEur, convertUsdToDisplay } = useFiatCurrency();
   const { appearance } = useAppearance();
@@ -115,6 +114,5 @@ export default function AccountDashboard({ balancesReady = true, marginReady = t
       const display = (value: number) => !balancesReady || !marginReady ? '--' : currency === 'EUR' ? formatEur(convertUsdToEur(value)) : formatUsd(value);
       return <article key={currency} className="dashboard-account"><div className="dashboard-account-header"><div><button type="button" className="dashboard-account-name" onClick={() => { setCurrency(currency); onWalletAction('overview', currency); }}>{translate(currency)} {translate(" Account")}</button><span className="ref-live-badge">{translate(balancesReady ? 'Live' : 'Not set up')}</span></div><div className="dashboard-account-actions"><button type="button" className="ref-button ref-button-dark" onClick={() => onNavigate('robot')}><Sparkles size={17} />{translate("AI Trading")}</button><button type="button" className="ref-button ref-button-primary" disabled={!balancesReady} onClick={() => onWalletAction('deposit', currency)}><MonitorDown size={17} />{translate("Deposit")}</button><button type="button" className="ref-button ref-button-quiet" disabled={!balancesReady || !marginReady} onClick={() => onWalletAction('withdraw', currency)}><MonitorUp size={17} />{translate("Withdraw")}</button></div></div><strong className="dashboard-account-balance">{translate(balance)}</strong><span className="ref-muted">{translate("Balance")}</span><dl className="dashboard-account-metrics"><div><dd>{translate(currency === 'EUR' ? display(usdtBalance + pnl) : balance)}</dd><dt>{translate("Equity")}</dt></div><div><dd>{translate(currency === 'EUR' ? display(availableMargin) : balance)}</dd><dt>{translate("Free margin")}</dt></div><div><dd>{translate(currency === 'EUR' ? display(pnl) : '—')}</dd><dt>{translate("Profit/Loss")}</dt></div><div><dd>{translate(currency === 'EUR' ? display(usedMargin) : '—')}</dd><dt>{translate("Used margin")}</dt></div><div><dd className="ref-positive">{balancesReady && marginReady && currency === 'EUR' && usedMargin > 0 ? `${((usdtBalance + pnl) / usedMargin * 100).toFixed(2)}%` : '—'}</dd><dt>{translate("Margin Level")}</dt></div></dl></article>;
     })}</div></section><section><div className="dashboard-section-heading"><h2>{translate("Quick Access")}</h2></div><div className="dashboard-quick-access">{quickAccess.map(({ label, description, icon: Icon, color, action }) => <button type="button" key={label} onClick={action}><span className={`dashboard-quick-icon is-${color}`}><Icon size={24} strokeWidth={1.3} /></span><span><strong>{translate(label)}</strong><small>{translate(description)}</small></span></button>)}</div></section></div>
-    {children && <details className="dashboard-insights"><summary>{translate("Market overview, activity and portfolio insights")}</summary>{translate(children)}</details>}
   </div>;
 }

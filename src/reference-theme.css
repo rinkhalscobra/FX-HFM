@@ -193,8 +193,6 @@ button:disabled { cursor: not-allowed; }
 .dashboard-quick-icon.is-purple { color: #b36cff; background: #f7f0ff; }
 .dashboard-quick-icon.is-orange { color: #ff9769; background: #fff6ef; }
 .dashboard-quick-icon.is-yellow { color: #c6d800; background: #fffef0; }
-.dashboard-insights { margin-top: 30px; border-top: 1px solid var(--ref-line); }
-.dashboard-insights summary { padding: 18px 0; color: var(--ref-muted); font-size: 12px; cursor: pointer; }
 
 /* Two-column terminal: chart and positions at left, markets and ticket at right. */
 .trading-account-bar { min-height: 66px; display: flex; align-items: center; gap: 18px; padding: 8px 12px; border-bottom: 1px solid var(--ref-line); background: var(--ref-surface); color: var(--ref-ink); }

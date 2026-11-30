@@ -27,7 +27,6 @@ import ProfilePage from './components/ProfilePage';
 import OrderBook from './components/OrderBook';
 import PairDetailsPanel from './components/PairDetailsPanel';
 import StakingPage from './pages/StakingPage';
-import HomePage from './pages/HomePage';
 import LandingPage from './pages/LandingPage';
 import MarketingInfoPage from './pages/MarketingInfoPage';
 import MarketingRoutePage from './pages/MarketingRoutePage';
@@ -107,7 +106,6 @@ function AppContent() {
     fetchTransactions,
     userStakes,
     addUserStake,
-    newsItems,
     portfolioSnapshots,
     createPortfolioSnapshot,
     fetchPortfolioSnapshots,
@@ -625,18 +623,7 @@ const handleUpdatePassword = async (newPassword: string) => {
                   <main className="workspace-main">
                     {(balancesLoading || balancesError) && <div role="status" className="mx-4 my-3 flex flex-wrap items-center justify-between gap-3 rounded border border-slate-700/30 bg-slate-800/30 px-4 py-3 text-sm text-slate-300"><span>{translate(balancesLoading ? 'Loading account balances...' : balancesError)}</span><div className="flex gap-4">{isAdmin && !balancesReady && <a href="/admin/clients" className="text-cyan-400">{translate("Manage client accounts")}</a>}<button type="button" disabled={balancesLoading} onClick={() => { void fetchBalances(); void refreshBreakdown(); }} className="text-cyan-400">{translate("Retry")}</button></div></div>}
                     {tradingMode === 'home' && (
-                      <AccountDashboard balancesReady={balancesReady} marginReady={walletBreakdown.marginReady} user={user} usdtBalance={balances.usdt_balance} usdBalance={balances.usd_balance} pnl={unrealizedPnl} usedMargin={futuresUsedMargin + futuresOrdersReserved} availableMargin={usdtAvailableMargin} tier={balancesReady ? userCfdTier.name : 'No trading account'} onNavigate={handleTradingModeChange} onWalletAction={handleWalletAction}>
-                      <HomePage
-                        usdtBalance={balances.usdt_balance}
-                        usdBalance={balances.usd_balance}
-                        btcBalance={balances.btc_balance}
-                        futuresPositions={activePositions.map(position => ({ ...position, created_at: position.createdAt }))}
-                        transactions={transactions.map(transaction => ({ ...transaction, type: transaction.type as Transaction['type'], timestamp: transaction.created_at }))}
-                        setTradingMode={setTradingMode}
-                        newsItems={newsItems}
-                        totalPortfolioValue={totalPortfolioValue}
-                      />
-                      </AccountDashboard>
+                      <AccountDashboard balancesReady={balancesReady} marginReady={walletBreakdown.marginReady} user={user} usdtBalance={balances.usdt_balance} usdBalance={balances.usd_balance} pnl={unrealizedPnl} usedMargin={futuresUsedMargin + futuresOrdersReserved} availableMargin={usdtAvailableMargin} tier={balancesReady ? userCfdTier.name : 'No trading account'} onNavigate={handleTradingModeChange} onWalletAction={handleWalletAction} />
                     )}
                     
                     {tradingMode === 'swap' && (
