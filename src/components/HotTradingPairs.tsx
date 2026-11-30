@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React from 'react';
 import { TrendingUp, TrendingDown, Flame } from 'lucide-react';
 import { useMarketData } from '../contexts/MarketDataContext';
@@ -10,6 +11,7 @@ interface HotTradingPairsProps {
 }
 
 export default function HotTradingPairs({ onPairSelect, tradingMode }: HotTradingPairsProps) {
+  useLocale();
   const { marketData, getMarketDataBySymbol } = useMarketData();
   const { symbol: displaySymbol, formatFiatNumber } = useFiatCurrency();
 
@@ -80,8 +82,8 @@ export default function HotTradingPairs({ onPairSelect, tradingMode }: HotTradin
           <Flame className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h3 className="text-lg font-semibold text-white">Hot Trading Pairs</h3>
-          <p className="text-xs text-slate-400">Top movers in the last 24h</p>
+          <h3 className="text-lg font-semibold text-white">{translate("Hot Trading Pairs")}</h3>
+          <p className="text-xs text-slate-400">{translate("Top movers in the last 24h")}</p>
         </div>
       </div>
 
@@ -115,7 +117,7 @@ export default function HotTradingPairs({ onPairSelect, tradingMode }: HotTradin
                     ) : (
                       <TrendingDown size={14} />
                     )}
-                    <span>{isPositive ? '+' : ''}{pair.change_24h.toFixed(2)}%</span>
+                    <span>{translate(isPositive ? '+' : '')}{pair.change_24h.toFixed(2)}%</span>
                   </div>
 
                   <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>

@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../../lib/localization';
 import type { ImgHTMLAttributes } from "react";
 import { marketingImages, type MarketingImageKey } from "../../constants/marketingImages";
 
@@ -13,6 +14,7 @@ export function MarketingImage({
   style,
   ...props
 }: MarketingImageProps) {
+  useLocale();
   const asset = marketingImages[image];
 
   return (
@@ -21,7 +23,7 @@ export function MarketingImage({
       src={asset.src}
       srcSet={asset.srcSet}
       sizes={sizes}
-      alt={asset.alt}
+      alt={translate(asset.alt)}
       width={1440}
       height={960}
       decoding="async"

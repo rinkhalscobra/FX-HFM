@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import AppSelect from './AppSelect';
 import React, { useState, useCallback, useEffect } from 'react';
 import { AlertTriangle, CheckCircle, Plus, Edit2, X } from 'lucide-react';
@@ -60,6 +61,7 @@ const CFDTradingForms: React.FC<CFDTradingFormsProps> = ({
   userCfdTier,
   onCFDTrade
 }) => {
+  useLocale();
   const { t } = useTranslation();
   const { code, convertUsdToDisplay, convertDisplayToUsd, formatFiat, formatFiatPrice } = useFiatCurrency();
   const { getMarketDataBySymbol, getPriceBySymbol, getSnapshotPriceBySymbol, refreshQuotes, quotesReady, error: quoteRefreshError } = useMarketData();
@@ -148,7 +150,7 @@ const CFDTradingForms: React.FC<CFDTradingFormsProps> = ({
       ? 'The stored quote has no valid source time.'
       : quoteTimestamp > Date.now() + 60 * 1000
         ? 'The stored quote has an invalid future time.'
-        : `Last source quote: ${new Date(quoteTimestamp).toLocaleString('en-GB')}.`;
+        : translate("Last source quote: {{v1}}.", { v1: new Date(quoteTimestamp).toLocaleString('en-GB') });
   const canTradeSelectedInstrument = selectedInstrument?.tradable !== false && hasVerifiedPrice;
   useEffect(() => {
     if (!Number.isFinite(quoteTimestamp)) return;
@@ -402,7 +404,7 @@ const getLotSize = (symbol: string): number => {
     }
     const amount = parseFloat(longAmount);
     if (!amount || amount < getMinTradeSize()) {
-      setErrorMessage(`Minimum trade size is ${getMinTradeSize()}`);
+      setErrorMessage(translate("Minimum trade size is {{v1}}", { v1: getMinTradeSize() }));
       return;
     }
 
@@ -425,8 +427,8 @@ const getLotSize = (symbol: string): number => {
       const opened = await Promise.resolve(onCFDTrade(selectedPair, 'long', amount * lotSize, leverage, marginType, longStopLoss || undefined, longTakeProfit || undefined, orderType, priceToUse));
       if (!opened) throw new Error('The position was not accepted');
       setSuccessMessage(orderType === 'limit'
-        ? `Long limit order placed for ${amount} lots`
-        : `Long position opened for ${amount} lots`);
+        ? translate("Long limit order placed for {{v1}} lots", { v1: amount })
+        : translate("Long position opened for {{v1}} lots", { v1: amount }));
       setLongAmount('');
       setLongPercentage(0);
       setLongStopLoss(null);
@@ -449,7 +451,7 @@ const getLotSize = (symbol: string): number => {
     }
     const amount = parseFloat(shortAmount);
     if (!amount || amount < getMinTradeSize()) {
-      setErrorMessage(`Minimum trade size is ${getMinTradeSize()}`);
+      setErrorMessage(translate("Minimum trade size is {{v1}}", { v1: getMinTradeSize() }));
       return;
     }
 
@@ -472,8 +474,8 @@ const getLotSize = (symbol: string): number => {
       const opened = await Promise.resolve(onCFDTrade(selectedPair, 'short', amount * lotSize, leverage, marginType, shortStopLoss || undefined, shortTakeProfit || undefined, orderType, priceToUse));
       if (!opened) throw new Error('The position was not accepted');
       setSuccessMessage(orderType === 'limit'
-        ? `Short limit order placed for ${amount} lots`
-        : `Short position opened for ${amount} lots`);
+        ? translate("Short limit order placed for {{v1}} lots", { v1: amount })
+        : translate("Short position opened for {{v1}} lots", { v1: amount }));
       setShortAmount('');
       setShortPercentage(0);
       setShortStopLoss(null);
@@ -531,14 +533,14 @@ const getLotSize = (symbol: string): number => {
       {errorMessage && (
         <div className="mb-3 bg-red-500/10 border border-red-500/30 rounded-md px-3 py-2.5 flex items-start gap-2">
           <AlertTriangle size={15} className="text-red-400 flex-shrink-0" />
-          <span className="text-red-400">{errorMessage}</span>
+          <span className="text-red-400">{translate(errorMessage)}</span>
         </div>
       )}
       
       {successMessage && (
         <div className="mb-3 bg-green-500/10 border border-green-500/30 rounded-md px-3 py-2.5 flex items-start gap-2">
           <CheckCircle size={15} className="text-green-400 flex-shrink-0" />
-          <span className="text-green-400">{successMessage}</span>
+          <span className="text-green-400">{translate(successMessage)}</span>
         </div>
       )}
 
@@ -546,12 +548,12 @@ const getLotSize = (symbol: string): number => {
         <div className="mb-4 flex items-center gap-3 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-amber-300 ">
           <AlertTriangle size={15} className="flex-shrink-0" />
           <span>
-            {selectedInstrument?.tradable === false
+            {translate(selectedInstrument?.tradable === false
               ? 'This market is listed, but trading is unavailable until a verified quote source is connected.'
-              : 'This market is temporarily unavailable for trading.'}
+              : 'This market is temporarily unavailable for trading.')}
             {selectedInstrument?.tradable !== false && (
               <span className="mt-1 block text-xs text-amber-200/80">
-                {quoteIssue} {quoteRefreshError || ''}
+                {translate(quoteIssue)} {translate(quoteRefreshError || '')}
               </span>
             )}
             {selectedInstrument?.tradable !== false && (
@@ -560,7 +562,7 @@ const getLotSize = (symbol: string): number => {
                 try { await refreshQuotes(selectedPair, true); }
                 finally { setIsRetryingQuote(false); }
               }} className="mt-2 block text-xs font-semibold text-amber-200 underline underline-offset-2 disabled:opacity-50">
-                {isRetryingQuote ? 'Checking quote...' : 'Retry quote'}
+                {translate(isRetryingQuote ? 'Checking quote...' : 'Retry quote')}
               </button>
             )}
           </span>
@@ -669,12 +671,12 @@ const getLotSize = (symbol: string): number => {
           <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/[0.07] px-4">
             <h2 className="text-sm font-semibold text-white">Place order</h2>
             <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500">
-              <span className={`h-2 w-2 rounded-full ${hasVerifiedPrice ? 'bg-emerald-400' : 'bg-slate-500'}`} /> {hasVerifiedPrice ? 'Market current' : quotesReady ? 'Unavailable' : 'Loading'}
+              <span className={`h-2 w-2 rounded-full ${hasVerifiedPrice ? 'bg-emerald-400' : 'bg-slate-500'}`} /> {translate(hasVerifiedPrice ? 'Market current' : quotesReady ? 'Unavailable' : 'Loading')}
             </div>
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 [scrollbar-width:thin] [scrollbar-color:#334155_transparent]">
-            {statusMessages}
+            {translate(statusMessages)}
 
             <div className="mb-4 grid grid-cols-2 rounded-md bg-[#161a1e] p-1">
               <button
@@ -735,7 +737,7 @@ const getLotSize = (symbol: string): number => {
                     disabled={isLeverageLocked}
                     className="h-[38px] w-full appearance-none rounded-md border border-white/[0.08] bg-[#161a1e] px-3 font-mono text-xs font-semibold text-white outline-none transition focus:border-violet-400/50 disabled:cursor-not-allowed"
                   >
-                    {leverageOptions.map((option) => <option key={option} value={option}>{option}x</option>)}
+                    {leverageOptions.map((option) => <option key={option} value={option}>{translate(option)}x</option>)}
                   </AppSelect>
                 </div>
               </div>
@@ -747,8 +749,8 @@ const getLotSize = (symbol: string): number => {
             </div>
 
             <label className={`mb-1.5 flex items-center justify-between text-[11px] text-slate-500 ${orderType === 'market' ? 'hidden' : ''}`}>
-              <span>{orderType === 'market' ? 'Mark price' : 'Limit price'}</span>
-              <span className="text-slate-600">{priceIsUsd ? code : 'Rate'}</span>
+              <span>{translate(orderType === 'market' ? 'Mark price' : 'Limit price')}</span>
+              <span className="text-slate-600">{translate(priceIsUsd ? code : 'Rate')}</span>
             </label>
             {orderType === 'market' ? (
               <div className="hidden mb-3 flex h-11 items-center justify-between rounded-md border border-white/[0.09] bg-[#161a1e] px-3 font-mono text-sm tabular-nums text-emerald-400">
@@ -758,7 +760,7 @@ const getLotSize = (symbol: string): number => {
             ) : (
               <div className="relative mb-3">
                 <input
-                  aria-label="Limit price"
+                  aria-label={translate("Limit price")}
                   type="text"
                   inputMode="decimal"
                   value={limitPrice}
@@ -766,7 +768,7 @@ const getLotSize = (symbol: string): number => {
                   placeholder={(priceIsUsd ? convertUsdToDisplay(livePairPrice) : livePairPrice).toFixed(getPricePrecision())}
                   className="h-11 w-full rounded-md border border-white/[0.09] bg-[#161a1e] px-3 pr-14 font-mono text-sm text-white outline-none transition placeholder:text-slate-700 hover:border-white/[0.16] focus:border-violet-400/50 focus:ring-1 focus:ring-violet-400/20"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-500">{priceIsUsd ? code : 'Rate'}</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-500">{translate(priceIsUsd ? code : 'Rate')}</span>
               </div>
             )}
 
@@ -779,7 +781,7 @@ const getLotSize = (symbol: string): number => {
                 type="text"
                 inputMode="decimal"
                 id="cfd-order-size"
-                placeholder={`Min ${minTradeSize}`}
+                placeholder={translate("Min {{v1}}", { v1: minTradeSize })}
                 value={activeAmount}
                 onChange={(event) => updateAmount(event.target.value)}
                 className="h-11 w-full rounded-md border border-white/[0.09] bg-[#161a1e] px-3 pr-14 font-mono text-sm text-white outline-none transition placeholder:text-slate-700 hover:border-white/[0.16] focus:border-violet-400/50 focus:ring-1 focus:ring-violet-400/20"
@@ -798,7 +800,7 @@ const getLotSize = (symbol: string): number => {
                     className="group flex flex-col items-center gap-1.5 text-[10px] text-slate-500 transition hover:text-slate-300"
                   >
                     <span className={`h-3 w-3 rotate-45 border transition ${activePercentage >= percentage ? (isLong ? 'border-emerald-400 bg-emerald-400' : 'border-rose-400 bg-rose-400') : 'border-slate-600 bg-[#0b0e11] group-hover:border-slate-400'}`} />
-                    {percentage}%
+                    {translate(percentage)}%
                   </button>
                 ))}
               </div>
@@ -823,14 +825,14 @@ const getLotSize = (symbol: string): number => {
 
             {(activeTakeProfit || activeStopLoss) && (
               <div className="mb-4 space-y-2 text-[11px]">
-                {activeTakeProfit && <div className="flex items-center justify-between gap-2 text-slate-400"><span>Take profit <span className="font-mono text-slate-200">{displayCfdPrice(activeTakeProfit.trigger_price)}</span></span><button type="button" aria-label="Remove take profit" onClick={() => isLong ? setLongTakeProfit(null) : setShortTakeProfit(null)} className="text-slate-500 hover:text-white"><X size={12} /></button></div>}
-                {activeStopLoss && <div className="flex items-center justify-between gap-2 text-slate-400"><span>Stop loss <span className="font-mono text-slate-200">{displayCfdPrice(activeStopLoss.trigger_price)}</span></span><button type="button" aria-label="Remove stop loss" onClick={() => isLong ? setLongStopLoss(null) : setShortStopLoss(null)} className="text-slate-500 hover:text-white"><X size={12} /></button></div>}
+                {activeTakeProfit && <div className="flex items-center justify-between gap-2 text-slate-400"><span>Take profit <span className="font-mono text-slate-200">{translate(displayCfdPrice(activeTakeProfit.trigger_price))}</span></span><button type="button" aria-label={translate("Remove take profit")} onClick={() => isLong ? setLongTakeProfit(null) : setShortTakeProfit(null)} className="text-slate-500 hover:text-white"><X size={12} /></button></div>}
+                {activeStopLoss && <div className="flex items-center justify-between gap-2 text-slate-400"><span>Stop loss <span className="font-mono text-slate-200">{translate(displayCfdPrice(activeStopLoss.trigger_price))}</span></span><button type="button" aria-label={translate("Remove stop loss")} onClick={() => isLong ? setLongStopLoss(null) : setShortStopLoss(null)} className="text-slate-500 hover:text-white"><X size={12} /></button></div>}
               </div>
             )}
 
             <dl className="mb-4 space-y-2 border-t border-white/[0.07] pt-3 text-[11px]">
               <div className="flex justify-between gap-3"><dt className="text-slate-500">{t('trading.requiredMargin')}</dt><dd className="font-mono tabular-nums text-slate-300">{formatFiat(requiredMargin)}</dd></div>
-              {activeSpreadInfo && <div className="flex justify-between gap-3"><dt className="text-slate-500">Spread ({activeSpreadInfo.percentage})</dt><dd className="font-mono tabular-nums text-slate-300">{formatFiat(parseFloat(activeSpreadInfo.cost))}</dd></div>}
+              {activeSpreadInfo && <div className="flex justify-between gap-3"><dt className="text-slate-500">Spread ({translate(activeSpreadInfo.percentage)})</dt><dd className="font-mono tabular-nums text-slate-300">{formatFiat(parseFloat(activeSpreadInfo.cost))}</dd></div>}
             </dl>
 
             <button
@@ -839,42 +841,42 @@ const getLotSize = (symbol: string): number => {
               disabled={canSubmit}
               className={`h-12 w-full rounded-md text-sm font-bold text-white transition enabled:hover:brightness-110 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-500 ${isLong ? 'bg-emerald-500' : 'bg-rose-500'}`}
             >
-              {isSubmitting ? 'Placing order...' : isLong ? t('futures.buyLong') : t('futures.sellShort')}
+              {translate(isSubmitting ? 'Placing order...' : isLong ? t('futures.buyLong') : t('futures.sellShort'))}
             </button>
             <details className="ref-ticket-specifications"><summary>Contract specifications</summary>
             <dl className="mt-2 mb-2 grid grid-cols-3 gap-2 border-b border-white/[0.07] pb-3 text-[10px]">
-              <div><dt className="text-slate-500">Contract size</dt><dd className="mt-1 font-mono text-slate-300">{lotSize.toLocaleString()}</dd></div>
-              <div><dt className="text-slate-500">Min. size</dt><dd className="mt-1 font-mono text-slate-300">{minTradeSize} lots</dd></div>
-              <div><dt className="text-slate-500">Account tier</dt><dd className="mt-1 text-slate-300">{userCfdTier || '--'}</dd></div>
+              <div><dt className="text-slate-500">Contract size</dt><dd className="mt-1 font-mono text-slate-300">{lotSize.toLocaleString(getLocale())}</dd></div>
+              <div><dt className="text-slate-500">Min. size</dt><dd className="mt-1 font-mono text-slate-300">{translate(minTradeSize)} lots</dd></div>
+              <div><dt className="text-slate-500">Account tier</dt><dd className="mt-1 text-slate-300">{translate(userCfdTier || '--')}</dd></div>
             </dl>
 
             </details>
           </div>
         </div>
 
-        {riskModals}
+        {translate(riskModals)}
       </>
     );
   }
 
   return (
     <div className={`${panelSurfaceClass} rounded-2xl border border-slate-700/50 p-3 shadow-2xl backdrop-blur-sm md:p-8`} translate="no">
-      {statusMessages}
+      {translate(statusMessages)}
 
       {/* Instrument Info */}
       <div className={`${cardSurfaceClass} cfd-ticket-instrument mb-4 rounded-xl border border-slate-700/50 p-3 md:mb-6 md:p-4`}>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4 text-sm">
           <div>
             <span className="text-slate-400">Type:</span>
-            <div className="font-medium text-white">{displayInstrumentType}</div>
+            <div className="font-medium text-white">{translate(displayInstrumentType)}</div>
           </div>
           <div>
             <span className="text-slate-400">Lot Size:</span>
-            <div className="font-medium text-white">{lotSize.toLocaleString()}</div>
+            <div className="font-medium text-white">{lotSize.toLocaleString(getLocale())}</div>
           </div>
           <div>
             <span className="text-slate-400">Min Size:</span>
-            <div className="font-medium text-white">{minTradeSize} lots</div>
+            <div className="font-medium text-white">{translate(minTradeSize)} lots</div>
           </div>
         </div>
       </div>
@@ -906,7 +908,7 @@ const getLotSize = (symbol: string): number => {
           </div>
 
           <div className="text-orange-400 font-bold text-2xl bg-gradient-to-r from-orange-400 to-amber-400 bg-clip-text text-transparent">
-            {leverage}x
+            {translate(leverage)}x
           </div>
         </div>
 
@@ -916,18 +918,18 @@ const getLotSize = (symbol: string): number => {
             <div className="flex-1 md:flex-initial md:min-w-[300px]">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-slate-400 text-xs">{t('common.leverage')}</span>
-                <span className="text-orange-400 font-bold text-sm">{leverage}x (Fixed)</span>
+                <span className="text-orange-400 font-bold text-sm">{translate(leverage)}x (Fixed)</span>
               </div>
               <div className="w-full h-2 rounded-lg bg-gradient-to-r from-indigo-500 to-fuchsia-500" />
               <div className="flex justify-center mt-1 text-xs text-slate-500">
-                <span>{minAllowedLeverage}x</span>
+                <span>{translate(minAllowedLeverage)}x</span>
               </div>
             </div>
           ) : (
             <div className="flex-1 md:flex-initial md:min-w-[300px]">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-slate-400 text-xs">{t('common.leverage')}</span>
-                <span className="text-orange-400 font-bold text-sm">{leverage}x</span>
+                <span className="text-orange-400 font-bold text-sm">{translate(leverage)}x</span>
               </div>
               <input
                 type="range"
@@ -942,8 +944,8 @@ const getLotSize = (symbol: string): number => {
                 }}
               />
               <div className="flex justify-between mt-1 text-xs text-slate-500">
-                <span>{minAllowedLeverage}x</span>
-                <span>{maxAllowedLeverage}x</span>
+                <span>{translate(minAllowedLeverage)}x</span>
+                <span>{translate(maxAllowedLeverage)}x</span>
               </div>
 
               {/* Leverage Preset Buttons - Desktop Only */}
@@ -959,7 +961,7 @@ const getLotSize = (symbol: string): number => {
                           : `${optionSurfaceClass} border border-slate-600/30 text-slate-300 ${optionHoverSurfaceClass}`
                       }`}
                     >
-                      {presetLeverage}x
+                      {translate(presetLeverage)}x
                     </button>
                   )
                 ))}
@@ -972,7 +974,7 @@ const getLotSize = (symbol: string): number => {
             <div className={`${tierSurfaceClass} hidden md:flex items-center gap-2 rounded-xl border border-slate-700/50 px-4 py-2.5`}>
               <div className="flex flex-col">
                 <span className="text-xs text-slate-500">Your Tier</span>
-                <span className="text-sm font-medium text-slate-300">{userCfdTier}</span>
+                <span className="text-sm font-medium text-slate-300">{translate(userCfdTier)}</span>
               </div>
             </div>
           )}
@@ -1007,7 +1009,7 @@ const getLotSize = (symbol: string): number => {
       {orderType === 'limit' && (
         <div className="mb-4 md:mb-6">
           <label htmlFor="cfd-limit-price" className="mb-2 block text-xs text-slate-400">
-            Limit price ({priceIsUsd ? code : 'Rate'})
+            Limit price ({translate(priceIsUsd ? code : 'Rate')})
           </label>
           <input
             id="cfd-limit-price"
@@ -1037,7 +1039,7 @@ const getLotSize = (symbol: string): number => {
           <div className="space-y-6">
             {/* Price Input */}
             <div className="mb-3">
-              <label className="block text-sm text-slate-400 mb-1 md:mb-3">Mark price ({priceIsUsd ? code : 'Rate'})</label>
+              <label className="block text-sm text-slate-400 mb-1 md:mb-3">Mark price ({translate(priceIsUsd ? code : 'Rate')})</label>
               <input
                 type="text"
                 value={(priceIsUsd ? convertUsdToDisplay(livePairPrice) : livePairPrice).toFixed(getPricePrecision())}
@@ -1049,12 +1051,12 @@ const getLotSize = (symbol: string): number => {
             {/* Amount Input */}
             <div className="mb-3">
               <label className="block text-sm text-slate-400 mb-1 md:mb-3">
-                {t('trading.size')} ({getUnitLabel()})
+                {t('trading.size')} ({translate(getUnitLabel())})
               </label>
               <div className="relative">
                 <input
                   type="text"
-                  placeholder={`Min ${minTradeSize}`}
+                  placeholder={translate("Min {{v1}}", { v1: minTradeSize })}
                   value={longAmount}
                   onChange={(e) => {
                     setLongAmount(e.target.value);
@@ -1081,7 +1083,7 @@ const getLotSize = (symbol: string): number => {
                       : `${softOptionSurfaceClass} border border-slate-600/30 text-slate-400 hover:text-white ${softOptionHoverSurfaceClass}`
                   }`}
                 >
-                  {percentage}%
+                  {translate(percentage)}%
                 </button>
               ))}
             </div>
@@ -1102,7 +1104,7 @@ const getLotSize = (symbol: string): number => {
                   {t('trading.stopLoss')}
                   {longStopLoss && (
                     <>
-                      <span className="ml-2 font-mono">{displayCfdPrice(longStopLoss.trigger_price)}</span>
+                      <span className="ml-2 font-mono">{translate(displayCfdPrice(longStopLoss.trigger_price))}</span>
                       <X
                         size={14}
                         className="inline ml-2"
@@ -1123,7 +1125,7 @@ const getLotSize = (symbol: string): number => {
                   {t('trading.takeProfit')}
                   {longTakeProfit && (
                     <>
-                      <span className="ml-2 font-mono">{displayCfdPrice(longTakeProfit.trigger_price)}</span>
+                      <span className="ml-2 font-mono">{translate(displayCfdPrice(longTakeProfit.trigger_price))}</span>
                       <X
                         size={14}
                         className="inline ml-2"
@@ -1145,7 +1147,7 @@ const getLotSize = (symbol: string): number => {
                 </div>
                 {longSpreadInfo && (
                   <div className="flex justify-between text-xs text-slate-500">
-                    <span>Spread Cost ({longSpreadInfo.percentage})</span>
+                    <span>Spread Cost ({translate(longSpreadInfo.percentage)})</span>
                     <span className="text-orange-400 font-mono">{formatFiat(parseFloat(longSpreadInfo.cost))}</span>
                   </div>
                 )}
@@ -1176,7 +1178,7 @@ const getLotSize = (symbol: string): number => {
           <div className="space-y-6">
             {/* Price Input */}
             <div className="mb-3">
-              <label className="block text-sm text-slate-400 mb-1 md:mb-3">Mark price ({priceIsUsd ? code : 'Rate'})</label>
+              <label className="block text-sm text-slate-400 mb-1 md:mb-3">Mark price ({translate(priceIsUsd ? code : 'Rate')})</label>
               <input
                 type="text"
                 value={(priceIsUsd ? convertUsdToDisplay(livePairPrice) : livePairPrice).toFixed(getPricePrecision())}
@@ -1188,12 +1190,12 @@ const getLotSize = (symbol: string): number => {
             {/* Amount Input */}
             <div className="mb-3">
               <label className="block text-sm text-slate-400 mb-1 md:mb-3">
-                {t('trading.size')} ({getUnitLabel()})
+                {t('trading.size')} ({translate(getUnitLabel())})
               </label>
               <div className="relative">
                 <input
                   type="text"
-                  placeholder={`Min ${minTradeSize}`}
+                  placeholder={translate("Min {{v1}}", { v1: minTradeSize })}
                   value={shortAmount}
                   onChange={(e) => {
                     setShortAmount(e.target.value);
@@ -1220,7 +1222,7 @@ const getLotSize = (symbol: string): number => {
                       : `${softOptionSurfaceClass} border border-slate-600/30 text-slate-400 hover:text-white ${softOptionHoverSurfaceClass}`
                   }`}
                 >
-                  {percentage}%
+                  {translate(percentage)}%
                 </button>
               ))}
             </div>
@@ -1241,7 +1243,7 @@ const getLotSize = (symbol: string): number => {
                   {t('trading.stopLoss')}
                   {shortStopLoss && (
                     <>
-                      <span className="ml-2 font-mono">{displayCfdPrice(shortStopLoss.trigger_price)}</span>
+                      <span className="ml-2 font-mono">{translate(displayCfdPrice(shortStopLoss.trigger_price))}</span>
                       <X
                         size={14}
                         className="inline ml-2"
@@ -1262,7 +1264,7 @@ const getLotSize = (symbol: string): number => {
                   {t('trading.takeProfit')}
                   {shortTakeProfit && (
                     <>
-                      <span className="ml-2 font-mono">{displayCfdPrice(shortTakeProfit.trigger_price)}</span>
+                      <span className="ml-2 font-mono">{translate(displayCfdPrice(shortTakeProfit.trigger_price))}</span>
                       <X
                         size={14}
                         className="inline ml-2"
@@ -1284,7 +1286,7 @@ const getLotSize = (symbol: string): number => {
                 </div>
                 {shortSpreadInfo && (
                   <div className="flex justify-between text-xs text-slate-500">
-                    <span>Spread Cost ({shortSpreadInfo.percentage})</span>
+                    <span>Spread Cost ({translate(shortSpreadInfo.percentage)})</span>
                     <span className="text-orange-400 font-mono">{formatFiat(parseFloat(shortSpreadInfo.cost))}</span>
                   </div>
                 )}
@@ -1301,7 +1303,7 @@ const getLotSize = (symbol: string): number => {
         </div>
       </div>
 
-      {riskModals}
+      {translate(riskModals)}
     </div>
   );
 };

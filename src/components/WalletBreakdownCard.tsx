@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React from 'react';
 import { Wallet, TrendingUp, TrendingDown, Lock, Euro, DollarSign, Info, Layers, Activity, Package } from 'lucide-react';
 import { useFiatCurrency } from '../hooks/useFiatCurrency';
@@ -31,6 +32,7 @@ const WalletBreakdownCard: React.FC<WalletBreakdownCardProps> = ({
   showDetails = true,
   showBalance = true
 }) => {
+  useLocale();
   const { code, formatFiat: formatCurrency } = useFiatCurrency();
   const CurrencyIcon = code === 'EUR' ? Euro : DollarSign;
   const displayCurrency = (amount: number) => showBalance ? unavailable ? '--' : formatCurrency(amount) : '••••••';
@@ -42,7 +44,7 @@ const WalletBreakdownCard: React.FC<WalletBreakdownCardProps> = ({
           <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/25">
             <Wallet size={20} className="text-white" />
           </div>
-          <h3 className="text-lg font-semibold text-white">Wallet Breakdown</h3>
+          <h3 className="text-lg font-semibold text-white">{translate("Wallet Breakdown")}</h3>
         </div>
         <div className="animate-pulse space-y-3">
           <div className="h-4 bg-slate-700 rounded w-3/4"></div>
@@ -59,7 +61,7 @@ const WalletBreakdownCard: React.FC<WalletBreakdownCardProps> = ({
         <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-500/15">
           <Wallet size={18} className="text-violet-200" />
         </div>
-        <h3 className="text-base font-semibold text-white">Balance breakdown</h3>
+        <h3 className="text-base font-semibold text-white">{translate("Balance breakdown")}</h3>
       </div>
 
       <div className="space-y-3.5">
@@ -67,9 +69,9 @@ const WalletBreakdownCard: React.FC<WalletBreakdownCardProps> = ({
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
             <CurrencyIcon size={16} className="text-blue-400" />
-            <span className="text-slate-300">Total Balance</span>
+            <span className="text-slate-300">{translate("Total Balance")}</span>
           </div>
-          <span className="font-mono text-base font-semibold text-white">{displayCurrency(totalBalance)}</span>
+          <span className="font-mono text-base font-semibold text-white">{translate(displayCurrency(totalBalance))}</span>
         </div>
 
         {showDetails && (
@@ -80,9 +82,9 @@ const WalletBreakdownCard: React.FC<WalletBreakdownCardProps> = ({
                 <div className="flex justify-between items-center">
                   <div className="flex items-center gap-2">
                     <Lock size={16} className="text-orange-400" />
-                    <span className="text-slate-300">Used Margin</span>
+                    <span className="text-slate-300">{translate("Used Margin")}</span>
                   </div>
-                  <span className="font-mono font-medium text-orange-400">{displayCurrency(usedMargin)}</span>
+                  <span className="font-mono font-medium text-orange-400">{translate(displayCurrency(usedMargin))}</span>
                 </div>
                 
                 {/* Margin breakdown */}
@@ -91,18 +93,18 @@ const WalletBreakdownCard: React.FC<WalletBreakdownCardProps> = ({
                     <div className="flex justify-between items-center text-sm">
                       <div className="flex items-center gap-2">
                         <Activity size={12} className="text-orange-300" />
-                        <span className="text-slate-400">Futures Positions</span>
+                        <span className="text-slate-400">{translate("Futures Positions")}</span>
                       </div>
-                      <span className="font-mono text-orange-300">{displayCurrency(futuresUsedMargin)}</span>
+                      <span className="font-mono text-orange-300">{translate(displayCurrency(futuresUsedMargin))}</span>
                     </div>
                   )}
                   {futuresOrdersReserved > 0 && (
                     <div className="flex justify-between items-center text-sm">
                       <div className="flex items-center gap-2">
                         <Package size={12} className="text-orange-300" />
-                        <span className="text-slate-400">Futures Orders</span>
+                        <span className="text-slate-400">{translate("Futures Orders")}</span>
                       </div>
-                      <span className="font-mono text-orange-300">{displayCurrency(futuresOrdersReserved)}</span>
+                      <span className="font-mono text-orange-300">{translate(displayCurrency(futuresOrdersReserved))}</span>
                     </div>
                   )}
                 </div>
@@ -118,10 +120,10 @@ const WalletBreakdownCard: React.FC<WalletBreakdownCardProps> = ({
                   ) : (
                     <TrendingDown size={16} className="text-red-400" />
                   )}
-                  <span className="text-slate-300">Unrealized PnL</span>
+                  <span className="text-slate-300">{translate("Unrealized PnL")}</span>
                 </div>
                 <span className={`font-medium ${unrealizedPnl >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                  {showBalance && unrealizedPnl >= 0 ? '+' : ''}{displayCurrency(unrealizedPnl)}
+                  {translate(showBalance && unrealizedPnl >= 0 ? '+' : '')}{translate(displayCurrency(unrealizedPnl))}
                 </span>
               </div>
             )}
@@ -131,9 +133,9 @@ const WalletBreakdownCard: React.FC<WalletBreakdownCardProps> = ({
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2">
                   <Lock size={16} className="text-purple-400" />
-                  <span className="text-slate-300">Reserved (Robot)</span>
+                  <span className="text-slate-300">{translate("Reserved (Robot)")}</span>
                 </div>
-                <span className="font-mono font-medium text-purple-400">{displayCurrency(robotAllocatedBalance)}</span>
+                <span className="font-mono font-medium text-purple-400">{translate(displayCurrency(robotAllocatedBalance))}</span>
               </div>
             )}
 
@@ -142,9 +144,9 @@ const WalletBreakdownCard: React.FC<WalletBreakdownCardProps> = ({
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2">
                   <Layers size={16} className="text-indigo-400" />
-                  <span className="text-slate-300">Staked Assets</span>
+                  <span className="text-slate-300">{translate("Staked Assets")}</span>
                 </div>
-                <span className="font-mono font-medium text-indigo-400">{displayCurrency(stakedAmount)}</span>
+                <span className="font-mono font-medium text-indigo-400">{translate(displayCurrency(stakedAmount))}</span>
               </div>
             )}
 
@@ -157,16 +159,16 @@ const WalletBreakdownCard: React.FC<WalletBreakdownCardProps> = ({
         <div className="flex justify-between items-center app-surface-muted rounded-xl p-4">
           <div className="flex items-center gap-2">
             <Wallet size={16} className="text-emerald-400" />
-            <span className="text-white font-semibold">Available Balance</span>
+            <span className="text-white font-semibold">{translate("Available Balance")}</span>
           </div>
-          <span className="font-mono text-lg font-bold text-emerald-400">{displayCurrency(availableBalance)}</span>
+          <span className="font-mono text-lg font-bold text-emerald-400">{translate(displayCurrency(availableBalance))}</span>
         </div>
 
         {/* Info note */}
         <div className="flex items-start gap-2 border-t border-white/[0.07] pt-3 text-xs leading-relaxed text-slate-500">
           <Info size={14} className="mt-0.5 flex-shrink-0" />
           <div>
-            {unavailable ? 'Balances will appear when a trading wallet is available to this login.' : 'Available balance reflects funds after trading margin. Robot allocations and staked assets remain part of total value.'}
+            {translate(unavailable ? 'Balances will appear when a trading wallet is available to this login.' : 'Available balance reflects funds after trading margin. Robot allocations and staked assets remain part of total value.')}
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, Check, ChevronDown, Search } from 'lucide-react';
 import { useBybitData } from '../contexts/BybitDataContext';
@@ -12,6 +13,7 @@ interface FuturesMarketHeaderProps {
 }
 
 const FuturesMarketHeader: React.FC<FuturesMarketHeaderProps> = ({ selectedPair, currentPrice, onSelectPair }) => {
+  useLocale();
   const { getCryptoDataBySymbol, quotesReady } = useBybitData();
   const { formatFiatPrice, formatFiatCompact, formatTradingPair } = useFiatCurrency();
   const [isPairMenuOpen, setIsPairMenuOpen] = useState(false);
@@ -74,7 +76,7 @@ const FuturesMarketHeader: React.FC<FuturesMarketHeaderProps> = ({ selectedPair,
             aria-expanded={isPairMenuOpen}
             className="flex items-center gap-1.5 rounded px-1 py-0.5 text-left text-base font-semibold text-white transition hover:bg-white/[0.04]"
           >
-            {formatTradingPair(selectedPair)} <ChevronDown size={14} className="text-slate-500" />
+            {translate(formatTradingPair(selectedPair))} <ChevronDown size={14} className="text-slate-500" />
           </button>
           <div className="mt-0.5 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">
             Futures <span className="rounded bg-sky-400/10 px-1.5 py-0.5 text-sky-300">Market reference</span>
@@ -91,7 +93,7 @@ const FuturesMarketHeader: React.FC<FuturesMarketHeaderProps> = ({ selectedPair,
                   type="search"
                   value={pairSearch}
                   onChange={(event) => setPairSearch(event.target.value)}
-                  placeholder="Search markets"
+                  placeholder={translate("Search markets")}
                   className="h-9 w-full rounded-md border border-[#2b3139] bg-[#0b0e11] pl-9 pr-3 text-xs text-white outline-none placeholder:text-slate-600 focus:border-violet-400/60"
                 />
               </div>
@@ -123,10 +125,10 @@ const FuturesMarketHeader: React.FC<FuturesMarketHeaderProps> = ({ selectedPair,
                       {isSelected && <Check size={13} className="shrink-0 text-violet-300" />}
                     </span>
                     <span className="min-w-[82px] text-right font-mono text-[11px] tabular-nums text-slate-300">
-                      {pairData?.price ? formatFiatPrice(pairData.price) : '--'}
+                      {translate(pairData?.price ? formatFiatPrice(pairData.price) : '--')}
                     </span>
                     <span className={`min-w-[52px] text-right font-mono text-[11px] tabular-nums ${pairChange >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                      {pairChange >= 0 ? '+' : ''}{pairChange.toFixed(2)}%
+                      {translate(pairChange >= 0 ? '+' : '')}{pairChange.toFixed(2)}%
                     </span>
                   </button>
                 );
@@ -139,19 +141,19 @@ const FuturesMarketHeader: React.FC<FuturesMarketHeaderProps> = ({ selectedPair,
 
       <div className="min-w-[150px]">
         <div className="font-mono text-lg font-semibold tabular-nums text-emerald-400">
-          {displayPrice > 0 ? formatFiatPrice(displayPrice) : '--'}
+          {translate(displayPrice > 0 ? formatFiatPrice(displayPrice) : '--')}
         </div>
         <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500">
           <span className={`h-1.5 w-1.5 rounded-full ${quoteCurrent ? 'bg-emerald-400' : quoteUnavailable ? 'bg-slate-500' : 'animate-pulse bg-sky-400'}`} />
-          {quoteCurrent ? 'Market price' : quoteUnavailable ? 'Price unavailable' : 'Loading market'}
+          {translate(quoteCurrent ? 'Market price' : quoteUnavailable ? 'Price unavailable' : 'Loading market')}
         </div>
       </div>
 
       <div className="flex min-w-max flex-1 items-center gap-8">
         {metrics.map((metric) => (
           <div key={metric.label} className="min-w-[96px]">
-            <div className="text-[11px] text-slate-500">{metric.label}</div>
-            <div className={`mt-1 font-mono text-xs font-medium tabular-nums text-slate-200 ${metric.accent ?? ''}`}>{metric.value}</div>
+            <div className="text-[11px] text-slate-500">{translate(metric.label)}</div>
+            <div className={`mt-1 font-mono text-xs font-medium tabular-nums text-slate-200 ${metric.accent ?? ''}`}>{translate(metric.value)}</div>
           </div>
         ))}
       </div>

@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState, useRef } from 'react';
 import { Trophy, Coins, Gift, Info, Zap, AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +14,7 @@ interface WheelSegment {
 }
 
 const SpinTheWheel: React.FC = () => {
+  useLocale();
   const { t } = useTranslation();
   const { user } = useAuth();
   const { eligibleDeposit, loading: depositLoading, error: depositError, spinWheel } = useWheelSpin(user?.id);
@@ -111,7 +113,7 @@ const SpinTheWheel: React.FC = () => {
                   <Coins className="w-5 h-5 text-white" />
                 </div>
                 <h3 className="text-xl font-bold text-white">
-                  {eligibleDeposit?.source_type === 'crm_grant' ? t('spinWheel.crmBonusSpin') : t('spinWheel.lastDeposit')}
+                  {translate(eligibleDeposit?.source_type === 'crm_grant' ? t('spinWheel.crmBonusSpin') : t('spinWheel.lastDeposit'))}
                 </h3>
               </div>
               {depositLoading ? (
@@ -119,15 +121,15 @@ const SpinTheWheel: React.FC = () => {
               ) : eligibleDeposit ? (
                 <>
                   <div className="text-3xl font-black text-cyan-400 mb-2">
-                    {formatDepositAmount(Number(eligibleDeposit.amount))}
+                    {translate(formatDepositAmount(Number(eligibleDeposit.amount)))}
                   </div>
                   <div className="text-sm text-slate-400">
-                    {t('spinWheel.potentialWin')}: <span className="text-cyan-400 font-bold">{formatDepositAmount(Number(eligibleDeposit.amount) * 0.05)} - {formatDepositAmount(Number(eligibleDeposit.amount))}</span>
+                    {t('spinWheel.potentialWin')}: <span className="text-cyan-400 font-bold">{translate(formatDepositAmount(Number(eligibleDeposit.amount) * 0.05))} - {translate(formatDepositAmount(Number(eligibleDeposit.amount)))}</span>
                   </div>
                 </>
               ) : (
                 <div className="text-slate-400">
-                  {depositError || t('spinWheel.noEligibleDeposit') || 'No eligible spins. Make a deposit or contact support.'}
+                  {translate(depositError || t('spinWheel.noEligibleDeposit') || 'No eligible spins. Make a deposit or contact support.')}
                 </div>
               )}
             </div>
@@ -219,7 +221,7 @@ const SpinTheWheel: React.FC = () => {
                                 strokeWidth: '0.5px',
                               }}
                             >
-                              {segment.label}
+                              {translate(segment.label)}
                             </text>
                           </g>
                         );
@@ -243,21 +245,20 @@ const SpinTheWheel: React.FC = () => {
               <div className={`text-xl font-semibold ${
                 result.value === '0' ? 'text-red-400' : 'text-white'
               }`}>
-                {result.value === '0' ? 'No Win - Try Again!' : `You Won ${result.label}!`}
+                {translate(result.value === '0' ? 'No Win - Try Again!' : translate("You Won {{v1}}!", { v1: result.label }))}
               </div>
             </div>
           )}
 
           {!result && (
             <div className="text-xl font-semibold text-white">
-              Spin to Win!
-            </div>
+              {translate("Spin to Win! ")}</div>
           )}
 
           {spinError && (
             <div className="bg-red-500/20 border border-red-500/50 rounded-xl p-4 flex items-center gap-3">
               <AlertCircle className="w-5 h-5 text-red-400" />
-              <p className="text-red-300">{spinError}</p>
+              <p className="text-red-300">{translate(spinError)}</p>
             </div>
           )}
 
@@ -265,7 +266,7 @@ const SpinTheWheel: React.FC = () => {
             <div className="bg-yellow-500/20 border border-yellow-500/50 rounded-xl p-4 flex items-center gap-3">
               <AlertCircle className="w-5 h-5 text-yellow-400" />
               <p className="text-yellow-300">
-                {depositError || t('spinWheel.noEligibleDeposit') || 'Make a deposit or wait for a CRM bonus spin.'}
+                {translate(depositError || t('spinWheel.noEligibleDeposit') || 'Make a deposit or wait for a CRM bonus spin.')}
               </p>
             </div>
           )}
@@ -275,7 +276,7 @@ const SpinTheWheel: React.FC = () => {
             disabled={isSpinning || !eligibleDeposit || depositLoading}
             className="app-action-primary rounded-lg px-8 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed"
           >
-            <span>{isSpinning ? `${t('common.loading')}` : t('spinWheel.spinButton')}</span>
+            <span>{translate(isSpinning ? `${t('common.loading')}` : t('spinWheel.spinButton'))}</span>
           </button>
         </div>
 
@@ -304,9 +305,9 @@ const SpinTheWheel: React.FC = () => {
                   <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${prize.color} flex items-center justify-center shadow-lg`}>
                     <Zap className="w-4 h-4 text-white" />
                   </div>
-                  <span className="text-white font-bold">{prize.percent}</span>
+                  <span className="text-white font-bold">{translate(prize.percent)}</span>
                   <span className="text-slate-400 ml-auto">
-                    {eligibleDeposit ? formatDepositAmount((Number(eligibleDeposit.amount) * parseInt(prize.percent)) / 100) : '-'}
+                    {translate(eligibleDeposit ? formatDepositAmount((Number(eligibleDeposit.amount) * parseInt(prize.percent)) / 100) : '-')}
                   </span>
                 </div>
               ))}

@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 ﻿import AppSelect from './AppSelect';
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Percent, Euro, TrendingUp, TrendingDown } from 'lucide-react';
@@ -35,6 +36,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
   allowLimitExecution = true,
   onConfirm
 }) => {
+  useLocale();
   const { t } = useTranslation();
   const { code, convertDisplayToUsd, convertUsdToDisplay, formatFiat, formatFiatPrice } = useFiatCurrency();
   const [inputMode, setInputMode] = useState<InputMode>('price');
@@ -196,7 +198,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
   const handleConfirm = () => {
     const error = validateTPSL();
     if (error) {
-      alert(error);
+      alert(translate(error));
       return;
     }
 
@@ -212,7 +214,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
 
   if (variant === 'horizontal') {
     return (
-      <div role="dialog" aria-modal="true" aria-label={isTP ? 'Take profit' : 'Stop loss'} className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div role="dialog" aria-modal="true" aria-label={translate(isTP ? 'Take profit' : 'Stop loss')} className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
         <div className="app-auth-card rounded-2xl p-6 max-w-4xl w-full">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
@@ -222,7 +224,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
                 <TrendingDown className="text-red-400" size={24} />
               )}
               <h3 className={`text-xl font-bold text-${colorClass}-400`}>
-                Edit {isTP ? 'Take Profit' : 'Stop Loss'}
+                {translate("Edit ")}{translate(isTP ? 'Take Profit' : 'Stop Loss')}
               </h3>
             </div>
             <button
@@ -239,22 +241,22 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
               <div className="app-surface-muted rounded-xl p-4">
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <span className="text-slate-400">Side:</span>
+                    <span className="text-slate-400">{translate("Side:")}</span>
                     <span className={`ml-2 font-medium ${side === 'long' ? 'text-emerald-400' : 'text-red-400'}`}>
-                      {side.toUpperCase()}
+                      {translate(side.toUpperCase())}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400">Entry:</span>
-                    <span className="ml-2 font-mono text-white">{displayPrice(entryPrice)}</span>
+                    <span className="text-slate-400">{translate("Entry:")}</span>
+                    <span className="ml-2 font-mono text-white">{translate(displayPrice(entryPrice))}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400">Amount:</span>
+                    <span className="text-slate-400">{translate("Amount:")}</span>
                     <span className="ml-2 font-mono text-white">{amount.toFixed(6)}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400">Leverage:</span>
-                    <span className="ml-2 font-mono text-white">{leverage}x</span>
+                    <span className="text-slate-400">{translate("Leverage:")}</span>
+                    <span className="ml-2 font-mono text-white">{translate(leverage)}x</span>
                   </div>
                 </div>
               </div>
@@ -269,8 +271,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
                   }`}
                 >
                   <Euro size={14} className="inline mr-1" />
-                  Price
-                </button>
+                  {translate("Price ")}</button>
                 <button
                   onClick={() => setInputMode('pnl')}
                   className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all ${
@@ -279,8 +280,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
                       : 'app-control text-slate-400 hover:text-white'
                   }`}
                 >
-                  PnL
-                </button>
+                  {translate("PnL ")}</button>
                 <button
                   onClick={() => setInputMode('percentage')}
                   className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all ${
@@ -296,7 +296,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
 
               {inputMode === 'price' && (
                 <div>
-                  <label className="block text-sm text-slate-400 mb-2">Trigger Price ({priceIsUsd ? code : 'Rate'})</label>
+                  <label className="block text-sm text-slate-400 mb-2">{translate("Trigger Price (")}{translate(priceIsUsd ? code : 'Rate')})</label>
                   <input
                     type="text"
                     value={priceValue}
@@ -309,7 +309,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
 
               {inputMode === 'pnl' && (
                 <div>
-                  <label className="block text-sm text-slate-400 mb-2">Target PnL ({code})</label>
+                  <label className="block text-sm text-slate-400 mb-2">{translate("Target PnL (")}{translate(code)})</label>
                   <input
                     type="text"
                     value={pnlValue}
@@ -318,7 +318,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
                     className={`w-full bg-slate-900/50 text-white px-4 py-3 rounded-lg border border-${colorClass}-500/30 focus:outline-none focus:ring-2 focus:ring-${colorClass}-500/50 font-mono mb-3`}
                   />
                   <div className="space-y-2">
-                    <label className="block text-xs text-slate-500">Quick Select (% of Margin)</label>
+                    <label className="block text-xs text-slate-500">{translate("Quick Select (% of Margin)")}</label>
                     <input
                       type="range"
                       min="0"
@@ -347,7 +347,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
 
               {inputMode === 'percentage' && (
                 <div>
-                  <label className="block text-sm text-slate-400 mb-2">Target ROI (%)</label>
+                  <label className="block text-sm text-slate-400 mb-2">{translate("Target ROI (%)")}</label>
                   <input
                     type="text"
                     value={percentageValue}
@@ -356,7 +356,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
                     className={`w-full bg-slate-900/50 text-white px-4 py-3 rounded-lg border border-${colorClass}-500/30 focus:outline-none focus:ring-2 focus:ring-${colorClass}-500/50 font-mono mb-3`}
                   />
                   <div className="space-y-2">
-                    <label className="block text-xs text-slate-500">Quick Select ROI</label>
+                    <label className="block text-xs text-slate-500">{translate("Quick Select ROI")}</label>
                     <input
                       type="range"
                       min="0"
@@ -385,24 +385,24 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
             <div className="space-y-4">
               {isValid && (
                 <div className={`bg-${colorClass}-500/10 rounded-xl p-4 border border-${colorClass}-500/30`}>
-                  <h4 className="text-sm font-semibold text-slate-300 mb-3">Preview</h4>
+                  <h4 className="text-sm font-semibold text-slate-300 mb-3">{translate("Preview")}</h4>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Trigger Price:</span>
-                      <span className="font-mono text-white">{displayPrice(calculatedValues.triggerPrice)}</span>
+                      <span className="text-slate-400">{translate("Trigger Price:")}</span>
+                      <span className="font-mono text-white">{translate(displayPrice(calculatedValues.triggerPrice))}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Est. PnL:</span>
+                      <span className="text-slate-400">{translate("Est. PnL:")}</span>
                       <span className={`font-mono font-bold ${calculatedValues.pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                         {formatFiat(calculatedValues.pnl)}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Price Change:</span>
+                      <span className="text-slate-400">{translate("Price Change:")}</span>
                       <span className="font-mono text-white">{calculatedValues.percentage.toFixed(2)}%</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-400">ROI:</span>
+                      <span className="text-slate-400">{translate("ROI:")}</span>
                       <span className={`font-mono font-bold ${calculatedValues.roi >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                         {calculatedValues.roi.toFixed(2)}%
                       </span>
@@ -412,21 +412,21 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
               )}
 
               {allowLimitExecution && <div>
-                <label className="block text-sm text-slate-400 mb-2">Execution Type</label>
+                <label className="block text-sm text-slate-400 mb-2">{translate("Execution Type")}</label>
                 <AppSelect
                   value={executionType}
                   onChange={(e) => setExecutionType(e.target.value as 'market' | 'limit')}
                   className={`w-full bg-slate-900/50 text-white px-4 py-3 rounded-lg border border-${colorClass}-500/30 focus:outline-none focus:ring-2 focus:ring-${colorClass}-500/50`}
                 >
-                  <option value="market">Market</option>
-                  <option value="limit">Limit</option>
+                  <option value="market">{translate("Market")}</option>
+                  <option value="limit">{translate("Limit")}</option>
                 </AppSelect>
                 {executionType === 'limit' && (
                   <input
                     type="text"
                     value={executionPrice}
                     onChange={(e) => setExecutionPrice(e.target.value.replace(/[^0-9.]/g, ''))}
-                    placeholder={`Execution price (${priceIsUsd ? code : 'rate'})`}
+                    placeholder={translate("Execution price ({{v1}})", { v1: priceIsUsd ? code : 'rate' })}
                     className={`w-full mt-2 bg-slate-900/50 text-white px-4 py-3 rounded-lg border border-${colorClass}-500/30 focus:outline-none focus:ring-2 focus:ring-${colorClass}-500/50 font-mono`}
                   />
                 )}
@@ -437,8 +437,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
                   onClick={onClose}
                   className="flex-1 app-action-soft text-white py-3 rounded-xl font-semibold transition-all duration-300"
                 >
-                  Cancel
-                </button>
+                  {translate("Cancel ")}</button>
                 <button
                   onClick={() => {
                     onConfirm(0, 'market');
@@ -446,14 +445,13 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
                   }}
                   className="flex-1 app-action-soft text-white py-3 rounded-xl font-semibold transition-all duration-300"
                 >
-                  Remove
-                </button>
+                  {translate("Remove ")}</button>
                 <button
                   onClick={handleConfirm}
                   disabled={!isValid}
                   className={`flex-1 bg-gradient-to-r from-${colorClass}-500 to-${colorClass}-600 hover:from-${colorClass}-600 hover:to-${colorClass}-700 disabled:from-slate-700 disabled:to-slate-800 text-white py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-${colorClass}-500/25 disabled:shadow-none`}
                 >
-                  Update {isTP ? 'TP' : 'SL'}
+                  {translate("Update ")}{translate(isTP ? 'TP' : 'SL')}
                 </button>
               </div>
             </div>
@@ -464,7 +462,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={isTP ? 'Take profit' : 'Stop loss'} className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div role="dialog" aria-modal="true" aria-label={translate(isTP ? 'Take profit' : 'Stop loss')} className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="app-auth-card rounded-2xl p-6 max-w-md w-full">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
@@ -474,7 +472,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
               <TrendingDown className="text-red-400" size={24} />
             )}
             <h3 className={`text-xl font-bold text-${colorClass}-400`}>
-              {isTP ? 'Take Profit' : 'Stop Loss'}
+              {translate(isTP ? 'Take Profit' : 'Stop Loss')}
             </h3>
           </div>
           <button
@@ -488,22 +486,22 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
         <div className="mb-6 app-surface-muted rounded-xl p-4">
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <span className="text-slate-400">Side:</span>
+              <span className="text-slate-400">{translate("Side:")}</span>
               <span className={`ml-2 font-medium ${side === 'long' ? 'text-emerald-400' : 'text-red-400'}`}>
-                {side.toUpperCase()}
+                {translate(side.toUpperCase())}
               </span>
             </div>
             <div>
-              <span className="text-slate-400">Entry:</span>
-              <span className="ml-2 font-mono text-white">{displayPrice(entryPrice)}</span>
+              <span className="text-slate-400">{translate("Entry:")}</span>
+              <span className="ml-2 font-mono text-white">{translate(displayPrice(entryPrice))}</span>
             </div>
             <div>
-              <span className="text-slate-400">Amount:</span>
+              <span className="text-slate-400">{translate("Amount:")}</span>
               <span className="ml-2 font-mono text-white">{amount.toFixed(6)}</span>
             </div>
             <div>
-              <span className="text-slate-400">Leverage:</span>
-              <span className="ml-2 font-mono text-white">{leverage}x</span>
+              <span className="text-slate-400">{translate("Leverage:")}</span>
+              <span className="ml-2 font-mono text-white">{translate(leverage)}x</span>
             </div>
           </div>
         </div>
@@ -519,8 +517,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
               }`}
             >
               <Euro size={14} className="inline mr-1" />
-              Price
-            </button>
+              {translate("Price ")}</button>
             <button
               onClick={() => setInputMode('pnl')}
               className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all ${
@@ -529,8 +526,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
                   : 'app-control text-slate-400 hover:text-white'
               }`}
             >
-              PnL
-            </button>
+              {translate("PnL ")}</button>
             <button
               onClick={() => setInputMode('percentage')}
               className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all ${
@@ -546,7 +542,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
 
           {inputMode === 'price' && (
             <div>
-              <label className="block text-sm text-slate-400 mb-2">Trigger Price ({priceIsUsd ? code : 'Rate'})</label>
+              <label className="block text-sm text-slate-400 mb-2">{translate("Trigger Price (")}{translate(priceIsUsd ? code : 'Rate')})</label>
               <input
                 type="text"
                 value={priceValue}
@@ -559,7 +555,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
 
           {inputMode === 'pnl' && (
             <div>
-              <label className="block text-sm text-slate-400 mb-2">Target PnL ({code})</label>
+              <label className="block text-sm text-slate-400 mb-2">{translate("Target PnL (")}{translate(code)})</label>
               <input
                 type="text"
                 value={pnlValue}
@@ -568,7 +564,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
                 className={`w-full bg-slate-900/50 text-white px-4 py-3 rounded-lg border border-${colorClass}-500/30 focus:outline-none focus:ring-2 focus:ring-${colorClass}-500/50 font-mono mb-3`}
               />
               <div className="space-y-2">
-                <label className="block text-xs text-slate-500">Quick Select (% of Margin)</label>
+                <label className="block text-xs text-slate-500">{translate("Quick Select (% of Margin)")}</label>
                 <input
                   type="range"
                   min="0"
@@ -597,7 +593,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
 
           {inputMode === 'percentage' && (
             <div>
-              <label className="block text-sm text-slate-400 mb-2">Target ROI (%)</label>
+              <label className="block text-sm text-slate-400 mb-2">{translate("Target ROI (%)")}</label>
               <input
                 type="text"
                 value={percentageValue}
@@ -606,7 +602,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
                 className={`w-full bg-slate-900/50 text-white px-4 py-3 rounded-lg border border-${colorClass}-500/30 focus:outline-none focus:ring-2 focus:ring-${colorClass}-500/50 font-mono mb-3`}
               />
               <div className="space-y-2">
-                <label className="block text-xs text-slate-500">Quick Select ROI</label>
+                <label className="block text-xs text-slate-500">{translate("Quick Select ROI")}</label>
                 <input
                   type="range"
                   min="0"
@@ -635,21 +631,21 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
           <div className={`mb-4 bg-${colorClass}-500/10 rounded-xl p-4 border border-${colorClass}-500/30`}>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-400">Trigger Price:</span>
-                <span className="font-mono text-white">{displayPrice(calculatedValues.triggerPrice)}</span>
+                <span className="text-slate-400">{translate("Trigger Price:")}</span>
+                <span className="font-mono text-white">{translate(displayPrice(calculatedValues.triggerPrice))}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Est. PnL:</span>
+                <span className="text-slate-400">{translate("Est. PnL:")}</span>
                 <span className={`font-mono font-bold ${calculatedValues.pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                   {formatFiat(calculatedValues.pnl)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Price Change:</span>
+                <span className="text-slate-400">{translate("Price Change:")}</span>
                 <span className="font-mono text-white">{calculatedValues.percentage.toFixed(2)}%</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">ROI:</span>
+                <span className="text-slate-400">{translate("ROI:")}</span>
                 <span className={`font-mono font-bold ${calculatedValues.roi >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                   {calculatedValues.roi.toFixed(2)}%
                 </span>
@@ -659,21 +655,21 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
         )}
 
         {allowLimitExecution && <div className="mb-6">
-          <label className="block text-sm text-slate-400 mb-2">Execution Type</label>
+          <label className="block text-sm text-slate-400 mb-2">{translate("Execution Type")}</label>
           <AppSelect
             value={executionType}
             onChange={(e) => setExecutionType(e.target.value as 'market' | 'limit')}
             className={`w-full bg-slate-900/50 text-white px-4 py-3 rounded-lg border border-${colorClass}-500/30 focus:outline-none focus:ring-2 focus:ring-${colorClass}-500/50`}
           >
-            <option value="market">Market</option>
-            <option value="limit">Limit</option>
+            <option value="market">{translate("Market")}</option>
+            <option value="limit">{translate("Limit")}</option>
           </AppSelect>
           {executionType === 'limit' && (
             <input
               type="text"
               value={executionPrice}
               onChange={(e) => setExecutionPrice(e.target.value.replace(/[^0-9.]/g, ''))}
-              placeholder={`Execution price (${priceIsUsd ? code : 'rate'})`}
+              placeholder={translate("Execution price ({{v1}})", { v1: priceIsUsd ? code : 'rate' })}
               className={`w-full mt-2 bg-slate-900/50 text-white px-4 py-3 rounded-lg border border-${colorClass}-500/30 focus:outline-none focus:ring-2 focus:ring-${colorClass}-500/50 font-mono`}
             />
           )}
@@ -684,8 +680,7 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
             onClick={onClose}
             className="flex-1 app-action-soft text-white font-medium py-3 rounded-xl transition-colors"
           >
-            Cancel
-          </button>
+            {translate("Cancel ")}</button>
           <button
             onClick={() => {
               onConfirm(0, 'market');
@@ -693,15 +688,13 @@ const TakeProfitStopLossModal: React.FC<TakeProfitStopLossModalProps> = ({
             }}
             className="flex-1 app-action-soft text-white font-medium py-3 rounded-xl transition-all"
           >
-            Remove
-          </button>
+            {translate("Remove ")}</button>
           <button
             onClick={handleConfirm}
             disabled={!isValid}
             className={`flex-1 bg-gradient-to-r from-${colorClass}-500 to-${colorClass}-600 hover:from-${colorClass}-600 hover:to-${colorClass}-700 disabled:from-slate-600 disabled:to-slate-600 text-white font-medium py-3 rounded-xl transition-all disabled:cursor-not-allowed`}
           >
-            Confirm
-          </button>
+            {translate("Confirm ")}</button>
         </div>
       </div>
     </div>

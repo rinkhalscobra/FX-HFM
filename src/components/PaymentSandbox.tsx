@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useState, useEffect } from 'react';
 import { CreditCard, Send, CheckCircle, XCircle, Clock, Copy, Check, AlertCircle } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
@@ -43,6 +44,7 @@ interface WebhookLog {
 }
 
 export default function PaymentSandbox() {
+  useLocale();
   const [activeTab, setActiveTab] = useState<'initiate' | 'payment' | 'status' | 'cards' | 'transactions' | 'webhooks'>('initiate');
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState<any>(null);
@@ -272,15 +274,14 @@ export default function PaymentSandbox() {
             <span className="app-icon-tile flex h-11 w-11 items-center justify-center rounded-xl">
               <CreditCard className="w-6 h-6" />
             </span>
-            Payment Gateway Sandbox
-          </h1>
-          <p className="text-slate-400">Test the GaliaPay payment API in a safe sandbox environment</p>
+            {translate("Payment Gateway Sandbox ")}</h1>
+          <p className="text-slate-400">{translate("Test the GaliaPay payment API in a safe sandbox environment")}</p>
         </div>
 
         <div className="app-surface-primary rounded-xl p-4 mb-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-slate-400 mb-1">Sandbox API Key</p>
+              <p className="text-sm text-slate-400 mb-1">{translate("Sandbox API Key")}</p>
               <code className="text-sm font-mono text-emerald-400">{SANDBOX_API_KEY}</code>
             </div>
             <button
@@ -290,7 +291,7 @@ export default function PaymentSandbox() {
               {copiedKey ? <Check className="w-5 h-5 text-green-400" /> : <Copy className="w-5 h-5" />}
             </button>
           </div>
-          <p className="text-xs text-slate-500 mt-2">Base URL: {SANDBOX_API_URL}</p>
+          <p className="text-xs text-slate-500 mt-2">{translate("Base URL: ")}{translate(SANDBOX_API_URL)}</p>
         </div>
 
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
@@ -304,7 +305,7 @@ export default function PaymentSandbox() {
                   : 'app-action-soft text-slate-300'
               }`}
             >
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              {translate(tab.charAt(0).toUpperCase() + tab.slice(1))}
             </button>
           ))}
         </div>
@@ -313,13 +314,13 @@ export default function PaymentSandbox() {
           <div className="app-surface-primary rounded-xl p-6">
             {activeTab === 'initiate' && (
               <div>
-                <h2 className="text-xl font-bold mb-4">POST /v1/initiate</h2>
-                <p className="text-sm text-slate-400 mb-4">Initialize a hosted payment checkout</p>
+                <h2 className="text-xl font-bold mb-4">{translate("POST /v1/initiate")}</h2>
+                <p className="text-sm text-slate-400 mb-4">{translate("Initialize a hosted payment checkout")}</p>
 
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm mb-1">Amount (cents)</label>
+                      <label className="block text-sm mb-1">{translate("Amount (cents)")}</label>
                       <input
                         type="number"
                         value={initiateForm.amount}
@@ -328,7 +329,7 @@ export default function PaymentSandbox() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm mb-1">Currency</label>
+                      <label className="block text-sm mb-1">{translate("Currency")}</label>
                       <input
                         type="text"
                         value={initiateForm.currency}
@@ -339,7 +340,7 @@ export default function PaymentSandbox() {
                   </div>
 
                   <div>
-                    <label className="block text-sm mb-1">Reference No</label>
+                    <label className="block text-sm mb-1">{translate("Reference No")}</label>
                     <input
                       type="text"
                       value={initiateForm.referenceNo}
@@ -349,7 +350,7 @@ export default function PaymentSandbox() {
                   </div>
 
                   <div>
-                    <label className="block text-sm mb-1">Return URL</label>
+                    <label className="block text-sm mb-1">{translate("Return URL")}</label>
                     <input
                       type="text"
                       value={initiateForm.returnUrl}
@@ -359,7 +360,7 @@ export default function PaymentSandbox() {
                   </div>
 
                   <div>
-                    <label className="block text-sm mb-1">Customer Email</label>
+                    <label className="block text-sm mb-1">{translate("Customer Email")}</label>
                     <input
                       type="email"
                       value={initiateForm.email}
@@ -374,7 +375,7 @@ export default function PaymentSandbox() {
                     className="w-full app-action-primary disabled:opacity-60 text-white font-medium py-3 rounded-lg transition-colors flex items-center justify-center gap-2"
                   >
                     <Send className="w-5 h-5" />
-                    {loading ? 'Processing...' : 'Initiate Payment'}
+                    {translate(loading ? 'Processing...' : 'Initiate Payment')}
                   </button>
                 </div>
               </div>
@@ -382,19 +383,19 @@ export default function PaymentSandbox() {
 
             {activeTab === 'payment' && (
               <div>
-                <h2 className="text-xl font-bold mb-4">POST /v1/payment</h2>
-                <p className="text-sm text-slate-400 mb-4">Process a direct card payment</p>
+                <h2 className="text-xl font-bold mb-4">{translate("POST /v1/payment")}</h2>
+                <p className="text-sm text-slate-400 mb-4">{translate("Process a direct card payment")}</p>
 
                 <div className="space-y-4">
                   <div className="app-surface-muted rounded-lg p-3 mb-4 border border-sky-500/25">
-                    <p className="text-xs font-medium text-blue-400 mb-2">Test Cards:</p>
-                    <p className="text-xs text-slate-300">4012888888881881 - Success</p>
-                    <p className="text-xs text-slate-300">4000000000000002 - Declined</p>
-                    <p className="text-xs text-slate-300">4000000000003220 - 3DS Required</p>
+                    <p className="text-xs font-medium text-blue-400 mb-2">{translate("Test Cards:")}</p>
+                    <p className="text-xs text-slate-300">{translate("4012888888881881 - Success")}</p>
+                    <p className="text-xs text-slate-300">{translate("4000000000000002 - Declined")}</p>
+                    <p className="text-xs text-slate-300">{translate("4000000000003220 - 3DS Required")}</p>
                   </div>
 
                   <div>
-                    <label className="block text-sm mb-1">Card Number</label>
+                    <label className="block text-sm mb-1">{translate("Card Number")}</label>
                     <input
                       type="text"
                       value={paymentForm.number}
@@ -405,7 +406,7 @@ export default function PaymentSandbox() {
 
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-sm mb-1">Month</label>
+                      <label className="block text-sm mb-1">{translate("Month")}</label>
                       <input
                         type="number"
                         value={paymentForm.expiryMonth}
@@ -414,7 +415,7 @@ export default function PaymentSandbox() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm mb-1">Year</label>
+                      <label className="block text-sm mb-1">{translate("Year")}</label>
                       <input
                         type="number"
                         value={paymentForm.expiryYear}
@@ -423,7 +424,7 @@ export default function PaymentSandbox() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm mb-1">CVV</label>
+                      <label className="block text-sm mb-1">{translate("CVV")}</label>
                       <input
                         type="text"
                         value={paymentForm.cvv}
@@ -435,7 +436,7 @@ export default function PaymentSandbox() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm mb-1">Amount (cents)</label>
+                      <label className="block text-sm mb-1">{translate("Amount (cents)")}</label>
                       <input
                         type="number"
                         value={paymentForm.amount}
@@ -444,7 +445,7 @@ export default function PaymentSandbox() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm mb-1">Currency</label>
+                      <label className="block text-sm mb-1">{translate("Currency")}</label>
                       <input
                         type="text"
                         value={paymentForm.currency}
@@ -460,7 +461,7 @@ export default function PaymentSandbox() {
                     className="w-full app-action-primary disabled:opacity-60 text-white font-medium py-3 rounded-lg transition-colors flex items-center justify-center gap-2"
                   >
                     <CreditCard className="w-5 h-5" />
-                    {loading ? 'Processing...' : 'Process Payment'}
+                    {translate(loading ? 'Processing...' : 'Process Payment')}
                   </button>
                 </div>
               </div>
@@ -468,17 +469,17 @@ export default function PaymentSandbox() {
 
             {activeTab === 'status' && (
               <div>
-                <h2 className="text-xl font-bold mb-4">GET /v1/payment/status</h2>
-                <p className="text-sm text-slate-400 mb-4">Check transaction status by UUID</p>
+                <h2 className="text-xl font-bold mb-4">{translate("GET /v1/payment/status")}</h2>
+                <p className="text-sm text-slate-400 mb-4">{translate("Check transaction status by UUID")}</p>
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm mb-1">Transaction UUID</label>
+                    <label className="block text-sm mb-1">{translate("Transaction UUID")}</label>
                     <input
                       type="text"
                       value={statusUuid}
                       onChange={(e) => setStatusUuid(e.target.value)}
-                      placeholder="Enter transaction UUID"
+                      placeholder={translate("Enter transaction UUID")}
                       className="w-full app-input rounded px-3 py-2"
                     />
                   </div>
@@ -488,7 +489,7 @@ export default function PaymentSandbox() {
                     disabled={loading || !statusUuid}
                     className="w-full app-action-primary disabled:opacity-60 text-white font-medium py-3 rounded-lg transition-colors"
                   >
-                    {loading ? 'Checking...' : 'Check Status'}
+                    {translate(loading ? 'Checking...' : 'Check Status')}
                   </button>
                 </div>
               </div>
@@ -496,13 +497,13 @@ export default function PaymentSandbox() {
 
             {activeTab === 'cards' && (
               <div>
-                <h2 className="text-xl font-bold mb-4">Allowed Cards Management</h2>
-                <p className="text-sm text-slate-400 mb-4">Manage card whitelist</p>
+                <h2 className="text-xl font-bold mb-4">{translate("Allowed Cards Management")}</h2>
+                <p className="text-sm text-slate-400 mb-4">{translate("Manage card whitelist")}</p>
 
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm mb-1">First 6 Digits</label>
+                      <label className="block text-sm mb-1">{translate("First 6 Digits")}</label>
                       <input
                         type="text"
                         value={cardForm.first_six}
@@ -513,7 +514,7 @@ export default function PaymentSandbox() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm mb-1">Last 4 Digits</label>
+                      <label className="block text-sm mb-1">{translate("Last 4 Digits")}</label>
                       <input
                         type="text"
                         value={cardForm.last_four}
@@ -530,25 +531,23 @@ export default function PaymentSandbox() {
                     disabled={loading || !cardForm.first_six || !cardForm.last_four}
                     className="w-full app-action-primary disabled:opacity-60 text-white font-medium py-3 rounded-lg transition-colors"
                   >
-                    Add Allowed Card
-                  </button>
+                    {translate("Add Allowed Card ")}</button>
 
                   <div className="mt-6">
-                    <h3 className="text-sm font-medium mb-2">Allowed Cards</h3>
+                    <h3 className="text-sm font-medium mb-2">{translate("Allowed Cards")}</h3>
                     <div className="space-y-2 max-h-60 overflow-y-auto">
                       {allowedCards.map((card, idx) => (
                         <div key={idx} className="flex items-center justify-between app-surface-muted rounded p-3">
-                          <span className="font-mono text-sm">{card.first_six}******{card.last_four}</span>
+                          <span className="font-mono text-sm">{translate(card.first_six)}******{translate(card.last_four)}</span>
                           <button
                             onClick={() => handleDeleteCard(card.first_six, card.last_four)}
                             className="text-red-400 hover:text-red-300 text-sm"
                           >
-                            Delete
-                          </button>
+                            {translate("Delete ")}</button>
                         </div>
                       ))}
                       {allowedCards.length === 0 && (
-                        <p className="text-slate-500 text-sm text-center py-4">No allowed cards</p>
+                        <p className="text-slate-500 text-sm text-center py-4">{translate("No allowed cards")}</p>
                       )}
                     </div>
                   </div>
@@ -558,34 +557,34 @@ export default function PaymentSandbox() {
 
             {activeTab === 'transactions' && (
               <div>
-                <h2 className="text-xl font-bold mb-4">Recent Transactions</h2>
+                <h2 className="text-xl font-bold mb-4">{translate("Recent Transactions")}</h2>
                 <div className="space-y-2 max-h-[600px] overflow-y-auto">
                   {transactions.map((tx) => (
                     <div key={tx.transaction_uuid} className="app-surface-muted rounded-lg p-4">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
-                          {getStatusIcon(tx.status)}
-                          <span className="font-medium">{tx.status}</span>
+                          {translate(getStatusIcon(tx.status))}
+                          <span className="font-medium">{translate(tx.status)}</span>
                         </div>
                         <span className="text-sm text-slate-400">
-                          {tx.amount / 100} {tx.currency}
+                          {translate(tx.amount / 100)} {translate(tx.currency)}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400 mb-1">UUID: {tx.transaction_uuid}</p>
-                      <p className="text-xs text-slate-400 mb-1">Ref: {tx.reference_no}</p>
+                      <p className="text-xs text-slate-400 mb-1">{translate("UUID: ")}{translate(tx.transaction_uuid)}</p>
+                      <p className="text-xs text-slate-400 mb-1">{translate("Ref: ")}{translate(tx.reference_no)}</p>
                       {tx.card_number_masked && (
-                        <p className="text-xs text-slate-400 mb-1">Card: {tx.card_number_masked}</p>
+                        <p className="text-xs text-slate-400 mb-1">{translate("Card: ")}{translate(tx.card_number_masked)}</p>
                       )}
                       {tx.error_message && (
-                        <p className="text-xs text-red-400 mt-2">{tx.error_message}</p>
+                        <p className="text-xs text-red-400 mt-2">{translate(tx.error_message)}</p>
                       )}
                       <p className="text-xs text-slate-500 mt-2">
-                        {new Date(tx.created_at).toLocaleString('en-GB')}
+                        {new Date(tx.created_at).toLocaleString(getLocale())}
                       </p>
                     </div>
                   ))}
                   {transactions.length === 0 && (
-                    <p className="text-slate-500 text-center py-8">No transactions yet</p>
+                    <p className="text-slate-500 text-center py-8">{translate("No transactions yet")}</p>
                   )}
                 </div>
               </div>
@@ -593,7 +592,7 @@ export default function PaymentSandbox() {
 
             {activeTab === 'webhooks' && (
               <div>
-                <h2 className="text-xl font-bold mb-4">Webhook Logs</h2>
+                <h2 className="text-xl font-bold mb-4">{translate("Webhook Logs")}</h2>
                 <div className="space-y-2 max-h-[600px] overflow-y-auto">
                   {webhookLogs.map((log) => (
                     <div key={log.id} className="app-surface-muted rounded-lg p-4">
@@ -605,22 +604,22 @@ export default function PaymentSandbox() {
                             <XCircle className="w-4 h-4 text-red-400" />
                           )}
                           <span className="text-sm font-medium">
-                            {log.delivered ? 'Delivered' : 'Failed'}
+                            {translate(log.delivered ? 'Delivered' : 'Failed')}
                           </span>
                         </div>
                         <span className="text-xs text-slate-400">
-                          Status: {log.response_status || 'N/A'}
+                          {translate("Status: ")}{translate(log.response_status || 'N/A')}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400 mb-1">URL: {log.webhook_url}</p>
-                      <p className="text-xs text-slate-400 mb-1">Signature: {log.signature.substring(0, 32)}...</p>
+                      <p className="text-xs text-slate-400 mb-1">{translate("URL: ")}{translate(log.webhook_url)}</p>
+                      <p className="text-xs text-slate-400 mb-1">{translate("Signature: ")}{translate(log.signature.substring(0, 32))}...</p>
                       <p className="text-xs text-slate-500 mt-2">
-                        {new Date(log.created_at).toLocaleString('en-GB')}
+                        {new Date(log.created_at).toLocaleString(getLocale())}
                       </p>
                     </div>
                   ))}
                   {webhookLogs.length === 0 && (
-                    <p className="text-slate-500 text-center py-8">No webhook logs yet</p>
+                    <p className="text-slate-500 text-center py-8">{translate("No webhook logs yet")}</p>
                   )}
                 </div>
               </div>
@@ -628,11 +627,11 @@ export default function PaymentSandbox() {
           </div>
 
           <div className="app-surface-primary rounded-xl p-6">
-            <h2 className="text-xl font-bold mb-4">Response</h2>
+            <h2 className="text-xl font-bold mb-4">{translate("Response")}</h2>
 
             {error && (
               <div className="app-status-danger rounded-lg p-4 mb-4">
-                <p className="text-red-400 text-sm">{error}</p>
+                <p className="text-red-400 text-sm">{translate(error)}</p>
               </div>
             )}
 
@@ -647,7 +646,7 @@ export default function PaymentSandbox() {
             {!response && !error && (
               <div className="text-center py-12">
                 <AlertCircle className="w-12 h-12 text-slate-600 mx-auto mb-2" />
-                <p className="text-slate-500">Make a request to see the response</p>
+                <p className="text-slate-500">{translate("Make a request to see the response")}</p>
               </div>
             )}
           </div>

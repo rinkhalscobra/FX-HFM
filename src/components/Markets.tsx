@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import AppSelect from './AppSelect';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +36,7 @@ const Markets: React.FC<MarketsProps> = ({
   tradingMode,
   compact = false
 }) => {
+  useLocale();
   const { t } = useTranslation();
   const { marketData, getMarketDataBySymbol, getPriceBySymbol: getCfdPrice, connectionState: cfdConnectionState } = useMarketData();
   const { getPriceBySymbol: getCryptoPrice, connectionState: cryptoConnectionState, getPriceDirection, getCryptoDataBySymbol } = useBybitData();
@@ -351,11 +353,11 @@ const Markets: React.FC<MarketsProps> = ({
         <div className="space-y-3 border-b border-white/[0.07] p-3">
           <div className="relative">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-            <input aria-label="Search markets" type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder={`${t('common.search')}...`} className="h-9 w-full rounded-md border border-white/[0.08] bg-[#161a1e] pl-9 pr-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-violet-400/50" />
+            <input aria-label={translate("Search markets")} type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder={translate(`${t('common.search')}...`)} className="h-9 w-full rounded-md border border-white/[0.08] bg-[#161a1e] pl-9 pr-3 text-xs text-white outline-none placeholder:text-slate-500 focus:border-violet-400/50" />
           </div>
-          <div className="workspace-market-tabs" role="tablist" aria-label="Market categories">{(isCfdTheme ? [['watchlist', 'Watchlist'], ['forex', 'Forex'], ['commodity', 'Commodities'], ['stock', 'Stocks'], ['index', 'Indices'], ['all', 'All']] : [['watchlist', 'Watchlist'], ['all', 'Crypto']]).map(([value, label]) => <button key={value} type="button" role="tab" aria-selected={cfdCategory === value} onClick={() => { setCfdCategory(value as typeof cfdCategory); setStockCategory('all'); }}>{label}</button>)}</div>
+          <div className="workspace-market-tabs" role="tablist" aria-label={translate("Market categories")}>{(isCfdTheme ? [['watchlist', 'Watchlist'], ['forex', 'Forex'], ['commodity', 'Commodities'], ['stock', 'Stocks'], ['index', 'Indices'], ['all', 'All']] : [['watchlist', 'Watchlist'], ['all', 'Crypto']]).map(([value, label]) => <button key={value} type="button" role="tab" aria-selected={cfdCategory === value} onClick={() => { setCfdCategory(value as typeof cfdCategory); setStockCategory('all'); }}>{translate(label)}</button>)}</div>
           {cfdCategory === 'stock' && (
-            <AppSelect aria-label="Stock sector" value={stockCategory} onChange={event => setStockCategory(event.target.value as typeof stockCategory)} className="h-9 w-full rounded-md border border-white/[0.08] bg-[#161a1e] px-3 text-xs text-slate-300 outline-none focus:border-violet-400/50">
+            <AppSelect aria-label={translate("Stock sector")} value={stockCategory} onChange={event => setStockCategory(event.target.value as typeof stockCategory)} className="h-9 w-full rounded-md border border-white/[0.08] bg-[#161a1e] px-3 text-xs text-slate-300 outline-none focus:border-violet-400/50">
               <option value="all">All sectors</option><option value="technology">Technology</option><option value="fintech">Fintech</option><option value="finance">Finance</option><option value="automotive">Auto</option><option value="energy-materials">Energy</option><option value="private">Private</option>
             </AppSelect>
           )}
@@ -365,10 +367,10 @@ const Markets: React.FC<MarketsProps> = ({
           {filteredMarketData.length === 0 && <p className="px-4 py-8 text-center text-xs text-slate-500">No markets found</p>}
           {filteredMarketData.map(market => (
             <div key={market.symbol} className={`workspace-market-row ${selectedPair === market.symbol ? 'is-selected' : ''}`}>
-              <button type="button" aria-pressed={selectedPair === market.symbol} onClick={() => setSelectedPair(market.symbol)} className="workspace-market-pair"><span>{formatPairDisplay(market.symbol)}</span>{(!market.isTradable || !market.isLive) && <small>{!market.isTradable ? 'View only' : 'Quote unavailable'}</small>}</button>
+              <button type="button" aria-pressed={selectedPair === market.symbol} onClick={() => setSelectedPair(market.symbol)} className="workspace-market-pair"><span>{formatPairDisplay(market.symbol)}</span>{(!market.isTradable || !market.isLive) && <small>{translate(!market.isTradable ? 'View only' : 'Quote unavailable')}</small>}</button>
               <span className={`workspace-market-change ${market.change_24h < 0 ? 'is-negative' : ''}`}>{market.price > 0 ? `${market.change_24h >= 0 ? '\u2191 ' : '\u2193 '}${Math.abs(market.change_24h).toFixed(2)}%` : '--'}</span>
               <span className="workspace-market-price">{market.price > 0 ? formatDisplayPrice(market.symbol, market.price) : '--'}</span>
-              <button type="button" aria-label={`${isFavorite(market.symbol) ? 'Remove' : 'Add'} ${market.symbol} ${isFavorite(market.symbol) ? 'from' : 'to'} favorites`} aria-pressed={isFavorite(market.symbol)} onClick={() => toggleFavorite(market.symbol)} className="workspace-market-favorite"><Star size={14} fill={isFavorite(market.symbol) ? 'currentColor' : 'none'} /></button>
+              <button type="button" aria-label={translate("{{v1}} {{v2}} {{v3}} favorites", { v1: isFavorite(market.symbol) ? 'Remove' : 'Add', v2: market.symbol, v3: isFavorite(market.symbol) ? 'from' : 'to' })} aria-pressed={isFavorite(market.symbol)} onClick={() => toggleFavorite(market.symbol)} className="workspace-market-favorite"><Star size={14} fill={isFavorite(market.symbol) ? 'currentColor' : 'none'} /></button>
             </div>
           ))}
         </div>
@@ -379,13 +381,13 @@ const Markets: React.FC<MarketsProps> = ({
   const getConnectionIndicator = () => {
     switch (connectionState) {
       case 'connected':
-        return <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" title="Connected" />;
+        return <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" title={translate("Connected")} />;
       case 'connecting':
-        return <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse" title="Connecting..." />;
+        return <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse" title={translate("Connecting...")} />;
       case 'reconnecting':
-        return <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" title="Reconnecting..." />;
+        return <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" title={translate("Reconnecting...")} />;
       default:
-        return <div className="w-2 h-2 bg-red-500 rounded-full" title="Disconnected" />;
+        return <div className="w-2 h-2 bg-red-500 rounded-full" title={translate("Disconnected")} />;
     }
   };
 
@@ -399,9 +401,9 @@ const Markets: React.FC<MarketsProps> = ({
       <div className={`border-b border-slate-700/30 ${compact ? 'p-3' : 'p-4 sm:p-6'}`}>
         <div className={`${compact ? 'hidden' : 'mb-4 flex'} items-center justify-between gap-3`}>
           <div className="flex items-center gap-2">
-            {getConnectionIndicator()}
+            {translate(getConnectionIndicator())}
             <h3 className="text-white font-bold text-xl">
-              {tradingMode === 'cfd' ? t('cfd.title') : t('sidebar.marketOverview')}
+              {translate(tradingMode === 'cfd' ? t('cfd.title') : t('sidebar.marketOverview'))}
             </h3>
           </div>
         </div>
@@ -409,7 +411,7 @@ const Markets: React.FC<MarketsProps> = ({
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={18} />
           <input
             type="text"
-            placeholder={`${t('common.search')}...`}
+            placeholder={translate(`${t('common.search')}...`)}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className={`${searchSurfaceClass} w-full rounded-md border border-slate-700/50 ${compact ? 'py-2' : 'py-3'} pl-10 pr-4 text-sm text-white transition-all hover:border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-cyan-500/50`}
@@ -442,14 +444,14 @@ const Markets: React.FC<MarketsProps> = ({
                 : categoryActiveSurfaceClass || 'bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white shadow-lg shadow-purple-500/25'
             }`}>
               <span className={compact ? 'hidden' : 'text-xl'}>
-                {cfdCategory === 'forex' ? '💱' :
+                {translate(cfdCategory === 'forex' ? '💱' :
                  cfdCategory === 'commodity' ? '🥇' :
-                 cfdCategory === 'stock' ? '📈' : '📊'}
+                 cfdCategory === 'stock' ? '📈' : '📊')}
               </span>
               <span className={compact ? 'text-xs' : 'text-sm md:text-base'}>
-                {cfdCategory === 'forex' ? t('cfd.forexPairs') :
+                {translate(cfdCategory === 'forex' ? t('cfd.forexPairs') :
                  cfdCategory === 'commodity' ? t('cfd.commodities') :
-                 cfdCategory === 'stock' ? t('cfd.stocks') : 'Indices'}
+                 cfdCategory === 'stock' ? t('cfd.stocks') : 'Indices')}
               </span>
             </div>
 
@@ -486,7 +488,7 @@ const Markets: React.FC<MarketsProps> = ({
                       : 'border-slate-700/50 text-slate-400 hover:border-slate-600 hover:text-white'
                   }`}
                 >
-                  {label}
+                  {translate(label)}
                 </button>
               ))}
             </div>
@@ -553,7 +555,7 @@ const Markets: React.FC<MarketsProps> = ({
                   </div>
                   {tradingMode === 'cfd' && market.category && (
                     <div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                      {instrument?.type === 'stock' ? `${market.symbol} · ` : ''}{market.category.replace('-', ' & ')}
+                      {instrument?.type === 'stock' ? `${market.symbol} · ` : ''}{translate(market.category.replace('-', ' & '))}
                     </div>
                   )}
                   <div className={`text-xs font-medium mt-1 font-mono tabular-nums transition-colors ${priceColorClass}`}>
@@ -572,7 +574,7 @@ const Markets: React.FC<MarketsProps> = ({
                   <div className={`text-sm font-bold ${
                     market.change_24h >= 0 ? 'text-emerald-400' : 'text-red-400'
                   }`}>
-                    {market.change_24h >= 0 ? '+' : ''}{market.change_24h.toFixed(2)}%
+                    {translate(market.change_24h >= 0 ? '+' : '')}{market.change_24h.toFixed(2)}%
                   </div>
                   <div className="flex items-center justify-end gap-1 mt-1">
                     {market.change_24h >= 0 ? (

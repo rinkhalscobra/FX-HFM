@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useDatabase, DatabaseUserAsset } from '../hooks/useDatabase';
 import { useMarketData } from '../contexts/MarketDataContext';
@@ -78,6 +79,7 @@ const SwapCryptoPage: React.FC<SwapCryptoPageProps> = ({
   userAssets = [],
   fetchTransactions
 }) => {
+  useLocale();
   const { transactions } = useDatabase();
   const { code, convertUsdToEur, eurUsdRate, formatFiat, formatEur } = useFiatCurrency();
   const { marketData, snapshotData, getMarketDataBySymbol, refreshSnapshot, lastSnapshotTime } = useMarketData();
@@ -398,7 +400,7 @@ const SwapCryptoPage: React.FC<SwapCryptoPageProps> = ({
 
       if (!fromPrice || fromPrice <= 0) {
         console.error(`SwapPage: Missing price for ${fromCurrency.symbol}`);
-        setSwapError(`Unable to get current price for ${fromCurrency.symbol}. Please refresh prices.`);
+        setSwapError(translate("Unable to get current price for {{v1}}. Please refresh prices.", { v1: fromCurrency.symbol }));
         setCalculatedToAmountFullPrecision(null);
         setToAmount('');
         return;
@@ -406,7 +408,7 @@ const SwapCryptoPage: React.FC<SwapCryptoPageProps> = ({
 
       if (!toPrice || toPrice <= 0) {
         console.error(`SwapPage: Missing price for ${toCurrency.symbol}`);
-        setSwapError(`Unable to get current price for ${toCurrency.symbol}. Please refresh prices.`);
+        setSwapError(translate("Unable to get current price for {{v1}}. Please refresh prices.", { v1: toCurrency.symbol }));
         setCalculatedToAmountFullPrecision(null);
         setToAmount('');
         return;
@@ -471,7 +473,7 @@ const SwapCryptoPage: React.FC<SwapCryptoPageProps> = ({
 
       if (!fromPrice || fromPrice <= 0) {
         console.error(`SwapPage: Missing price for ${fromCurrency.symbol}`);
-        setSwapError(`Unable to get current price for ${fromCurrency.symbol}. Please refresh prices.`);
+        setSwapError(translate("Unable to get current price for {{v1}}. Please refresh prices.", { v1: fromCurrency.symbol }));
         setCalculatedFromAmountFullPrecision(null);
         setFromAmount('');
         return;
@@ -479,7 +481,7 @@ const SwapCryptoPage: React.FC<SwapCryptoPageProps> = ({
 
       if (!toPrice || toPrice <= 0) {
         console.error(`SwapPage: Missing price for ${toCurrency.symbol}`);
-        setSwapError(`Unable to get current price for ${toCurrency.symbol}. Please refresh prices.`);
+        setSwapError(translate("Unable to get current price for {{v1}}. Please refresh prices.", { v1: toCurrency.symbol }));
         setCalculatedFromAmountFullPrecision(null);
         setFromAmount('');
         return;
@@ -621,18 +623,18 @@ const SwapCryptoPage: React.FC<SwapCryptoPageProps> = ({
 
     const fromUsdValue = amount * fromPrice;
     if (convertUsdToEur(fromUsdValue) < MIN_SWAP_VALUE_EUR) {
-      setSwapError(`Minimum swap value is ${formatEur(MIN_SWAP_VALUE_EUR)}`);
+      setSwapError(translate("Minimum swap value is {{v1}}", { v1: formatEur(MIN_SWAP_VALUE_EUR) }));
       return;
     }
 
     if (convertUsdToEur(fromUsdValue) > MAX_SWAP_VALUE_EUR) {
-      setSwapError(`Maximum swap value is ${formatEur(MAX_SWAP_VALUE_EUR)}`);
+      setSwapError(translate("Maximum swap value is {{v1}}", { v1: formatEur(MAX_SWAP_VALUE_EUR) }));
       return;
     }
 
     // Check balance
     if (amount > (fromCurrency.balance || 0)) {
-      setSwapError(`Insufficient ${fromCurrency.symbol} balance`);
+      setSwapError(translate("Insufficient {{v1}} balance", { v1: fromCurrency.symbol }));
       return;
     }
 
@@ -673,7 +675,7 @@ const SwapCryptoPage: React.FC<SwapCryptoPageProps> = ({
     }
     
     if (slippage > MAX_SLIPPAGE) {
-      setSwapError(`Price has changed too much (${(slippage * 100).toFixed(2)}% slippage). Please try again.`);
+      setSwapError(translate("Price has changed too much ({{v1}}% slippage). Please try again.", { v1: (slippage * 100).toFixed(2) }));
       return;
     }
     
@@ -742,13 +744,13 @@ const SwapCryptoPage: React.FC<SwapCryptoPageProps> = ({
     // Calculate the swap value using the locked prices.
     const fromUsdValue = amount * fromPrice;
     if (convertUsdToEur(fromUsdValue) < MIN_SWAP_VALUE_EUR) {
-      setSwapError(`Minimum swap value is ${formatEur(MIN_SWAP_VALUE_EUR)}`);
+      setSwapError(translate("Minimum swap value is {{v1}}", { v1: formatEur(MIN_SWAP_VALUE_EUR) }));
       setShowConfirmation(false);
       return;
     }
 
     if (convertUsdToEur(fromUsdValue) > MAX_SWAP_VALUE_EUR) {
-      setSwapError(`Maximum swap value is ${formatEur(MAX_SWAP_VALUE_EUR)}`);
+      setSwapError(translate("Maximum swap value is {{v1}}", { v1: formatEur(MAX_SWAP_VALUE_EUR) }));
       setShowConfirmation(false);
       return;
     }
@@ -756,7 +758,7 @@ const SwapCryptoPage: React.FC<SwapCryptoPageProps> = ({
 
     // Double-check balance before executing
     if (amount > (fromCurrency.balance || 0)) {
-      setSwapError(`Insufficient ${fromCurrency.symbol} balance`);
+      setSwapError(translate("Insufficient {{v1}} balance", { v1: fromCurrency.symbol }));
       setShowConfirmation(false);
       return;
     }
@@ -786,7 +788,7 @@ const SwapCryptoPage: React.FC<SwapCryptoPageProps> = ({
       console.log('Swap result:', success);
 
       if (success) {
-        setSwapSuccess(`Successfully swapped ${formatAssetAmount(amount, fromCurrency.symbol)} ${fromCurrency.symbol} to ${formatAssetAmount(toAmountNum, toCurrency.symbol)} ${toCurrency.symbol}`);
+        setSwapSuccess(translate("Successfully swapped {{v1}} {{v2}} to {{v3}} {{v4}}", { v1: formatAssetAmount(amount, fromCurrency.symbol), v2: fromCurrency.symbol, v3: formatAssetAmount(toAmountNum, toCurrency.symbol), v4: toCurrency.symbol }));
         // Reset form
         setFromAmount('');
         setToAmount('');

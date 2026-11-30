@@ -1,6 +1,8 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import type { ChartOptions } from 'chart.js';
 import { 
   Wallet, 
   TrendingUp, 
@@ -83,6 +85,7 @@ const HomePage: React.FC<HomePageProps> = ({
   totalPortfolioValue = 0,
   userAssets = []
 }) => {
+  useLocale();
   const { t } = useTranslation();
   // Refresh canvas labels when the shared appearance changes.
   useAppearance();
@@ -118,7 +121,7 @@ const HomePage: React.FC<HomePageProps> = ({
     try {
       const date = new Date(dateString);
       if (isNaN(date.getTime())) return 'N/A';
-      return date.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      return date.toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
     } catch (error) {
       return 'N/A';
     }
@@ -396,10 +399,10 @@ const HomePage: React.FC<HomePageProps> = ({
       const date = new Date(getSnapshotTimestamp(snapshot) || snapshot.snapshot_date);
 
       if (snapshot.id.startsWith('live-') || sameDayPointCount > 1) {
-        return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        return date.toLocaleTimeString(getLocale(), { hour: 'numeric', minute: '2-digit' });
       }
 
-      return date.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      return date.toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
     }),
     datasets: [
       {
@@ -419,7 +422,7 @@ const HomePage: React.FC<HomePageProps> = ({
     ]
   };
   
-  const chartOptions = {
+  const chartOptions: ChartOptions<'line'> = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
@@ -567,8 +570,7 @@ const HomePage: React.FC<HomePageProps> = ({
         </div>
         {marketFeedAvailable && (
           <span className="inline-flex w-fit items-center gap-2 rounded-md border border-emerald-400/15 bg-emerald-400/[0.06] px-3 py-1.5 text-xs text-emerald-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />Market data active
-          </span>
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />{translate("Market data active ")}</span>
         )}
       </div>
       
@@ -580,7 +582,7 @@ const HomePage: React.FC<HomePageProps> = ({
               <Wallet size={18} className="text-white" />
             </div>
             <div className="min-w-0">
-              <div className="text-[13px] text-slate-400">Portfolio value</div>
+              <div className="text-[13px] text-slate-400">{translate("Portfolio value")}</div>
               <div className="text-lg font-bold text-white sm:text-xl" translate="no">
                 {isDataLoading ? (
                   <div className="flex items-center gap-2">
@@ -594,7 +596,7 @@ const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
           <div className="mt-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
-            <div className="text-slate-400">{getPeriodLabel()} Change</div>
+            <div className="text-slate-400">{translate(getPeriodLabel())} {translate(" Change")}</div>
             <div className="text-white" translate="no">
               {isDataLoading ? (
                 <span className="text-white">--</span>
@@ -611,14 +613,14 @@ const HomePage: React.FC<HomePageProps> = ({
               <TrendingUp size={18} className="text-white" />
             </div>
             <div className="min-w-0">
-              <div className="text-[13px] text-slate-400">Positions P&amp;L</div>
+              <div className="text-[13px] text-slate-400">{translate("Positions P&L")}</div>
               <div className="text-lg font-bold text-white sm:text-xl" translate="no">
-                {totalPositionsPnl >= 0 ? '+' : ''}{formatFiat(totalPositionsPnl)}
+                {translate(totalPositionsPnl >= 0 ? '+' : '')}{formatFiat(totalPositionsPnl)}
               </div>
             </div>
           </div>
           <div className="mt-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
-            <div className="text-slate-400">Open Positions</div>
+            <div className="text-slate-400">{translate("Open Positions")}</div>
             <div className="text-white" translate="no">{futuresPositions.length}</div>
           </div>
         </div>
@@ -629,14 +631,14 @@ const HomePage: React.FC<HomePageProps> = ({
               <Bitcoin size={18} className="text-white" />
             </div>
             <div className="min-w-0">
-              <div className="text-[13px] text-slate-400">BTC Price</div>
+              <div className="text-[13px] text-slate-400">{translate("BTC Price")}</div>
               <div className="text-lg font-bold text-white sm:text-xl" translate="no">{formatFiat(currentBtcPrice)}</div>
             </div>
           </div>
           <div className="mt-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
-            <div className="text-slate-400">24h Change</div>
+            <div className="text-slate-400">{translate("24h Change")}</div>
             <div className="text-white" translate="no">
-              {(getCryptoDataBySymbol('BTCUSDT')?.change_24h ?? 0) >= 0 ? '+' : ''}
+              {translate((getCryptoDataBySymbol('BTCUSDT')?.change_24h ?? 0) >= 0 ? '+' : '')}
               {(getCryptoDataBySymbol('BTCUSDT')?.change_24h ?? 0).toFixed(2)}%
             </div>
           </div>
@@ -648,13 +650,13 @@ const HomePage: React.FC<HomePageProps> = ({
               <DollarSign size={18} className="text-white" />
             </div>
             <div className="min-w-0">
-              <div className="text-[13px] text-slate-400">Available cash</div>
+              <div className="text-[13px] text-slate-400">{translate("Available cash")}</div>
               <div className="text-lg font-bold text-white sm:text-xl" translate="no">{formatFiat(usdtBalance + usdBalance)}</div>
             </div>
           </div>
           <div className="mt-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
-            <div className="text-slate-400">USD cash</div>
-            <div className="text-white" translate="no">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(usdBalance)}</div>
+            <div className="text-slate-400">{translate("USD cash")}</div>
+            <div className="text-white" translate="no">{translate(new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'USD' }).format(usdBalance))}</div>
           </div>
         </div>
       </div>
@@ -663,7 +665,7 @@ const HomePage: React.FC<HomePageProps> = ({
       <div className="mb-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)]">
         <div className={`${secondaryCardClass} min-w-0 p-4 sm:p-6`}>
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-xl font-bold text-white">Portfolio Performance</h2>
+            <h2 className="text-xl font-bold text-white">{translate("Portfolio Performance")}</h2>
             <div className="flex flex-wrap gap-2">
               {(['1W', '1M', '3M', '1Y', 'All'] as const).map((period) => (
                 <button
@@ -675,7 +677,7 @@ const HomePage: React.FC<HomePageProps> = ({
                       : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
-                  {period}
+                  {translate(period)}
                 </button>
               ))}
             </div>
@@ -687,17 +689,17 @@ const HomePage: React.FC<HomePageProps> = ({
           
           <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
             <div>
-              <div className="text-slate-400">High ({getPeriodLabel()})</div>
+              <div className="text-slate-400">{translate("High (")}{translate(getPeriodLabel())})</div>
               <div className="font-semibold text-white" translate="no">{formatFiat(high)}</div>
             </div>
             <div>
-              <div className="text-slate-400">Low ({getPeriodLabel()})</div>
+              <div className="text-slate-400">{translate("Low (")}{translate(getPeriodLabel())})</div>
               <div className="font-semibold text-white" translate="no">{formatFiat(low)}</div>
             </div>
             <div>
-              <div className="text-slate-400">Change ({getPeriodLabel()})</div>
+              <div className="text-slate-400">{translate("Change (")}{translate(getPeriodLabel())})</div>
               <div className={`font-semibold ${change >= 0 ? 'text-purple-400' : 'text-red-400'}`} translate="no">
-                {change >= 0 ? '+' : ''}{formatFiat(change)}
+                {translate(change >= 0 ? '+' : '')}{formatFiat(change)}
               </div>
             </div>
           </div>
@@ -705,7 +707,7 @@ const HomePage: React.FC<HomePageProps> = ({
 
         {/* Market Overview */}
         <div className={`${secondaryCardClass} min-w-0 p-4 sm:p-6`}>
-          <h3 className="text-lg font-bold text-white mb-4">Market Overview</h3>
+          <h3 className="text-lg font-bold text-white mb-4">{translate("Market Overview")}</h3>
           <div className="divide-y divide-white/[0.06]">
             {getSortedMarketData().map((data) => {
               const cryptoData = getCryptoDataBySymbol(data.symbol);
@@ -717,7 +719,7 @@ const HomePage: React.FC<HomePageProps> = ({
                       {data.iconUrl ? (
                         <img
                           src={data.iconUrl}
-                          alt={`${data.symbol.replace('USDT', '')} logo`}
+                          alt={translate("{{v1}} logo", { v1: data.symbol.replace('USDT', '') })}
                           className="h-full w-full object-cover"
                           loading="lazy"
                         />
@@ -733,7 +735,7 @@ const HomePage: React.FC<HomePageProps> = ({
                     </div>
                   </div>
                   <div className={`shrink-0 text-sm font-medium ${change24h >= 0 ? 'text-emerald-400' : 'text-red-400'}`} translate="no">
-                    {change24h >= 0 ? '+' : ''}{change24h.toFixed(2)}%
+                    {translate(change24h >= 0 ? '+' : '')}{change24h.toFixed(2)}%
                   </div>
                 </div>
               );
@@ -755,7 +757,7 @@ const HomePage: React.FC<HomePageProps> = ({
                   : 'text-slate-400 hover:bg-blue-500/10 hover:text-white'
               }`}
             >
-              {tab}
+              {translate(tab)}
             </button>
           ))}
         </div>
@@ -765,7 +767,7 @@ const HomePage: React.FC<HomePageProps> = ({
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               {/* Quick Actions */}
               <div className="min-w-0">
-                <h3 className="text-lg font-bold text-white mb-4">Quick Actions</h3>
+                <h3 className="text-lg font-bold text-white mb-4">{translate("Quick Actions")}</h3>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <button
                     onClick={() => setTradingMode('staking')}
@@ -774,8 +776,8 @@ const HomePage: React.FC<HomePageProps> = ({
                     <div className="flex items-center gap-3">
                       <Layers size={20} />
                       <div className="min-w-0 text-left">
-                        <div className="font-semibold">Staking</div>
-                        <div className="text-sm opacity-80">Stake assets</div>
+                        <div className="font-semibold">{translate("Staking")}</div>
+                        <div className="text-sm opacity-80">{translate("Stake assets")}</div>
                       </div>
                     </div>
                   </button>
@@ -787,8 +789,8 @@ const HomePage: React.FC<HomePageProps> = ({
                     <div className="flex items-center gap-3">
                       <TrendingUp size={20} />
                       <div className="min-w-0 text-left">
-                        <div className="font-semibold">Futures</div>
-                        <div className="text-sm opacity-80">Leverage Trading</div>
+                        <div className="font-semibold">{translate("Futures")}</div>
+                        <div className="text-sm opacity-80">{translate("Leverage Trading")}</div>
                       </div>
                     </div>
                   </button>
@@ -800,8 +802,8 @@ const HomePage: React.FC<HomePageProps> = ({
                     <div className="flex items-center gap-3">
                       <BarChart3 size={20} />
                       <div className="min-w-0 text-left">
-                        <div className="font-semibold">CFD</div>
-                        <div className="text-sm opacity-80">Trade markets</div>
+                        <div className="font-semibold">{translate("CFD")}</div>
+                        <div className="text-sm opacity-80">{translate("Trade markets")}</div>
                       </div>
                     </div>
                   </button>
@@ -813,8 +815,8 @@ const HomePage: React.FC<HomePageProps> = ({
                     <div className="flex items-center gap-3">
                       <Wallet size={20} />
                       <div className="min-w-0 text-left">
-                        <div className="font-semibold">Wallet</div>
-                        <div className="text-sm opacity-80">Manage Funds</div>
+                        <div className="font-semibold">{translate("Wallet")}</div>
+                        <div className="text-sm opacity-80">{translate("Manage Funds")}</div>
                       </div>
                     </div>
                   </button>
@@ -852,14 +854,14 @@ const HomePage: React.FC<HomePageProps> = ({
                             )}
                           </div>
                           <div className="min-w-0">
-                            <div className="truncate text-white font-medium">{transaction.description}</div>
+                            <div className="truncate text-white font-medium">{translate(transaction.description)}</div>
                             <div className="text-sm text-slate-400">
                               {formatDate(transaction.created_at || transaction.timestamp)}
                             </div>
                           </div>
                         </div>
                         <div className={`text-left font-bold sm:text-right ${transaction.amount > 0 ? 'text-purple-400' : 'text-red-400'}`}>
-                          {transaction.amount > 0 ? '+' : ''}{formatFiat(transaction.amount)}
+                          {translate(transaction.amount > 0 ? '+' : '')}{formatFiat(transaction.amount)}
                         </div>
                       </div>
                     ))
@@ -921,16 +923,16 @@ const HomePage: React.FC<HomePageProps> = ({
                         <div className="min-w-0">
                           <div className="flex min-w-0 items-center gap-2">
                             <span className="truncate text-white font-medium">{formatTradingPair(position.symbol)}</span>
-                            <span className="shrink-0 rounded bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-200">{workspace}</span>
+                            <span className="shrink-0 rounded bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-200">{translate(workspace)}</span>
                           </div>
                           <div className="text-sm text-slate-400">
-                            {side.toUpperCase()} • {position.leverage || 1}x
+                            {translate(side.toUpperCase())} • {translate(position.leverage || 1)}x
                           </div>
                         </div>
                       </div>
                       <div className="text-left sm:text-right">
                         <div className={`font-bold ${unrealizedPnl >= 0 ? 'text-purple-400' : 'text-red-400'}`}>
-                          {unrealizedPnl >= 0 ? '+' : ''}{formatFiat(unrealizedPnl)}
+                          {translate(unrealizedPnl >= 0 ? '+' : '')}{formatFiat(unrealizedPnl)}
                         </div>
                         <div className="text-sm text-slate-400">
                           {formatFiatPrice(entryPrice, 2)} → {formatFiatPrice(currentPrice, 2)}
@@ -970,14 +972,14 @@ const HomePage: React.FC<HomePageProps> = ({
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="truncate text-white font-medium">{transaction.description}</div>
+                        <div className="truncate text-white font-medium">{translate(transaction.description)}</div>
                         <div className="text-sm text-slate-400">
                           {formatDate(transaction.created_at || transaction.timestamp)}
                         </div>
                       </div>
                     </div>
                     <div className={`text-left font-bold sm:text-right ${transaction.amount > 0 ? 'text-purple-400' : 'text-red-400'}`}>
-                      {transaction.amount > 0 ? '+' : ''}{formatFiat(transaction.amount)}
+                      {translate(transaction.amount > 0 ? '+' : '')}{formatFiat(transaction.amount)}
                     </div>
                   </div>
                 ))
@@ -1008,8 +1010,7 @@ const HomePage: React.FC<HomePageProps> = ({
             <h2 className="text-xl font-semibold text-white">{t('home.marketNews')}</h2>
           </div>
           <div className="w-fit rounded-full border border-purple-500/20 bg-gradient-to-r from-blue-500/12 to-purple-500/14 px-3 py-1 text-xs text-purple-200">
-            {newsItems.length} articles
-          </div>
+            {newsItems.length} {translate(" articles ")}</div>
         </div>
         
         <div className="space-y-6">
@@ -1021,7 +1022,7 @@ const HomePage: React.FC<HomePageProps> = ({
                     <div className="h-40 w-full overflow-hidden rounded-lg sm:h-24 sm:w-24 sm:flex-shrink-0">
                       <img 
                         src={news.image_url} 
-                        alt={news.title}
+                        alt={translate(news.title)}
                         className="w-full h-full object-cover"
                         onError={(e) => {
                           e.currentTarget.style.display = 'none';
@@ -1038,16 +1039,16 @@ const HomePage: React.FC<HomePageProps> = ({
                         news.category === 'technology' ? 'bg-gradient-to-r from-blue-500/18 to-purple-500/20 text-purple-400' :
                         'bg-indigo-500/20 text-indigo-400'
                       }`}>
-                        {news.category}
+                        {translate(news.category)}
                       </span>
-                      <span className="text-xs text-slate-400">{news.source}</span>
+                      <span className="text-xs text-slate-400">{translate(news.source)}</span>
                       <span className="text-xs text-slate-400">•</span>
                       <span className="text-xs text-slate-400">
-                        {new Date(news.published_at).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                        {new Date(news.published_at).toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })}
                       </span>
                     </div>
-                    <h3 className="mb-3 text-base font-semibold leading-relaxed text-white sm:text-lg">{news.title}</h3>
-                    <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-slate-300">{news.summary}</p>
+                    <h3 className="mb-3 text-base font-semibold leading-relaxed text-white sm:text-lg">{translate(news.title)}</h3>
+                    <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-slate-300">{translate(news.summary)}</p>
                     <a 
                       href={news.url} 
                       target="_blank" 
@@ -1085,7 +1086,7 @@ const HomePage: React.FC<HomePageProps> = ({
                 <ChevronLeft size={16} />
               </button>
               <span className="px-4 text-sm text-slate-300">
-                {currentPage} / {totalPages}
+                {translate(currentPage)} / {translate(totalPages)}
               </span>
               <button
                 onClick={nextPage}

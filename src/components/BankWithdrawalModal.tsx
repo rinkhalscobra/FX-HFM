@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useState, useEffect } from 'react';
 import { X, CreditCard, ArrowUpRight, AlertTriangle, CheckCircle, Copy, ExternalLink, Building, User, Landmark } from 'lucide-react';
 
@@ -21,7 +22,8 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
   availableBalance,
   onWithdraw
 }) => {
-  const formatAmount = (value: number) => new Intl.NumberFormat(currency === 'EUR' ? 'en-IE' : 'en-US', {
+  useLocale();
+  const formatAmount = (value: number) => new Intl.NumberFormat(getLocale(), {
     style: 'currency', currency,
   }).format(value);
   const [amount, setAmount] = useState('');
@@ -78,12 +80,12 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
     // Validate input
     const parsedAmount = parseFloat(amount);
     if (isNaN(parsedAmount) || parsedAmount < 100) {
-      setError(`Minimum bank withdrawal is ${formatAmount(100)}`);
+      setError(translate("Minimum bank withdrawal is {{v1}}", { v1: formatAmount(100) }));
       return;
     }
     
     if (parsedAmount > availableBalance) {
-      setError(`Insufficient ${currency} balance`);
+      setError(translate("Insufficient {{v1}} balance", { v1: currency }));
       return;
     }
     
@@ -110,7 +112,7 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
         beneficiaryName
       });
       
-      setSuccess(`Bank withdrawal of ${formatAmount(parseFloat(amount))} initiated successfully`);
+      setSuccess(translate("Bank withdrawal of {{v1}} initiated successfully", { v1: formatAmount(parseFloat(amount)) }));
       setTransactionId(newTransactionId);
       setStep('success');
     } catch (err: any) {
@@ -136,7 +138,7 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Bank Withdrawal" className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-2 sm:p-4 backdrop-blur-sm">
+    <div role="dialog" aria-modal="true" aria-label={translate("Bank Withdrawal")} className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-2 sm:p-4 backdrop-blur-sm">
       <div className="app-surface-primary rounded-xl max-w-md w-full p-4 sm:p-6 shadow-2xl overflow-y-auto hide-scrollbar max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 mb-6">
@@ -145,13 +147,13 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
               <Landmark size={20} className="text-white" />
             </div>
             <h2 className="min-w-0 text-lg sm:text-xl font-semibold text-white">
-              {step === 'form' ? 'Bank Withdrawal' : 
+              {translate(step === 'form' ? 'Bank Withdrawal' :
                step === 'confirmation' ? 'Confirm Withdrawal' : 
-               'Withdrawal Initiated'}
+               'Withdrawal Initiated')}
             </h2>
           </div>
           <button
-            aria-label="Close withdrawal"
+            aria-label={translate("Close withdrawal")}
             onClick={onClose}
             className="shrink-0 text-slate-400 hover:text-white transition-colors"
           >
@@ -163,7 +165,7 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
         {error && (
           <div className="bg-red-600/20 border border-red-600 rounded-xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
             <AlertTriangle size={20} className="text-red-400 flex-shrink-0" />
-            <span className="text-red-400 text-sm sm:text-base">{error}</span>
+            <span className="text-red-400 text-sm sm:text-base">{translate(error)}</span>
           </div>
         )}
 
@@ -171,7 +173,7 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
         {success && (
           <div className="bg-green-600/20 border border-green-600 rounded-xl p-3 sm:p-4 flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
             <CheckCircle size={20} className="text-green-400 flex-shrink-0" />
-            <span className="text-green-400 text-sm sm:text-base">{success}</span>
+            <span className="text-green-400 text-sm sm:text-base">{translate(success)}</span>
           </div>
         )}
 
@@ -180,9 +182,9 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <div className="flex justify-between items-center mb-1 sm:mb-2">
-                <label className="text-xs sm:text-sm text-slate-400">Amount ({currency})</label>
+                <label className="text-xs sm:text-sm text-slate-400">{translate("Amount (")}{translate(currency)})</label>
                 <span className="text-xs text-slate-400 text-right">
-                  Available: {formatAmount(availableBalance)}
+                  {translate("Available: ")}{formatAmount(availableBalance)}
                 </span>
               </div>
               <div className="relative">
@@ -194,7 +196,7 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
                     if (/^\d*(\.\d{0,2})?$/.test(next)) setAmount(next);
                   }}
                   inputMode="decimal"
-                  placeholder="Enter amount"
+                  placeholder={translate("Enter amount")}
                   className="w-full app-input py-2 pl-4 pr-24 sm:py-3 sm:pl-4 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all text-sm sm:text-base"
                 />
                 <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
@@ -203,67 +205,66 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
                     onClick={handleMaxClick}
                     className="text-xs text-blue-400 hover:text-blue-300 transition-colors px-2 py-1 rounded bg-blue-400/10"
                   >
-                    MAX
-                  </button>
-                  <span className="text-slate-400">{currency}</span>
+                    {translate("MAX ")}</button>
+                  <span className="text-slate-400">{translate(currency)}</span>
                 </div>
               </div>
               <p className="text-xs text-slate-500 mt-0.5 sm:mt-1 ml-1">
-                Minimum withdrawal: {formatAmount(100)}
+                {translate("Minimum withdrawal: ")}{formatAmount(100)}
               </p>
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm text-slate-400 mb-1 sm:mb-2">Bank Name</label>
+              <label className="block text-xs sm:text-sm text-slate-400 mb-1 sm:mb-2">{translate("Bank Name")}</label>
               <div className="relative">
                 <Building size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
-                  placeholder="Enter bank name"
+                  placeholder={translate("Enter bank name")}
                   className="w-full app-input pl-11 pr-4 py-2 sm:py-3 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all text-sm sm:text-base"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm text-slate-400 mb-1 sm:mb-2">Account Number</label>
+              <label className="block text-xs sm:text-sm text-slate-400 mb-1 sm:mb-2">{translate("Account Number")}</label>
               <div className="relative">
                 <CreditCard size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value)}
-                  placeholder="Enter account number"
+                  placeholder={translate("Enter account number")}
                   className="w-full app-input pl-11 pr-4 py-2 sm:py-3 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all text-sm sm:text-base"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm text-slate-400 mb-1 sm:mb-2">Routing Number / SWIFT Code</label>
+              <label className="block text-xs sm:text-sm text-slate-400 mb-1 sm:mb-2">{translate("Routing Number / SWIFT Code")}</label>
               <div className="relative">
                 <Landmark size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   value={routingNumber}
                   onChange={(e) => setRoutingNumber(e.target.value)}
-                  placeholder="Enter routing number or SWIFT code"
+                  placeholder={translate("Enter routing number or SWIFT code")}
                   className="w-full app-input pl-11 pr-4 py-2 sm:py-3 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all text-sm sm:text-base"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm text-slate-400 mb-1 sm:mb-2">Beneficiary Name</label>
+              <label className="block text-xs sm:text-sm text-slate-400 mb-1 sm:mb-2">{translate("Beneficiary Name")}</label>
               <div className="relative">
                 <User size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   value={beneficiaryName}
                   onChange={(e) => setBeneficiaryName(e.target.value)}
-                  placeholder="Enter beneficiary name"
+                  placeholder={translate("Enter beneficiary name")}
                   className="w-full app-input pl-11 pr-4 py-2 sm:py-3 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all text-sm sm:text-base"
                 />
               </div>
@@ -271,13 +272,13 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
 
             <div className="bg-slate-900/30 rounded-xl p-3 sm:p-4 border border-slate-700/30">
               <div className="flex justify-between items-center mb-1 sm:mb-2">
-                <span className="text-xs sm:text-sm text-slate-400">Withdrawal Fee (0.5%)</span>
+                <span className="text-xs sm:text-sm text-slate-400">{translate("Withdrawal Fee (0.5%)")}</span>
                 <span className="text-xs sm:text-sm text-white">
                   {formatAmount(calculateFee())}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-xs sm:text-sm text-slate-400">Estimated {currency} Payout</span>
+                <span className="text-xs sm:text-sm text-slate-400">{translate("Estimated ")}{translate(currency)} {translate(" Payout")}</span>
                 <span className="text-xs sm:text-sm text-white">
                   {formatAmount(calculateAmountToReceive())}
                 </span>
@@ -287,8 +288,8 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
             <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 sm:p-4 text-xs sm:text-sm text-amber-400 flex items-start gap-2 sm:gap-3">
               <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium mb-0.5 sm:mb-1">Important Information</p>
-                <p>Bank withdrawals typically take 1-3 business days to process. Please ensure all bank details are correct to avoid delays.</p>
+                <p className="font-medium mb-0.5 sm:mb-1">{translate("Important Information")}</p>
+                <p>{translate("Bank withdrawals typically take 1-3 business days to process. Please ensure all bank details are correct to avoid delays.")}</p>
               </div>
             </div>
 
@@ -302,8 +303,7 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
               ) : (
                 <>
                   <ArrowUpRight size={18} />
-                  Withdraw to Bank
-                </>
+                  {translate("Withdraw to Bank ")}</>
               )}
             </button>
           </form>
@@ -314,33 +314,33 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
           <div className="space-y-6">
             <div className="app-surface-muted rounded-xl p-3 sm:p-4">
               <div className="text-center mb-3 sm:mb-4">
-                <div className="text-xs sm:text-sm text-slate-400 mb-1">You are about to withdraw</div>
+                <div className="text-xs sm:text-sm text-slate-400 mb-1">{translate("You are about to withdraw")}</div>
                 <div className="text-xl sm:text-2xl font-bold text-white">{formatAmount(parseFloat(amount))}</div>
               </div>
               
               <div className="space-y-2 sm:space-y-3">
                 <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-slate-400 mr-2">Bank Name</span>
-                  <span className="text-white text-right">{bankName}</span>
+                  <span className="text-slate-400 mr-2">{translate("Bank Name")}</span>
+                  <span className="text-white text-right">{translate(bankName)}</span>
                 </div>
                 <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-slate-400 mr-2">Account Number</span>
-                  <span className="text-white text-right">••••{accountNumber.slice(-4)}</span>
+                  <span className="text-slate-400 mr-2">{translate("Account Number")}</span>
+                  <span className="text-white text-right">••••{translate(accountNumber.slice(-4))}</span>
                 </div>
                 <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-slate-400 mr-2">Routing Number</span>
-                  <span className="text-white text-right">{routingNumber}</span>
+                  <span className="text-slate-400 mr-2">{translate("Routing Number")}</span>
+                  <span className="text-white text-right">{translate(routingNumber)}</span>
                 </div>
                 <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-slate-400 mr-2">Beneficiary</span>
-                  <span className="text-white text-right">{beneficiaryName}</span>
+                  <span className="text-slate-400 mr-2">{translate("Beneficiary")}</span>
+                  <span className="text-white text-right">{translate(beneficiaryName)}</span>
                 </div>
                 <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-slate-400 mr-2">Fee (0.5%)</span>
+                  <span className="text-slate-400 mr-2">{translate("Fee (0.5%)")}</span>
                   <span className="text-white text-right">{formatAmount(calculateFee())}</span>
                 </div>
                 <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-slate-400 mr-2">Estimated {currency} Payout</span>
+                  <span className="text-slate-400 mr-2">{translate("Estimated ")}{translate(currency)} {translate(" Payout")}</span>
                   <span className="text-white font-medium text-right">
                     {formatAmount(calculateAmountToReceive())}
                   </span>
@@ -351,8 +351,8 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
             <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 sm:p-4 text-xs sm:text-sm text-amber-400 flex items-start gap-2 sm:gap-3">
               <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium mb-0.5 sm:mb-1">Withdrawal Warning</p>
-                <p>Please verify that all bank details are correct. Withdrawals to incorrect accounts cannot be recovered.</p>
+                <p className="font-medium mb-0.5 sm:mb-1">{translate("Withdrawal Warning")}</p>
+                <p>{translate("Please verify that all bank details are correct. Withdrawals to incorrect accounts cannot be recovered.")}</p>
               </div>
             </div>
 
@@ -362,8 +362,7 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
                 disabled={loading}
                 className="flex-1 app-action-soft text-white py-2 sm:py-3 rounded-xl font-medium transition-colors text-sm sm:text-base"
               >
-                Back
-              </button>
+                {translate("Back ")}</button>
               <button
                 onClick={handleConfirmWithdrawal}
                 disabled={loading}
@@ -386,34 +385,33 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
               <div className="w-14 h-14 sm:w-16 sm:h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
                 <CheckCircle size={28} className="text-green-400" />
               </div>
-              <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 sm:mb-3">Withdrawal Initiated</h3>
+              <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 sm:mb-3">{translate("Withdrawal Initiated")}</h3>
               <p className="text-slate-300 text-sm sm:text-base mb-4 sm:mb-6">
-                Your bank withdrawal request has been submitted and is being processed. This may take 1-3 business days to complete.
-              </p>
+                {translate("Your bank withdrawal request has been submitted and is being processed. This may take 1-3 business days to complete. ")}</p>
             </div>
 
             <div className="app-surface-muted rounded-xl p-3 sm:p-4">
               <div className="space-y-2 sm:space-y-3">
                 <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-slate-400 mr-2">Amount</span>
+                  <span className="text-slate-400 mr-2">{translate("Amount")}</span>
                   <span className="text-white text-right">{formatAmount(parseFloat(amount))}</span>
                 </div>
                 <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-slate-400 mr-2">Estimated {currency} Payout</span>
+                  <span className="text-slate-400 mr-2">{translate("Estimated ")}{translate(currency)} {translate(" Payout")}</span>
                   <span className="text-white text-right">{formatAmount(calculateAmountToReceive())}</span>
                 </div>
                 <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-slate-400 mr-2">Bank</span>
-                  <span className="text-white text-right">{bankName}</span>
+                  <span className="text-slate-400 mr-2">{translate("Bank")}</span>
+                  <span className="text-white text-right">{translate(bankName)}</span>
                 </div>
                 <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-slate-400 mr-2">Account</span>
-                  <span className="text-white text-right">••••{accountNumber.slice(-4)}</span>
+                  <span className="text-slate-400 mr-2">{translate("Account")}</span>
+                  <span className="text-white text-right">••••{translate(accountNumber.slice(-4))}</span>
                 </div>
                 <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-slate-400 mr-2">Transaction ID</span>
+                  <span className="text-slate-400 mr-2">{translate("Transaction ID")}</span>
                   <div className="flex items-center gap-1 sm:gap-2">
-                    <span className="text-white font-mono text-xs text-right">{transactionId}</span>
+                    <span className="text-white font-mono text-xs text-right">{translate(transactionId)}</span>
                     <button
                       onClick={copyTransactionId}
                       className="text-slate-400 hover:text-white transition-colors"
@@ -423,14 +421,14 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
                   </div>
                 </div>
                 <div className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-slate-400 mr-2">Status</span>
-                  <span className="text-amber-400 text-right">Processing</span>
+                  <span className="text-slate-400 mr-2">{translate("Status")}</span>
+                  <span className="text-amber-400 text-right">{translate("Processing")}</span>
                 </div>
               </div>
             </div>
 
             <div className="flex justify-between items-center bg-blue-500/10 border border-blue-500/30 rounded-xl p-3 sm:p-4">
-              <span className="text-xs sm:text-sm text-blue-400">Track your withdrawal in the Transactions tab</span>
+              <span className="text-xs sm:text-sm text-blue-400">{translate("Track your withdrawal in the Transactions tab")}</span>
               <button className="text-blue-400 hover:text-blue-300 transition-colors">
                 <ExternalLink size={14} className="sm:w-4 sm:h-4" />
               </button>
@@ -440,8 +438,7 @@ const BankWithdrawalModal: React.FC<BankWithdrawalModalProps> = ({
               onClick={onClose}
               className="w-full app-action-soft text-white py-2 sm:py-3 rounded-xl font-medium transition-colors text-sm sm:text-base"
             >
-              Close
-            </button>
+              {translate("Close ")}</button>
           </div>
         )}
       </div>

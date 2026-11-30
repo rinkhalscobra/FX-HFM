@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 ﻿import AppSelect from './AppSelect';
 import React, { useState, useEffect, useRef } from 'react';
 import { Euro, Copy, RefreshCw, CheckCircle, AlertTriangle, Clock } from 'lucide-react';
@@ -22,6 +23,7 @@ const NowPaymentsDeposit: React.FC<NowPaymentsDepositProps> = ({
   fixedPayCurrency,
   buttonLabel = 'Generate Deposit Address',
 }) => {
+  useLocale();
   const { formatEur } = useFiatCurrency();
   const [amount, setAmount] = useState(initialAmount);
   const [payCurrency, setPayCurrency] = useState(fixedPayCurrency || 'BTC');
@@ -253,13 +255,13 @@ const NowPaymentsDeposit: React.FC<NowPaymentsDepositProps> = ({
       {!paymentData ? (
         <>
           {!initialAmount && <div>
-            <label className="block text-sm text-slate-400 mb-2">Amount (EUR)</label>
+            <label className="block text-sm text-slate-400 mb-2">{translate("Amount (EUR)")}</label>
             <div className="relative">
               <input
                 type="number"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                placeholder="Enter amount in EUR"
+                placeholder={translate("Enter amount in EUR")}
                 className="w-full app-input pl-10 pr-4 py-3 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
                 min="10"
                 step="0.01"
@@ -269,7 +271,7 @@ const NowPaymentsDeposit: React.FC<NowPaymentsDepositProps> = ({
           </div>}
 
           {!fixedPayCurrency && <div>
-            <label className="block text-sm text-slate-400 mb-2">Pay With</label>
+            <label className="block text-sm text-slate-400 mb-2">{translate("Pay With")}</label>
             <AppSelect
               value={payCurrency}
               onChange={(e) => setPayCurrency(e.target.value)}
@@ -286,7 +288,7 @@ const NowPaymentsDeposit: React.FC<NowPaymentsDepositProps> = ({
           {error && (
             <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-center gap-3">
               <AlertTriangle size={20} className="text-red-400 flex-shrink-0" />
-              <span className="text-red-400">{error}</span>
+              <span className="text-red-400">{translate(error)}</span>
             </div>
           )}
 
@@ -307,27 +309,27 @@ const NowPaymentsDeposit: React.FC<NowPaymentsDepositProps> = ({
           {/* Status Display */}
           {paymentStatus && (
             <div className={`${getStatusDisplay().bg} ${getStatusDisplay().border} border rounded-xl p-4 flex items-center gap-3`}>
-              {getStatusDisplay().icon}
-              <span className={getStatusDisplay().color}>{getStatusDisplay().text}</span>
+              {translate(getStatusDisplay().icon)}
+              <span className={getStatusDisplay().color}>{translate(getStatusDisplay().text)}</span>
             </div>
           )}
 
           {/* Payment Information */}
           <div className="app-surface-muted rounded-xl p-6">
-            <h3 className="text-lg font-semibold text-white mb-4">Payment Details</h3>
+            <h3 className="text-lg font-semibold text-white mb-4">{translate("Payment Details")}</h3>
             
             <div className="space-y-4">
               <div>
-                <div className="text-sm text-slate-400 mb-1">Amount to Send</div>
-                <div className="text-xl font-bold text-white">{paymentData.pay_amount} {paymentData.pay_currency}</div>
-                <div className="text-xs text-slate-400">Approx. {formatEur(Number(amount))}</div>
+                <div className="text-sm text-slate-400 mb-1">{translate("Amount to Send")}</div>
+                <div className="text-xl font-bold text-white">{translate(paymentData.pay_amount)} {translate(paymentData.pay_currency)}</div>
+                <div className="text-xs text-slate-400">{translate("Approx. ")}{formatEur(Number(amount))}</div>
               </div>
               
               <div>
-                <div className="text-sm text-slate-400 mb-1">Payment Address</div>
+                <div className="text-sm text-slate-400 mb-1">{translate("Payment Address")}</div>
                 <div className="flex items-center gap-2">
                   <div className="bg-slate-800 p-3 rounded-lg text-white font-mono text-sm break-all flex-1">
-                    {paymentData.pay_address}
+                    {translate(paymentData.pay_address)}
                   </div>
                   <button
                     onClick={() => copyToClipboard(paymentData.pay_address)}
@@ -342,14 +344,14 @@ const NowPaymentsDeposit: React.FC<NowPaymentsDepositProps> = ({
               {qrCodeUrl && (
                 <div className="flex justify-center py-4">
                   <div className="bg-white p-4 rounded-lg">
-                    <img src={qrCodeUrl} alt="Payment QR Code" className="w-48 h-48" />
+                    <img src={qrCodeUrl} alt={translate("Payment QR Code")} className="w-48 h-48" />
                   </div>
                 </div>
               )}
               
               <div className="text-sm text-slate-400 text-center">
-                <p>Scan the QR code or copy the address to complete your payment.</p>
-                <p className="mt-1">Payment ID: {paymentData.payment_id}</p>
+                <p>{translate("Scan the QR code or copy the address to complete your payment.")}</p>
+                <p className="mt-1">{translate("Payment ID: ")}{translate(paymentData.payment_id)}</p>
               </div>
             </div>
           </div>
@@ -365,26 +367,24 @@ const NowPaymentsDeposit: React.FC<NowPaymentsDepositProps> = ({
               }}
               className="flex-1 app-action-soft text-white py-3 rounded-xl font-medium transition-colors"
             >
-              Cancel
-            </button>
+              {translate("Cancel ")}</button>
             
             <button
               onClick={() => checkPaymentStatus(paymentData.payment_id)}
               className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
             >
               <RefreshCw size={18} />
-              Refresh Status
-            </button>
+              {translate("Refresh Status ")}</button>
           </div>
           
           {/* Instructions */}
           <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4 text-sm text-blue-400">
-            <p className="font-medium mb-2">Important Information</p>
+            <p className="font-medium mb-2">{translate("Important Information")}</p>
             <ul className="space-y-1 list-disc pl-5">
-              <li>Send exactly {paymentData.pay_amount} {paymentData.pay_currency} to the address above.</li>
-              <li>The payment will be automatically processed once confirmed on the blockchain.</li>
-              <li>This may take 10-60 minutes depending on network congestion.</li>
-              <li>Do not close this window until the payment is confirmed.</li>
+              <li>{translate("Send exactly ")}{translate(paymentData.pay_amount)} {translate(paymentData.pay_currency)} {translate(" to the address above.")}</li>
+              <li>{translate("The payment will be automatically processed once confirmed on the blockchain.")}</li>
+              <li>{translate("This may take 10-60 minutes depending on network congestion.")}</li>
+              <li>{translate("Do not close this window until the payment is confirmed.")}</li>
             </ul>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMarketData } from '../contexts/MarketDataContext';
@@ -72,6 +73,7 @@ const StakingDropdown: React.FC<StakingDropdownProps> = ({
   options,
   onChange
 }) => {
+  useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -95,7 +97,7 @@ const StakingDropdown: React.FC<StakingDropdownProps> = ({
         onClick={() => setIsOpen((open) => !open)}
         className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-600/50 bg-slate-900/80 bg-gradient-to-br from-blue-500/10 via-indigo-500/8 to-purple-500/12 px-4 py-3 text-left text-white transition-all hover:border-purple-500/40 hover:bg-blue-500/10 focus:outline-none focus:ring-2 focus:ring-purple-500/50"
       >
-        <span className="truncate">{selectedOption?.label || ''}</span>
+        <span className="truncate">{translate(selectedOption?.label || '')}</span>
         <ChevronDown
           size={18}
           className={`shrink-0 text-purple-300 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
@@ -122,7 +124,7 @@ const StakingDropdown: React.FC<StakingDropdownProps> = ({
                       : 'hover:bg-blue-500/10'
                   }`}
                 >
-                  <span className="truncate">{option.label}</span>
+                  <span className="truncate">{translate(option.label)}</span>
                   {isSelected && <Check size={16} className="shrink-0 text-purple-300" />}
                 </button>
               );
@@ -142,6 +144,7 @@ const StakingPage: React.FC<StakingPageProps> = ({
   refreshBalances,
   refreshBreakdown
 }) => {
+  useLocale();
   const { t } = useTranslation();
   const { formatFiat } = useFiatCurrency();
   const { isConnected: isRealtimeConnected } = useMarketData();
@@ -541,7 +544,7 @@ const StakingPage: React.FC<StakingPageProps> = ({
 
   const calculatorAssetOptions: StakingSelectOption[] = availableStakingAssets.map((asset) => ({
     value: asset.id,
-    label: `${asset.name} (${asset.apy}% APY)`
+    label: translate("{{v1}} ({{v2}}% APY)", { v1: asset.name, v2: asset.apy })
   }));
 
   const calculatorDurationOptions: StakingSelectOption[] = ['30', '60', '90', '180', '365'].map((period) => ({
@@ -579,7 +582,7 @@ const StakingPage: React.FC<StakingPageProps> = ({
             : 'bg-red-500/10 border-red-500/30 text-red-400'
         }`}>
           {stakingMessage.type === 'success' ? <CheckCircle size={20} /> : <AlertTriangle size={20} />}
-          {stakingMessage.text}
+          {translate(stakingMessage.text)}
         </div>
       )}
 
@@ -613,7 +616,7 @@ const StakingPage: React.FC<StakingPageProps> = ({
                     {/* Asset Header */}
                     <div className="p-4 flex items-center justify-between">
                       <div className="flex items-center gap-3 flex-shrink-0">
-                        {renderCryptoIcon(asset)}
+                        {translate(renderCryptoIcon(asset))}
                         <div>
                           <div className="font-semibold text-white">{asset.name}</div>
                           <div className="text-sm text-slate-400">{asset.symbol}</div>
@@ -622,8 +625,8 @@ const StakingPage: React.FC<StakingPageProps> = ({
                       
                       <div className="flex min-w-0 flex-1 items-center justify-end gap-2 md:gap-4">
                         <div className="text-right hidden sm:block">
-                          <div className="text-xs md:text-sm text-slate-400">APY</div>
-                          <div className="text-emerald-400 font-bold text-sm md:text-base">{asset.apy}%</div>
+                          <div className="text-xs md:text-sm text-slate-400">{translate("APY")}</div>
+                          <div className="text-emerald-400 font-bold text-sm md:text-base">{translate(asset.apy)}%</div>
                         </div>
                         
                         <div className="text-right mr-2">
@@ -638,12 +641,12 @@ const StakingPage: React.FC<StakingPageProps> = ({
                           disabled={assetAvailableBalance < asset.minStake || hasActiveStake}
                           className="hidden rounded-lg app-action-primary px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed sm:inline-flex"
                         >
-                          {hasActiveStake ? t('staking.alreadyStaked') : t('staking.stake')}
+                          {translate(hasActiveStake ? t('staking.alreadyStaked') : t('staking.stake'))}
                         </button>
 
                         <button
                           onClick={() => toggleAssetDetails(asset.id)}
-                          aria-label={`${expandedAssetId === asset.id ? 'Hide' : 'Show'} ${asset.name} staking details`}
+                          aria-label={translate("{{v1}} {{v2}} staking details", { v1: expandedAssetId === asset.id ? 'Hide' : 'Show', v2: asset.name })}
                           aria-expanded={expandedAssetId === asset.id}
                           className={`w-8 h-8 ${controlBackgroundClass} rounded-lg flex items-center justify-center transition-colors flex-shrink-0`}
                         >
@@ -661,12 +664,12 @@ const StakingPage: React.FC<StakingPageProps> = ({
                       <div className={`p-4 border-t border-slate-700/50 ${softPanelBackgroundClass}`}>
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
                           <div>
-                            <div className="text-sm text-slate-400 mb-1">{t('common.min')} Stake</div>
-                            <div className="text-white font-medium">{asset.minStake} {asset.symbol}</div>
+                            <div className="text-sm text-slate-400 mb-1">{t('common.min')} {translate(" Stake")}</div>
+                            <div className="text-white font-medium">{translate(asset.minStake)} {asset.symbol}</div>
                           </div>
                           <div>
-                            <div className="text-sm text-slate-400 mb-1">Total Staked</div>
-                            <div className="text-white font-medium">{asset.totalStaked.toLocaleString()} {asset.symbol}</div>
+                            <div className="text-sm text-slate-400 mb-1">{translate("Total Staked")}</div>
+                            <div className="text-white font-medium">{asset.totalStaked.toLocaleString(getLocale())} {asset.symbol}</div>
                           </div>
                           <div>
                             <div className="text-sm text-slate-400 mb-1">{t('common.price')}</div>
@@ -675,11 +678,11 @@ const StakingPage: React.FC<StakingPageProps> = ({
                         </div>
                         
                         <div className="mb-4">
-                          <div className="text-sm text-slate-400 mb-2">Available Lock Periods</div>
+                          <div className="text-sm text-slate-400 mb-2">{translate("Available Lock Periods")}</div>
                           <div className="flex flex-wrap gap-2">
                             {asset.lockPeriods.map((period) => (
                               <div key={period} className={`px-3 py-1 ${softPanelBackgroundClass} rounded-lg text-sm text-slate-300 border border-slate-700/50`} translate="no">
-                                {period} {t('staking.days')}
+                                {translate(period)} {t('staking.days')}
                               </div>
                             ))}
                           </div>
@@ -736,18 +739,18 @@ const StakingPage: React.FC<StakingPageProps> = ({
                         <div className="flex items-center gap-3">
                           {asset ? renderCryptoIcon(asset) : (
                             <div className={`w-10 h-10 rounded-full ${fallbackIconBackgroundClass} flex items-center justify-center text-white font-bold`}>
-                              {stake.asset_symbol.substring(0, 2)}
+                              {translate(stake.asset_symbol.substring(0, 2))}
                             </div>
                           )}
                           <div>
                             <div className="font-medium text-white">{asset?.name || stake.asset_symbol}</div>
-                            <div className="text-xs text-slate-400" translate="no">{stake.staked_amount.toFixed(stake.asset_symbol === 'USDT' ? 2 : 6)} {stake.asset_symbol}</div>
+                            <div className="text-xs text-slate-400" translate="no">{stake.staked_amount.toFixed(stake.asset_symbol === 'USDT' ? 2 : 6)} {translate(stake.asset_symbol)}</div>
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-emerald-400 font-bold">{stake.apy_rate}% APY</div>
+                          <div className="text-emerald-400 font-bold">{translate(stake.apy_rate)}{translate("% APY")}</div>
                           <div className="text-xs text-slate-400">
-                            {new Date(stake.end_date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })} {t('staking.endDate')}
+                            {new Date(stake.end_date).toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })} {t('staking.endDate')}
                           </div>
                         </div>
                       </div>
@@ -761,14 +764,14 @@ const StakingPage: React.FC<StakingPageProps> = ({
                       </div>
                       
                       <div className="flex justify-between text-xs text-slate-400 mb-3">
-                        <div>{t('staking.started')}: {new Date(stake.start_date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}</div>
-                        <div>{t('staking.ends')}: {new Date(stake.end_date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}</div>
+                        <div>{t('staking.started')}: {new Date(stake.start_date).toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })}</div>
+                        <div>{t('staking.ends')}: {new Date(stake.end_date).toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })}</div>
                       </div>
                       
                       <div className="flex justify-between items-center">
                         <div>
                           <div className="text-xs text-slate-400">{t('staking.earnedSoFar')}</div>
-                          <div className="text-emerald-400 font-medium" translate="no">{currentEarnings.toFixed(6)} {stake.asset_symbol}</div>
+                          <div className="text-emerald-400 font-medium" translate="no">{currentEarnings.toFixed(6)} {translate(stake.asset_symbol)}</div>
                         </div>
                         {isMatured ? (
                           <button
@@ -788,7 +791,7 @@ const StakingPage: React.FC<StakingPageProps> = ({
                         ) : (
                           <div className="text-sm">
                             <Clock size={14} className="text-slate-400 inline mr-1" />
-                            <span className="text-slate-300">{timeRemaining}</span>
+                            <span className="text-slate-300">{translate(timeRemaining)}</span>
                           </div>
                         )}
                       </div>
@@ -825,18 +828,18 @@ const StakingPage: React.FC<StakingPageProps> = ({
                         <div className="flex items-center gap-3">
                           {asset ? renderCryptoIcon(asset) : (
                             <div className={`w-10 h-10 rounded-full ${fallbackIconBackgroundClass} flex items-center justify-center text-white font-bold`}>
-                              {stake.asset_symbol.substring(0, 2)}
+                              {translate(stake.asset_symbol.substring(0, 2))}
                             </div>
                           )}
                           <div>
                             <div className="font-medium text-white">{asset?.name || stake.asset_symbol}</div>
-                            <div className="text-xs text-slate-400" translate="no">{stake.staked_amount.toFixed(stake.asset_symbol === 'USDT' ? 2 : 6)} {stake.asset_symbol}</div>
+                            <div className="text-xs text-slate-400" translate="no">{stake.staked_amount.toFixed(stake.asset_symbol === 'USDT' ? 2 : 6)} {translate(stake.asset_symbol)}</div>
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-emerald-400 font-bold">{stake.apy_rate}% APY</div>
+                          <div className="text-emerald-400 font-bold">{translate(stake.apy_rate)}{translate("% APY")}</div>
                           <div className="text-xs text-slate-400">
-                            {new Date(stake.start_date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })} - {new Date(stake.end_date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                            {new Date(stake.start_date).toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })} - {new Date(stake.end_date).toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })}
                           </div>
                         </div>
                       </div>
@@ -844,7 +847,7 @@ const StakingPage: React.FC<StakingPageProps> = ({
                       <div className="flex justify-between items-center">
                         <div>
                           <div className="text-xs text-slate-400">{t('staking.totalEarned')}</div>
-                          <div className="text-emerald-400 font-medium" translate="no">{stake.earned_amount.toFixed(6)} {stake.asset_symbol}</div>
+                          <div className="text-emerald-400 font-medium" translate="no">{stake.earned_amount.toFixed(6)} {translate(stake.asset_symbol)}</div>
                         </div>
                         <div className="bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-lg text-xs font-medium">
                           {t('staking.completed')}
@@ -880,7 +883,7 @@ const StakingPage: React.FC<StakingPageProps> = ({
                   <Percent size={24} className="text-white" />
                 </div>
                 <h3 className="text-lg font-semibold text-white mb-2">{t('staking.competitiveApy')}</h3>
-                <p className="text-slate-400 text-sm">Get some of the highest yields in the market with our optimized staking pools.</p>
+                <p className="text-slate-400 text-sm">{translate("Get some of the highest yields in the market with our optimized staking pools.")}</p>
               </div>
               
               <div className={`${itemCardBackgroundClass} rounded-xl p-4 border border-slate-700/50`}>
@@ -888,7 +891,7 @@ const StakingPage: React.FC<StakingPageProps> = ({
                   <Lock size={24} className="text-white" />
                 </div>
                 <h3 className="text-lg font-semibold text-white mb-2">{t('staking.flexibleTerms')}</h3>
-                <p className="text-slate-400 text-sm">Choose from various lock periods to match your investment strategy.</p>
+                <p className="text-slate-400 text-sm">{translate("Choose from various lock periods to match your investment strategy.")}</p>
               </div>
             </div>
           </div>
@@ -1026,10 +1029,10 @@ const StakingPage: React.FC<StakingPageProps> = ({
             <div className="space-y-6">
               <div className={`${itemCardBackgroundClass} rounded-xl p-4 border border-slate-700/50`}>
                 <div className="flex items-center gap-3 mb-4">
-                  {renderCryptoIcon(selectedAsset)}
+                  {translate(renderCryptoIcon(selectedAsset))}
                   <div>
                     <div className="font-medium text-white">{selectedAsset.name}</div>
-                    <div className="text-sm text-slate-400">{selectedAsset.apy}% APY</div>
+                    <div className="text-sm text-slate-400">{translate(selectedAsset.apy)}{translate("% APY")}</div>
                   </div>
                 </div>
                 
@@ -1056,7 +1059,7 @@ const StakingPage: React.FC<StakingPageProps> = ({
                     </div>
                     <div className="text-xs text-slate-500 mt-1">
                       {t('common.available')}: {selectedAsset.symbol === 'USDT' 
-                        ? (availableBalance !== undefined ? availableBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : usdtBalance.toFixed(2))
+                        ? (availableBalance !== undefined ? availableBalance.toLocaleString(getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : usdtBalance.toFixed(2))
                         : selectedAsset.balance?.toFixed(selectedAsset.symbol === 'USDT' ? 2 : 6)
                       } {selectedAsset.symbol}
                     </div>
@@ -1083,12 +1086,12 @@ const StakingPage: React.FC<StakingPageProps> = ({
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-slate-400">{t('staking.apyRate')}</span>
-                    <span className="text-emerald-400">{selectedAsset.apy}%</span>
+                    <span className="text-emerald-400">{translate(selectedAsset.apy)}%</span>
                   </div>
                   
                   <div className="flex justify-between text-sm">
                     <span className="text-slate-400">{t('staking.lockPeriod')}</span>
-                    <span className="text-white" translate="no">{stakingDuration} {t('staking.days')}</span>
+                    <span className="text-white" translate="no">{translate(stakingDuration)} {t('staking.days')}</span>
                   </div>
                   
                   <div className="flex justify-between text-sm">
@@ -1105,7 +1108,7 @@ const StakingPage: React.FC<StakingPageProps> = ({
                   <div className="flex justify-between text-sm">
                     <span className="text-slate-400">{t('staking.unlockDate')}</span>
                     <span className="text-white">
-                      {new Date(Date.now() + stakingDuration * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                      {new Date(Date.now() + stakingDuration * 24 * 60 * 60 * 1000).toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })}
                     </span>
                   </div>
                 </div>

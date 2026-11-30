@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useEffect, useState } from 'react';
 import { Trophy, X, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
@@ -18,6 +19,7 @@ interface GiveawayWinnerPopupProps {
 }
 
 export default function GiveawayWinnerPopup({ forceShow = false }: GiveawayWinnerPopupProps) {
+  useLocale();
   const { formatFiatWhole: formatCurrency } = useFiatCurrency();
   const [winner, setWinner] = useState<GiveawayWinner | null>(null);
   const [showPopup, setShowPopup] = useState(false);
@@ -156,24 +158,23 @@ export default function GiveawayWinnerPopup({ forceShow = false }: GiveawayWinne
             </div>
 
             <h2 className="text-4xl font-bold text-white mb-4 animate-bounce-slow">
-              CONGRATULATIONS!
-            </h2>
+              {translate("CONGRATULATIONS! ")}</h2>
 
             <div className="bg-gradient-to-r from-yellow-500/30 to-orange-500/30 border-2 border-yellow-400/50 rounded-2xl px-8 py-6 mb-6 backdrop-blur-sm animate-scale-pulse">
-              <p className="text-yellow-200 text-lg mb-2 font-semibold">You Won</p>
+              <p className="text-yellow-200 text-lg mb-2 font-semibold">{translate("You Won")}</p>
               <p className="text-6xl font-bold text-white mb-2 drop-shadow-glow">
                 {formatCurrency(winner.prize_amount)}
               </p>
               <p className="text-yellow-200 font-medium">
-                Rank {winner.rank} - {winner.prize_tier}
+                {translate("Rank ")}{translate(winner.rank)} - {translate(winner.prize_tier)}
               </p>
             </div>
 
             <div className="app-surface-muted rounded-xl p-4 mb-6">
               <p className="text-white text-sm">
-                {winner.paid_out
+                {translate(winner.paid_out
                   ? 'Your prize has been credited to your account!'
-                  : 'Your prize payment is being processed and will be credited soon!'}
+                  : 'Your prize payment is being processed and will be credited soon!')}
               </p>
             </div>
 
@@ -181,8 +182,7 @@ export default function GiveawayWinnerPopup({ forceShow = false }: GiveawayWinne
               onClick={handleClose}
               className="w-full app-action-primary text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-yellow-500/20 text-lg"
             >
-              Amazing! Let's Celebrate!
-            </button>
+              {translate("Amazing! Let's Celebrate! ")}</button>
           </div>
         </div>
       </div>

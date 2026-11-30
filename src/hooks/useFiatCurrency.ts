@@ -1,3 +1,4 @@
+import { useLocale } from '../lib/localization';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useMarketData } from '../contexts/MarketDataContext';
 
@@ -38,6 +39,7 @@ const readCachedRate = () => {
 };
 
 export const useFiatCurrency = () => {
+  const locale = useLocale();
   const { getPriceBySymbol, getSnapshotPriceBySymbol } = useMarketData();
   const liveRate = getPriceBySymbol('EUR/USD') || getSnapshotPriceBySymbol('EUR/USD');
   const [cachedRate, setCachedRate] = useState(readCachedRate);
@@ -65,29 +67,29 @@ export const useFiatCurrency = () => {
     return amount * eurUsdRate;
   }, [eurUsdRate]);
 
-  const eurFormatter = useMemo(() => new Intl.NumberFormat('en-IE', {
+  const eurFormatter = useMemo(() => new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: 'EUR',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }), []);
+  }), [locale]);
 
-  const displayFormatter = useMemo(() => new Intl.NumberFormat(code === 'EUR' ? 'en-IE' : 'en-US', {
+  const displayFormatter = useMemo(() => new Intl.NumberFormat(locale, {
     style: 'currency', currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2,
-  }), [code]);
+  }), [code, locale]);
 
-  const compactFormatter = useMemo(() => new Intl.NumberFormat(code === 'EUR' ? 'en-IE' : 'en-US', {
+  const compactFormatter = useMemo(() => new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: code,
     notation: 'compact',
     maximumFractionDigits: 1,
-  }), [code]);
+  }), [code, locale]);
 
-  const wholeFormatter = useMemo(() => new Intl.NumberFormat(code === 'EUR' ? 'en-IE' : 'en-US', {
+  const wholeFormatter = useMemo(() => new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: code,
     maximumFractionDigits: 0,
-  }), [code]);
+  }), [code, locale]);
 
   const convertUsdToDisplay = useCallback((amount: number) => code === 'EUR' ? convertUsdToEur(amount) : amount, [code, convertUsdToEur]);
   const convertDisplayToUsd = useCallback((amount: number) => code === 'EUR' ? convertEurToUsd(amount) : amount, [code, convertEurToUsd]);
@@ -110,8 +112,8 @@ export const useFiatCurrency = () => {
   ), [eurFormatter]);
 
   const formatUsd = useCallback((usdAmount: number) => (
-    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number.isFinite(usdAmount) ? usdAmount : 0)
-  ), []);
+    new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number.isFinite(usdAmount) ? usdAmount : 0)
+  ), [locale]);
 
   const formatFiatCompact = useCallback((usdAmount: number) => (
     compactFormatter.format(convertUsdToDisplay(usdAmount))
@@ -122,15 +124,15 @@ export const useFiatCurrency = () => {
   ), [convertUsdToDisplay, wholeFormatter]);
 
   const formatFiatNumber = useCallback((usdAmount: number, digits = 2) => (
-    convertUsdToDisplay(usdAmount).toLocaleString(code === 'EUR' ? 'en-IE' : 'en-US', {
+    convertUsdToDisplay(usdAmount).toLocaleString(locale, {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     })
-  ), [code, convertUsdToDisplay]);
+  ), [convertUsdToDisplay, locale]);
 
   const formatFiatPrice = useCallback((usdAmount: number, digits = 2) => (
-    `${code === 'EUR' ? '€' : '$'}${formatFiatNumber(usdAmount, digits)}`
-  ), [code, formatFiatNumber]);
+    new Intl.NumberFormat(locale, { style: 'currency', currency: code, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(convertUsdToDisplay(usdAmount))
+  ), [code, locale, convertUsdToDisplay]);
 
   const formatTradingPair = useCallback((marketSymbol: string) => {
     if (marketSymbol.endsWith('USDT')) {

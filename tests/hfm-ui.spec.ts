@@ -78,6 +78,7 @@ async function mock(page: Page, role: string) {
     ({ key, session }) => {
       localStorage.setItem(key, JSON.stringify(session));
       localStorage.setItem("atlas:appearance", "light");
+      localStorage.setItem("i18nextLng", "en");
       sessionStorage.setItem("marketLoadingShown", "true");
     },
     {
@@ -197,6 +198,160 @@ test("Office Admin sees only office controls and the four funding statuses", asy
     path: "test-results/hfm-office-admin.png",
     fullPage: true,
   });
+});
+
+const languageExpectations = [
+  { code: 'de', welcome: 'Willkommen,', statistics: 'Statistik', account: 'Konto auswählen', profile: 'Profil' },
+  { code: 'fr', welcome: 'Bienvenue,', statistics: 'Statistiques', account: 'Sélectionner un compte', profile: 'Profil' },
+  { code: 'es', welcome: 'Bienvenido,', statistics: 'Estadísticas', account: 'Seleccionar cuenta', profile: 'Perfil' },
+  { code: 'it', welcome: 'Benvenuto,', statistics: 'Statistiche', account: 'Seleziona conto', profile: 'Profilo' },
+  { code: 'en', welcome: 'Welcome,', statistics: 'Statistics', account: 'Select account', profile: 'Profile' },
+];
+
+async function selectLanguage(page: Page, language: string) {
+  await page.locator('.workspace-language [role="combobox"]').first().click();
+  await page.getByRole('option', { name: language.toUpperCase(), exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', language);
+}
+
+test('all five languages update the dashboard, navigation, filters and open menus', async ({ page }) => {
+  await mock(page, 'client');
+  await page.goto('/dashboard');
+  const start = page.locator('input[type="date"]').first();
+  await start.fill('2026-10-15');
+  for (const language of languageExpectations) {
+    await selectLanguage(page, language.code);
+    await expect(page.locator('.dashboard-welcome h1')).toContainText(language.welcome);
+    await expect(page.locator('.dashboard-statistics h2, .dashboard-statistics h3').first()).toHaveText(language.statistics);
+    await expect(page.locator('.dashboard-filters label').first()).toContainText(language.account);
+    await expect(page.locator('.workspace-nav-item').nth(9)).toHaveAttribute('aria-label', language.profile);
+    const locale = { en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT' }[language.code]!;
+    await expect(page.locator('.dashboard-stat-card.is-profit strong')).toHaveText(new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(0));
+    await expect(start).toHaveValue('2026-10-15');
+    await expect(page.locator('.dashboard-client-id').last()).toContainText('Case-AbC');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('i18nextLng'))).toBe(language.code);
+  }
+  await selectLanguage(page, 'de');
+  await page.screenshot({ path: 'test-results/language-dashboard-de.png', fullPage: true });
+  await page.locator('.workspace-nav-item').nth(4).click();
+  await expect(page.locator('main h1')).toHaveText('Wallet');
+  await expect(page.locator('main')).toContainText('Gesamter Portfolio-Wert');
+  await page.screenshot({ path: 'test-results/language-wallet-de.png', fullPage: true });
+});
+
+test('CRM language changes preserve selection and form values', async ({ page }) => {
+  await mock(page, 'office_admin');
+  await page.goto('/crm');
+  await page.getByRole('button', { name: /client@example.test/ }).click();
+  const email = page.locator('input[type="email"]').first();
+  const draft = await email.inputValue();
+  await selectLanguage(page, 'de');
+  await expect(page.locator('h1')).toHaveText('Kontoverwaltung');
+  await expect(email).toHaveValue(draft);
+  await expect(page.getByRole('combobox', { name: /Status.*Transaktion/ }).locator('option')).toHaveText(['Ausstehend', 'Wird bearbeitet', 'Genehmigt', 'Abgelehnt']);
+  await expect(page.getByText('client@example.test', { exact: true }).first()).toBeVisible();
+});
+
+test('public pages and authentication keep the selected language across reloads', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.routeWebSocket('**/*', socket => socket.close());
+  await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:5180') ? route.continue() : route.fulfill({ json: [] }));
+  await page.addInitScript(() => { sessionStorage.setItem('marketLoadingShown', 'true'); });
+  await page.goto('/');
+  await selectLanguage(page, 'fr');
+  await expect(page.locator('header')).toContainText('Produits');
+  await expect(page.locator('main h1')).not.toContainText('Trade');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.locator('header')).toContainText('Produits');
+  await page.goto('/products/spot');
+  await expect(page.locator('main h1')).toHaveText('Accès direct aux actifs numériques.');
+  await page.goto('/signin');
+  await expect(page.locator('h1')).toHaveText('Bon retour');
+  const email = page.locator('input[type="email"]');
+  await email.fill('language-test@example.test');
+  await page.locator('.workspace-language [role="combobox"]').click();
+  await page.getByRole('option', { name: 'Deutsch', exact: true }).click();
+  await expect(page.locator('h1')).toHaveText('Willkommen zurück');
+  await expect(email).toHaveValue('language-test@example.test');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await page.route(`${host}/functions/v1/hfm-auth`, route => route.fulfill({ status: 401, json: { error: 'Invalid sign-in credentials' } }));
+  await page.locator('input[type="password"]').fill('InvalidPassword');
+  await page.getByLabel('Fallnummer', { exact: false }).fill('Case-AbC');
+  await page.locator('form button[type="submit"]').click();
+  await expect(page.getByText('Ungültige Anmeldedaten', { exact: true })).toBeVisible();
+  await page.evaluate(() => {
+    localStorage.setItem('i18nextLng', 'es');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'i18nextLng', newValue: 'es', storageArea: localStorage }));
+  });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await expect(email).toHaveValue('language-test@example.test');
+  await page.evaluate(() => localStorage.setItem('i18nextLng', 'fr-FR'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.locator('h1')).toHaveText('Bon retour');
+});
+
+async function untranslatedInterface(page: Page) {
+  const german = JSON.parse(readFileSync('src/locales/de/interface.json', 'utf8'));
+  return page.evaluate((catalog: Record<string, string>) => {
+    const misses = new Set<string>();
+    const inspect = (text: string) => {
+      const key = text.trim();
+      if (catalog[key] && catalog[key] !== key && /[a-zA-Z]{2}/.test(key)) misses.add(key);
+    };
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.parentElement?.closest('style,script,pre,code,[translate="no"]')) continue;
+      inspect(node.textContent || '');
+    }
+    for (const element of document.querySelectorAll('[aria-label],[placeholder],[alt],[title]')) {
+      if (element.closest('pre,code,[translate="no"]')) continue;
+      for (const name of ['aria-label','placeholder','alt','title']) inspect(element.getAttribute(name) || '');
+    }
+    return [...misses];
+  }, german);
+}
+
+test('public routes contain no untranslated registered interface copy', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.routeWebSocket('**/*', socket => socket.close());
+  await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:5180') ? route.continue() : route.fulfill({ json: [] }));
+  await page.addInitScript(() => {
+    localStorage.setItem('i18nextLng','de');
+    sessionStorage.setItem('marketLoadingShown','true');
+  });
+  const misses: Record<string,string[]> = {};
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  for (const path of ['/', '/products', '/products/spot', '/products/futures', '/products/cfds', '/products/staking', '/platform', '/markets', '/fees', '/learn', '/learn/trading-basics', '/learn/risk-management', '/learn/order-types', '/security', '/company', '/support', '/legal/privacy', '/legal/terms', '/legal/risk-disclosure', '/signin', '/forgot-password']) {
+    await page.evaluate(async path => {
+      window.history.pushState({}, '', path);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }, path);
+    await expect(page.locator('html')).toHaveAttribute('lang','de');
+    await expect(page.locator('h1').first()).toBeVisible();
+    const remaining = await untranslatedInterface(page);
+    if (remaining.length) misses[path] = remaining;
+  }
+  expect(misses).toEqual({});
+});
+
+test('workspace sections contain no untranslated registered interface copy', async ({ page }) => {
+  test.setTimeout(90_000);
+  await mock(page, 'client');
+  await page.goto('/dashboard');
+  await selectLanguage(page, 'de');
+  const misses: Record<string,string[]> = {};
+  for (const index of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+    await page.locator('.workspace-nav-item').nth(index).click();
+    await expect(page.locator('.workspace-page-title')).toBeVisible();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const remaining = await untranslatedInterface(page);
+    if (remaining.length) misses[String(index)] = remaining;
+  }
+  expect(misses).toEqual({});
 });
 test("Supervisor cannot appoint roles, transfer offices or reassign agents to supervisors", async ({
   page,

@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import { useCrmCompanyScope } from '../hooks/useCrmCompanyScope';
 import CrmCompanyEmptyState from './CrmCompanyEmptyState';
 import {
@@ -214,7 +215,7 @@ const automaticRegistrationSummary = (result: ImportResult) => {
   const automatic = result.automatic_registration;
   if (!automatic) return "";
   const completed = automatic.registered + automatic.existing;
-  return ` ${completed} account${completed === 1 ? "" : "s"} registered automatically${automatic.failed ? `; ${automatic.failed} failed and remain available for retry` : ""}.`;
+  return translate(" {{v1}} account{{v2}} registered automatically{{v3}}.", { v1: completed, v2: completed === 1 ? "" : "s", v3: automatic.failed ? `; ${automatic.failed} failed and remain available for retry` : "" });
 };
 
 const panel = "rounded-xl border border-white/10 bg-[#151b26]";
@@ -567,6 +568,7 @@ export default function AdminLeadsPage({
 }: {
   staffMode?: boolean;
 }) {
+  useLocale();
   const navigate = useNavigate();
   const [dashboard, setDashboard] = useState<Dashboard>(emptyDashboard);
   const [loading, setLoading] = useState(true);
@@ -748,7 +750,7 @@ export default function AdminLeadsPage({
         source_id: source.id,
       });
       const result = synced.result as ImportResult;
-      return `Sheet connected. ${result.added} new leads, ${result.duplicates} duplicates, ${result.invalid} invalid rows.${automaticRegistrationSummary(result)}`;
+      return translate("Sheet connected. {{v1}} new leads, {{v2}} duplicates, {{v3}} invalid rows.{{v4}}", { v1: result.added, v2: result.duplicates, v3: result.invalid, v4: automaticRegistrationSummary(result) });
     });
   };
 
@@ -759,7 +761,7 @@ export default function AdminLeadsPage({
         source_id: source.id,
       });
       const result = data.result as ImportResult;
-      return `${source.name}: ${result.added} new leads, ${result.duplicates} duplicates, ${result.invalid} invalid rows.${automaticRegistrationSummary(result)}`;
+      return translate("{{v1}}: {{v2}} new leads, {{v3}} duplicates, {{v4}} invalid rows.{{v5}}", { v1: source.name, v2: result.added, v3: result.duplicates, v4: result.invalid, v5: automaticRegistrationSummary(result) });
     });
 
   const toggleSource = (source: Source) =>
@@ -799,7 +801,7 @@ export default function AdminLeadsPage({
       const result = data.result as { updated_leads?: number } | undefined;
       setEditingAffiliateId(null);
       setEditingAffiliateName("");
-      return `${source.name} was renamed to ${name}. ${result?.updated_leads || 0} linked lead record${result?.updated_leads === 1 ? "" : "s"} updated.`;
+      return translate("{{v1}} was renamed to {{v2}}. {{v3}} linked lead record{{v4}} updated.", { v1: source.name, v2: name, v3: result?.updated_leads || 0, v4: result?.updated_leads === 1 ? "" : "s" });
     });
   };
 
@@ -816,8 +818,8 @@ export default function AdminLeadsPage({
         { deleted_leads?: number; linked_leads?: number } | undefined;
       setDeleteAffiliate(null);
       return deleteLeads
-        ? `${source.name} and ${result?.deleted_leads || 0} linked lead record${result?.deleted_leads === 1 ? "" : "s"} were deleted. Existing client accounts were preserved.`
-        : `${source.name} was deleted. ${result?.linked_leads || 0} linked lead record${result?.linked_leads === 1 ? "" : "s"} were preserved.`;
+        ? translate("{{v1}} and {{v2}} linked lead record{{v3}} were deleted. Existing client accounts were preserved.", { v1: source.name, v2: result?.deleted_leads || 0, v3: result?.deleted_leads === 1 ? "" : "s" })
+        : translate("{{v1}} was deleted. {{v2}} linked lead record{{v3}} were preserved.", { v1: source.name, v2: result?.linked_leads || 0, v3: result?.linked_leads === 1 ? "" : "s" });
     });
   };
 
@@ -871,7 +873,7 @@ export default function AdminLeadsPage({
             result.automatic_registration.skipped;
         }
       }
-      return `Import complete: ${totals.added} new leads, ${totals.duplicates} duplicates, ${totals.invalid} invalid rows.${automaticRegistrationSummary(totals)}`;
+      return translate("Import complete: {{v1}} new leads, {{v2}} duplicates, {{v3}} invalid rows.{{v4}}", { v1: totals.added, v2: totals.duplicates, v3: totals.invalid, v4: automaticRegistrationSummary(totals) });
     });
 
   const registerLead = () => {
@@ -889,7 +891,7 @@ export default function AdminLeadsPage({
       setOwner("");
       return data.outcome === "existing"
         ? `${lead.email} already has an account; the lead has been linked to it.`
-        : `${lead.email} is now an active client with a trading account and document folder.`;
+        : translate("{{v1}} is now an active client with a trading account and document folder.", { v1: lead.email });
     });
   };
   const setLeadOffice = (lead: Lead, officeId: string) =>
@@ -908,7 +910,7 @@ export default function AdminLeadsPage({
         lead_id: lead.id,
         disposition: nextDisposition,
       });
-      return `${nameOf(lead)} marked as ${dispositionLabels[nextDisposition]}.`;
+      return translate("{{v1}} marked as {{v2}}.", { v1: nameOf(lead), v2: dispositionLabels[nextDisposition] });
     });
 
   const applyCreationDatePreset = (preset: CreationDatePreset) => {
@@ -982,8 +984,8 @@ export default function AdminLeadsPage({
       setAssignmentLead(null);
       setAssignmentHistory([]);
       return assignmentOwner
-        ? `${nameOf(lead)} was assigned successfully.`
-        : `${nameOf(lead)} is now unassigned.`;
+        ? translate("{{v1}} was assigned successfully.", { v1: nameOf(lead) })
+        : translate("{{v1}} is now unassigned.", { v1: nameOf(lead) });
     });
   };
 
@@ -1090,7 +1092,7 @@ export default function AdminLeadsPage({
       await refresh();
       const actionLabel =
         bulkAction === "status"
-          ? `changed to ${dispositionLabels[bulkDisposition]}`
+          ? translate("changed to {{v1}}", { v1: dispositionLabels[bulkDisposition] })
           : bulkAction === "assign"
             ? "assigned"
             : bulkAction === "unassign"
@@ -1104,7 +1106,7 @@ export default function AdminLeadsPage({
         setSelectedLeadIds(new Set(failures.map((failure) => failure.leadId)));
         setNotice(
           succeeded.size
-            ? `${succeeded.size} lead${succeeded.size === 1 ? "" : "s"} ${actionLabel}.`
+            ? translate("{{v1}} lead{{v2}} {{v3}}.", { v1: succeeded.size, v2: succeeded.size === 1 ? "" : "s", v3: actionLabel })
             : null,
         );
         const details = failures
@@ -1112,14 +1114,14 @@ export default function AdminLeadsPage({
           .map((failure) => `${failure.label}: ${failure.error}`)
           .join("; ");
         setError(
-          `${failures.length} of ${leads.length} failed. ${details}${failures.length > 4 ? `; and ${failures.length - 4} more` : ""}`,
+          translate("{{v1}} of {{v2}} failed. {{v3}}{{v4}}", { v1: failures.length, v2: leads.length, v3: details, v4: failures.length > 4 ? `; and ${failures.length - 4} more` : "" }),
         );
       } else {
         setSelectedLeadIds(new Set());
         setBulkAction("");
         setBulkOwner("");
         setNotice(
-          `${succeeded.size} lead${succeeded.size === 1 ? "" : "s"} ${actionLabel} successfully.${bulkAction === "delete" ? " Linked client accounts were preserved." : ""}`,
+          translate("{{v1}} lead{{v2}} {{v3}} successfully.{{v4}}", { v1: succeeded.size, v2: succeeded.size === 1 ? "" : "s", v3: actionLabel, v4: bulkAction === "delete" ? " Linked client accounts were preserved." : "" }),
         );
         if (
           bulkAction === "delete" &&
@@ -1150,7 +1152,7 @@ export default function AdminLeadsPage({
       const completed = automatic
         ? automatic.registered + automatic.existing
         : 0;
-      return `${result?.updated || 0} lead phone number${result?.updated === 1 ? "" : "s"} revalidated and routed. ${completed} account${completed === 1 ? "" : "s"} registered automatically.`;
+      return translate("{{v1}} lead phone number{{v2}} revalidated and routed. {{v3}} account{{v4}} registered automatically.", { v1: result?.updated || 0, v2: result?.updated === 1 ? "" : "s", v3: completed, v4: completed === 1 ? "" : "s" });
     });
 
   const exportFilteredLeads = async () => {
@@ -1232,7 +1234,7 @@ export default function AdminLeadsPage({
         stickyRowsCount: 1,
       }).toFile(`filtered-leads-${fileDate}.xlsx`);
       setNotice(
-        `${rows.length.toLocaleString()} filtered lead${rows.length === 1 ? "" : "s"} exported to XLSX.`,
+        translate("{{v1}} filtered lead{{v2}} exported to XLSX.", { v1: rows.length.toLocaleString(), v2: rows.length === 1 ? "" : "s" }),
       );
     } catch (cause) {
       setError(operationError(cause));
@@ -1319,7 +1321,7 @@ export default function AdminLeadsPage({
     });
   };
 
-  if (!staffMode && (!companyReady || !companyId)) return <CrmCompanyEmptyState title="Lead inbox" loading={companyLoading} error={companyError} isPlatform={isPlatformNetwork} onRetry={() => void refreshCompanies()} />;
+  if (!staffMode && (!companyReady || !companyId)) return <CrmCompanyEmptyState title={translate("Lead inbox")} loading={companyLoading} error={companyError} isPlatform={isPlatformNetwork} onRetry={() => void refreshCompanies()} />;
 
   return (
     <main
@@ -1331,7 +1333,7 @@ export default function AdminLeadsPage({
             <button
               type="button"
               onClick={() => navigate(staffMode ? "/crm" : "/admin")}
-              aria-label="Back to CRM"
+              aria-label={translate("Back to CRM")}
               className={`${button} border border-white/10 text-slate-300 hover:text-white`}
             >
               <ArrowLeft size={18} />
@@ -1340,13 +1342,13 @@ export default function AdminLeadsPage({
               <Users size={20} />
             </div>
             <div>
-              <h1 className="text-xl font-bold">Lead inbox</h1>
+              <h1 className="text-xl font-bold">{translate("Lead inbox")}</h1>
               <p className="text-xs text-slate-400">
-                {staffMode
+                {translate(staffMode
                   ? dashboard.actor_role === "desk_manager"
                     ? "Leads in your Desk Manager team."
                     : "All Sales Offices. Use the Office selector as a filter."
-                  : "Validate, route, and automatically register incoming affiliate leads."}
+                  : "Validate, route, and automatically register incoming affiliate leads.")}
               </p>
             </div>
           </div>
@@ -1381,7 +1383,7 @@ export default function AdminLeadsPage({
                 ) : (
                   <Download size={16} />
                 )}
-                {busy === "export" ? "Exporting..." : "Export XLSX"}
+                {translate(busy === "export" ? "Exporting..." : "Export XLSX")}
               </button>
             )}
             {!staffMode && (
@@ -1392,9 +1394,9 @@ export default function AdminLeadsPage({
                 className={`${button} border border-violet-400/25 text-violet-200 hover:bg-violet-500/10`}
               >
                 <PhoneCall size={16} />
-                {busy === "phone-routing"
+                {translate(busy === "phone-routing"
                   ? "Checking..."
-                  : "Recheck phone routing"}
+                  : "Recheck phone routing")}
               </button>
             )}
             <button
@@ -1404,8 +1406,7 @@ export default function AdminLeadsPage({
               className={`${button} border border-white/10 text-slate-300 hover:text-white`}
             >
               <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-              Refresh
-            </button>
+              {translate("Refresh ")}</button>
           </div>
         </header>
 
@@ -1414,7 +1415,7 @@ export default function AdminLeadsPage({
             role="alert"
             className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
           >
-            {error}
+            {translate(error)}
           </div>
         )}
         {notice && (
@@ -1423,21 +1424,21 @@ export default function AdminLeadsPage({
             className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
           >
             <Check size={16} />
-            {notice}
+            {translate(notice)}
           </div>
         )}
 
         <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <div className={`${panel} px-4 py-3`}>
-            <div className="text-xs text-slate-400">Matching leads</div>
+            <div className="text-xs text-slate-400">{translate("Matching leads")}</div>
             <div className="mt-1 text-xl font-bold">
-              {dashboard.total.toLocaleString()}
+              {dashboard.total.toLocaleString(getLocale())}
             </div>
           </div>
           <div className={`${panel} px-4 py-3`}>
-            <div className="text-xs text-slate-400">New on this page</div>
+            <div className="text-xs text-slate-400">{translate("New on this page")}</div>
             <div className="mt-1 text-xl font-bold text-violet-300">
-              {newCount}
+              {translate(newCount)}
             </div>
           </div>
           <button
@@ -1448,9 +1449,9 @@ export default function AdminLeadsPage({
             }}
             className={`${panel} px-4 py-3 text-left transition hover:border-red-400/30 ${phoneFilter === "incorrect" ? "border-red-400/40 bg-red-500/[0.06]" : ""}`}
           >
-            <div className="text-xs text-slate-400">Incorrect numbers</div>
+            <div className="text-xs text-slate-400">{translate("Incorrect numbers")}</div>
             <div className="mt-1 text-xl font-bold text-red-300">
-              {dashboard.incorrect_phone_count.toLocaleString()}
+              {dashboard.incorrect_phone_count.toLocaleString(getLocale())}
             </div>
           </button>
           <button
@@ -1461,9 +1462,9 @@ export default function AdminLeadsPage({
             }}
             className={`${panel} px-4 py-3 text-left transition hover:border-amber-400/30 ${phoneFilter === "routing_review" ? "border-amber-400/40 bg-amber-500/[0.06]" : ""}`}
           >
-            <div className="text-xs text-slate-400">Routing review</div>
+            <div className="text-xs text-slate-400">{translate("Routing review")}</div>
             <div className="mt-1 text-xl font-bold text-amber-300">
-              {dashboard.routing_review_count.toLocaleString()}
+              {dashboard.routing_review_count.toLocaleString(getLocale())}
             </div>
           </button>
         </div>
@@ -1477,11 +1478,9 @@ export default function AdminLeadsPage({
           >
             <div className="flex flex-wrap items-center gap-2.5 border-b border-white/10 p-3">
               <div className="mr-auto">
-                <h2 className="font-semibold">Leads</h2>
+                <h2 className="font-semibold">{translate("Leads")}</h2>
                 <p className="text-xs text-slate-400">
-                  Valid phone-routed leads create and initialize their client
-                  accounts automatically.
-                </p>
+                  {translate("Valid phone-routed leads create and initialize their client accounts automatically. ")}</p>
               </div>
               <form
                 onSubmit={(event) => {
@@ -1494,48 +1493,45 @@ export default function AdminLeadsPage({
                 <input
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
-                  placeholder="Search email"
+                  placeholder={translate("Search email")}
                   className={`${input} w-40 sm:w-48`}
                 />
                 <button
                   type="submit"
                   className={`${button} border border-white/10 text-slate-200 hover:text-white`}
                 >
-                  Search
-                </button>
+                  {translate("Search ")}</button>
               </form>
               <div className="grid w-full gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 <label className="text-[11px] text-slate-400">
-                  Phone quality
-                  <AppSelect
+                  {translate("Phone quality ")}<AppSelect
                     value={phoneFilter}
                     onChange={(event) => {
                       setPage(0);
                       setPhoneFilter(event.target.value);
                     }}
                     className={`${input} mt-1 w-full`}
-                    aria-label="Filter phone quality"
+                    aria-label={translate("Filter phone quality")}
                   >
-                    <option value="all">All phone numbers</option>
-                    <option value="valid">Correct numbers</option>
-                    <option value="incorrect">Incorrect numbers</option>
-                    <option value="routing_review">Routing review</option>
+                    <option value="all">{translate("All phone numbers")}</option>
+                    <option value="valid">{translate("Correct numbers")}</option>
+                    <option value="incorrect">{translate("Incorrect numbers")}</option>
+                    <option value="routing_review">{translate("Routing review")}</option>
                   </AppSelect>
                 </label>
                 {dashboard.actor_role !== "desk_manager" && (
                   <label className="text-[11px] text-slate-400">
-                    Office
-                    <AppSelect
+                    {translate("Office ")}<AppSelect
                       value={officeFilter}
                       onChange={(event) => {
                         setPage(0);
                         setOfficeFilter(event.target.value);
                       }}
                       className={`${input} mt-1 w-full`}
-                      aria-label="Filter by office"
+                      aria-label={translate("Filter by office")}
                     >
-                      <option value="all">All Offices</option>
-                      <option value="unassigned">No Office</option>
+                      <option value="all">{translate("All Offices")}</option>
+                      <option value="unassigned">{translate("No Office")}</option>
                       {dashboard.offices.map((office) => (
                         <option key={office.id} value={office.id}>
                           {office.code} · {office.name}
@@ -1545,53 +1541,52 @@ export default function AdminLeadsPage({
                   </label>
                 )}
                 <label className="text-[11px] text-slate-400">
-                  Agent
-                  <AppSelect
+                  {translate("Agent ")}<AppSelect
                     value={assigneeFilter}
                     onChange={(event) => {
                       setPage(0);
                       setAssigneeFilter(event.target.value);
                     }}
                     className={`${input} mt-1 w-full`}
-                    aria-label="Filter by assigned agent"
+                    aria-label={translate("Filter by assigned agent")}
                   >
                     <option value="all">
-                      {dashboard.actor_role === "desk_manager"
+                      {translate(dashboard.actor_role === "desk_manager"
                         ? "All Agents"
-                        : "All / Any Assignee"}
+                        : "All / Any Assignee")}
                     </option>
                     {availableDeskManagers.length > 0 && (
-                      <optgroup label="Desk Managers">
+                      <optgroup label={translate("Desk Managers")}>
                         {availableDeskManagers.map((manager) => (
                           <option
                             key={`desk_manager:${manager.user_id}`}
                             value={manager.user_id}
                           >
-                            {deskManagerName(manager)}
+                            {translate(deskManagerName(manager))}
                           </option>
                         ))}
                       </optgroup>
                     )}
                     {availableAgents.length > 0 && (
-                      <optgroup label="Agents">
+                      <optgroup label={translate("Agents")}>
                         {availableAgents.map((agent) => (
                           <option
                             key={`agent:${agent.user_id}`}
                             value={agent.user_id}
                           >
-                            {ownerName(agent)}
+                            {translate(ownerName(agent))}
                           </option>
                         ))}
                       </optgroup>
                     )}
                     {availableRetentionUsers.length > 0 && (
-                      <optgroup label="Retention">
+                      <optgroup label={translate("Retention")}>
                         {availableRetentionUsers.map((retentionUser) => (
                           <option
                             key={`retention:${retentionUser.user_id}`}
                             value={retentionUser.user_id}
                           >
-                            {ownerName(retentionUser)}
+                            {translate(ownerName(retentionUser))}
                           </option>
                         ))}
                       </optgroup>
@@ -1599,51 +1594,47 @@ export default function AdminLeadsPage({
                   </AppSelect>
                 </label>
                 <label className="text-[11px] text-slate-400">
-                  Affiliate / source
-                  <AppSelect
+                  {translate("Affiliate / source ")}<AppSelect
                     value={sourceFilter}
                     onChange={(event) => {
                       setPage(0);
                       setSourceFilter(event.target.value);
                     }}
                     className={`${input} mt-1 w-full`}
-                    aria-label="Filter by lead source"
+                    aria-label={translate("Filter by lead source")}
                   >
-                    <option value="all">All affiliates and sources</option>
+                    <option value="all">{translate("All affiliates and sources")}</option>
                     {affiliateSourceOptions.length > 0 && (
-                      <optgroup label="Affiliates">
+                      <optgroup label={translate("Affiliates")}>
                         {affiliateSourceOptions.map((source) => (
                           <option key={source.value} value={source.value}>
-                            {source.label} —{" "}
-                            {(source.lead_count || 0).toLocaleString()} leads
-                          </option>
+                            {translate(source.label)} —{" "}
+                            {(source.lead_count || 0).toLocaleString(getLocale())} {translate(" leads ")}</option>
                         ))}
                       </optgroup>
                     )}
                     {otherSourceOptions.length > 0 && (
-                      <optgroup label="Other sources">
+                      <optgroup label={translate("Other sources")}>
                         {otherSourceOptions.map((source) => (
                           <option key={source.value} value={source.value}>
-                            {source.label} —{" "}
-                            {(source.lead_count || 0).toLocaleString()} leads
-                          </option>
+                            {translate(source.label)} —{" "}
+                            {(source.lead_count || 0).toLocaleString(getLocale())} {translate(" leads ")}</option>
                         ))}
                       </optgroup>
                     )}
                   </AppSelect>
                 </label>
                 <label className="text-[11px] text-slate-400">
-                  Lead status
-                  <AppSelect
+                  {translate("Lead status ")}<AppSelect
                     value={disposition}
                     onChange={(event) => {
                       setPage(0);
                       setDisposition(event.target.value);
                     }}
                     className={`${input} mt-1 w-full`}
-                    aria-label="Filter lead status"
+                    aria-label={translate("Filter lead status")}
                   >
-                    <option value="all">All lead statuses</option>
+                    <option value="all">{translate("All lead statuses")}</option>
                     {(
                       Object.entries(dispositionLabels) as [
                         LeadDisposition,
@@ -1651,32 +1642,30 @@ export default function AdminLeadsPage({
                       ][]
                     ).map(([value, label]) => (
                       <option key={value} value={value}>
-                        {label}
+                        {translate(label)}
                       </option>
                     ))}
                   </AppSelect>
                 </label>
                 <label className="text-[11px] text-slate-400">
-                  Account state
-                  <AppSelect
+                  {translate("Account state ")}<AppSelect
                     value={status}
                     onChange={(event) => {
                       setPage(0);
                       setStatus(event.target.value);
                     }}
                     className={`${input} mt-1 w-full`}
-                    aria-label="Filter account status"
+                    aria-label={translate("Filter account status")}
                   >
-                    <option value="all">All account states</option>
-                    <option value="new">Not registered</option>
-                    <option value="inviting">Processing</option>
-                    <option value="registered">Registered</option>
-                    <option value="existing">Existing client</option>
+                    <option value="all">{translate("All account states")}</option>
+                    <option value="new">{translate("Not registered")}</option>
+                    <option value="inviting">{translate("Processing")}</option>
+                    <option value="registered">{translate("Registered")}</option>
+                    <option value="existing">{translate("Existing client")}</option>
                   </AppSelect>
                 </label>
                 <label className="text-[11px] text-slate-400">
-                  Lead created
-                  <AppSelect
+                  {translate("Lead created ")}<AppSelect
                     value={creationDatePreset}
                     onChange={(event) =>
                       applyCreationDatePreset(
@@ -1684,21 +1673,20 @@ export default function AdminLeadsPage({
                       )
                     }
                     className={`${input} mt-1 w-full`}
-                    aria-label="Filter by lead creation date"
+                    aria-label={translate("Filter by lead creation date")}
                   >
-                    <option value="all">All dates</option>
-                    <option value="today">Today</option>
-                    <option value="yesterday">Yesterday</option>
-                    <option value="last_7_days">Last 7 days</option>
-                    <option value="last_30_days">Last 30 days</option>
-                    <option value="custom">Custom date range</option>
+                    <option value="all">{translate("All dates")}</option>
+                    <option value="today">{translate("Today")}</option>
+                    <option value="yesterday">{translate("Yesterday")}</option>
+                    <option value="last_7_days">{translate("Last 7 days")}</option>
+                    <option value="last_30_days">{translate("Last 30 days")}</option>
+                    <option value="custom">{translate("Custom date range")}</option>
                   </AppSelect>
                 </label>
                 {creationDatePreset === "custom" && (
                   <>
                     <label className="text-[11px] text-slate-400">
-                      Created from
-                      <AppDateInput
+                      {translate("Created from ")}<AppDateInput
                         value={receivedFrom}
                         max={receivedTo || undefined}
                         onChange={(value) => {
@@ -1706,12 +1694,11 @@ export default function AdminLeadsPage({
                           setReceivedFrom(value);
                         }}
                         className={`${input} mt-1 w-full [color-scheme:dark]`}
-                        aria-label="Filter leads created from date"
+                        aria-label={translate("Filter leads created from date")}
                       />
                     </label>
                     <label className="text-[11px] text-slate-400">
-                      Created to
-                      <AppDateInput
+                      {translate("Created to ")}<AppDateInput
                         value={receivedTo}
                         min={receivedFrom || undefined}
                         onChange={(value) => {
@@ -1719,7 +1706,7 @@ export default function AdminLeadsPage({
                           setReceivedTo(value);
                         }}
                         className={`${input} mt-1 w-full [color-scheme:dark]`}
-                        aria-label="Filter leads created through date"
+                        aria-label={translate("Filter leads created through date")}
                       />
                     </label>
                   </>
@@ -1730,20 +1717,18 @@ export default function AdminLeadsPage({
               createPortal(
                 <div
                   role="region"
-                  aria-label="Bulk actions"
+                  aria-label={translate("Bulk actions")}
                   className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-h-[calc(100vh-1.5rem)] max-w-5xl flex-wrap items-center gap-2 overflow-y-auto rounded-xl border border-violet-400/30 bg-[#171d29]/95 p-3 shadow-[0_18px_60px_rgba(0,0,0,0.65)] backdrop-blur sm:inset-x-6 sm:bottom-5 sm:p-4"
                 >
                   <div className="mr-auto min-w-32 px-1">
                     <div className="text-sm font-semibold text-violet-100">
-                      {selectedLeadIds.size} lead
-                      {selectedLeadIds.size === 1 ? "" : "s"} selected
-                    </div>
+                      {translate(selectedLeadIds.size)} {translate(" lead ")}{translate(selectedLeadIds.size === 1 ? "" : "s")} {translate(" selected ")}</div>
                     {bulkProgress && (
                       <div
                         aria-live="polite"
                         className="mt-0.5 text-xs text-violet-300"
                       >
-                        Processing {bulkProgress.completed} of{" "}
+                        {translate("Processing ")}{translate(bulkProgress.completed)} {translate(" of")}{" "}
                         {bulkProgress.total}
                       </div>
                     )}
@@ -1756,24 +1741,24 @@ export default function AdminLeadsPage({
                     }}
                     disabled={busy === "bulk"}
                     className={`${input} w-full py-2 sm:w-44`}
-                    aria-label="Choose bulk action"
+                    aria-label={translate("Choose bulk action")}
                   >
-                    <option value="">Mass actions</option>
-                    <option value="status">Change status</option>
+                    <option value="">{translate("Mass actions")}</option>
+                    <option value="status">{translate("Change status")}</option>
                     {["admin", "desk_manager"].includes(
                       dashboard.actor_role,
-                    ) && <option value="assign">Assign</option>}
+                    ) && <option value="assign">{translate("Assign")}</option>}
                     {["admin", "desk_manager"].includes(
                       dashboard.actor_role,
-                    ) && <option value="unassign">Unassign</option>}
+                    ) && <option value="unassign">{translate("Unassign")}</option>}
                     {dashboard.actor_role !== "desk_manager" && (
-                      <option value="promote">Promote</option>
+                      <option value="promote">{translate("Promote")}</option>
                     )}
                     {dashboard.actor_role === "admin" && (
-                      <option value="demote">Demote</option>
+                      <option value="demote">{translate("Demote")}</option>
                     )}
                     {dashboard.actor_role === "admin" && (
-                      <option value="delete">Delete</option>
+                      <option value="delete">{translate("Delete")}</option>
                     )}
                   </AppSelect>
                   {bulkAction === "status" && (
@@ -1786,7 +1771,7 @@ export default function AdminLeadsPage({
                       }
                       disabled={busy === "bulk"}
                       className={`${input} w-full py-2 sm:w-44`}
-                      aria-label="Choose new lead status"
+                      aria-label={translate("Choose new lead status")}
                     >
                       {(
                         Object.entries(dispositionLabels) as [
@@ -1795,7 +1780,7 @@ export default function AdminLeadsPage({
                         ][]
                       ).map(([value, label]) => (
                         <option key={value} value={value}>
-                          {label}
+                          {translate(label)}
                         </option>
                       ))}
                     </AppSelect>
@@ -1806,9 +1791,9 @@ export default function AdminLeadsPage({
                       onChange={(event) => setBulkOwner(event.target.value)}
                       disabled={busy === "bulk"}
                       className={`${input} w-full py-2 sm:w-56`}
-                      aria-label="Choose assignment owner"
+                      aria-label={translate("Choose assignment owner")}
                     >
-                      <option value="">Choose owner</option>
+                      <option value="">{translate("Choose owner")}</option>
                       {dashboard.owners.map((item) => {
                         const user = Array.isArray(item.users)
                           ? item.users[0]
@@ -1821,8 +1806,8 @@ export default function AdminLeadsPage({
                             key={`${item.role}:${item.user_id}`}
                             value={`${item.role}:${item.user_id}`}
                           >
-                            {ownerName(item)} ·{" "}
-                            {item.role === "agent" ? "Agent" : "Retention"}
+                            {translate(ownerName(item))} ·{" "}
+                            {translate(item.role === "agent" ? "Agent" : "Retention")}
                             {office ? ` · ${office.code}` : ""}
                           </option>
                         );
@@ -1842,7 +1827,7 @@ export default function AdminLeadsPage({
                     {busy === "bulk" && (
                       <Loader2 size={15} className="animate-spin" />
                     )}
-                    {busy === "bulk" ? "Processing" : "Apply"}
+                    {translate(busy === "bulk" ? "Processing" : "Apply")}
                   </button>
                   <button
                     type="button"
@@ -1850,8 +1835,7 @@ export default function AdminLeadsPage({
                     disabled={busy === "bulk"}
                     className={`${button} border border-white/10 text-slate-300 hover:text-white`}
                   >
-                    Clear
-                  </button>
+                    {translate("Clear ")}</button>
                 </div>,
                 document.body,
               )}
@@ -1879,18 +1863,18 @@ export default function AdminLeadsPage({
                         disabled={
                           loading || !!busy || dashboard.leads.length === 0
                         }
-                        aria-label="Select all leads on this page"
+                        aria-label={translate("Select all leads on this page")}
                         className="h-4 w-4 rounded border-white/20 bg-[#0e1420] accent-violet-500"
                       />
                     </th>
-                    <th className="px-3 py-2.5">Lead</th>
-                    <th className="px-3 py-2.5">Contact</th>
-                    <th className="px-3 py-2.5">Office</th>
-                    <th className="px-3 py-2.5">Assigned agent</th>
-                    <th className="px-3 py-2.5">Source</th>
-                    <th className="px-3 py-2.5">Created</th>
-                    <th className="px-3 py-2.5">Lead status</th>
-                    <th className="px-3 py-2.5 text-right">Action</th>
+                    <th className="px-3 py-2.5">{translate("Lead")}</th>
+                    <th className="px-3 py-2.5">{translate("Contact")}</th>
+                    <th className="px-3 py-2.5">{translate("Office")}</th>
+                    <th className="px-3 py-2.5">{translate("Assigned agent")}</th>
+                    <th className="px-3 py-2.5">{translate("Source")}</th>
+                    <th className="px-3 py-2.5">{translate("Created")}</th>
+                    <th className="px-3 py-2.5">{translate("Lead status")}</th>
+                    <th className="px-3 py-2.5 text-right">{translate("Action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.07]">
@@ -1910,16 +1894,16 @@ export default function AdminLeadsPage({
                             });
                           }}
                           disabled={!!busy}
-                          aria-label={`Select ${nameOf(lead)}`}
+                          aria-label={translate("Select {{v1}}", { v1: nameOf(lead) })}
                           className="mt-1 h-4 w-4 rounded border-white/20 bg-[#0e1420] accent-violet-500"
                         />
                       </td>
                       <td className="min-w-0 px-3 py-2.5">
                         <div
                           className="truncate font-semibold text-white"
-                          title={nameOf(lead)}
+                          title={translate(nameOf(lead))}
                         >
-                          {nameOf(lead)}
+                          {translate(nameOf(lead))}
                         </div>
                         <div
                           className="truncate text-xs text-slate-400"
@@ -1930,9 +1914,9 @@ export default function AdminLeadsPage({
                         {lead.campaign && (
                           <div
                             className="mt-1 truncate text-[11px] text-violet-300"
-                            title={lead.campaign}
+                            title={translate(lead.campaign)}
                           >
-                            {lead.campaign}
+                            {translate(lead.campaign)}
                           </div>
                         )}
                       </td>
@@ -1941,29 +1925,29 @@ export default function AdminLeadsPage({
                           <a
                             href={`tel:${lead.phone_e164 || lead.phone}`}
                             className="font-medium text-slate-100 hover:text-violet-300"
-                            title="Call this lead"
+                            title={translate("Call this lead")}
                           >
-                            {lead.phone_e164 || lead.phone}
+                            {translate(lead.phone_e164 || lead.phone)}
                           </a>
                         ) : (
                           <div>—</div>
                         )}
                         {lead.phone_validation_status === "valid" ? (
                           <div className="mt-1 text-[11px] font-medium text-emerald-300">
-                            Correct · {lead.phone_country_code} (+
-                            {lead.phone_calling_code})
+                            {translate("Correct · ")}{translate(lead.phone_country_code)} (+
+                            {translate(lead.phone_calling_code)})
                           </div>
                         ) : (
                           <div className="mt-1 max-w-52 text-[11px] leading-4 text-red-300">
-                            {lead.phone_validation_status === "pending"
+                            {translate(lead.phone_validation_status === "pending"
                               ? "Not checked yet"
                               : lead.phone_validation_reason ||
-                                "Incorrect number"}
+                                "Incorrect number")}
                           </div>
                         )}
                         {lead.country && (
                           <div className="mt-1 text-[10px] text-slate-500">
-                            Submitted country: {lead.country}
+                            {translate("Submitted country: ")}{translate(lead.country)}
                           </div>
                         )}
                       </td>
@@ -1981,8 +1965,7 @@ export default function AdminLeadsPage({
                           className={`${input} min-w-0 py-2 text-xs`}
                         >
                           <option value="" disabled={staffMode}>
-                            No office
-                          </option>
+                            {translate("No office ")}</option>
                           {dashboard.offices
                             .filter((office) => office.status === "active")
                             .map((office) => (
@@ -1994,7 +1977,7 @@ export default function AdminLeadsPage({
                         <div
                           className={`mt-1 text-[10px] ${lead.phone_routing_status === "routed" || lead.phone_routing_status === "manual" ? "text-emerald-300" : "text-amber-300"}`}
                         >
-                          {lead.phone_routing_status === "routed"
+                          {translate(lead.phone_routing_status === "routed"
                             ? "Auto-routed by phone"
                             : lead.phone_routing_status === "no_desk_manager"
                               ? "Office has no Desk Manager"
@@ -2004,7 +1987,7 @@ export default function AdminLeadsPage({
                                   ? "Manually classified"
                                   : lead.phone_routing_status === "invalid"
                                     ? "Waiting for phone correction"
-                                    : "Routing not checked"}
+                                    : "Routing not checked")}
                         </div>
                         {lead.office_id &&
                           dashboard.desk_managers.filter((manager) => {
@@ -2014,8 +1997,8 @@ export default function AdminLeadsPage({
                             return user?.office_id === lead.office_id;
                           }).length > 0 && (
                             <div className="mt-1 max-w-52 text-[10px] text-slate-400">
-                              Desk:{" "}
-                              {dashboard.desk_managers
+                              {translate("Desk:")}{" "}
+                              {translate(dashboard.desk_managers
                                 .filter((manager) => {
                                   const user = Array.isArray(manager.users)
                                     ? manager.users[0]
@@ -2023,7 +2006,7 @@ export default function AdminLeadsPage({
                                   return user?.office_id === lead.office_id;
                                 })
                                 .map(deskManagerName)
-                                .join(", ")}
+                                .join(", "))}
                             </div>
                           )}
                       </td>
@@ -2037,7 +2020,7 @@ export default function AdminLeadsPage({
                               {lead.assignee.name}
                             </div>
                             <div className="mt-1 text-[10px] text-slate-500">
-                              {assigneeRoleLabel(lead.assignee.role)}
+                              {translate(assigneeRoleLabel(lead.assignee.role))}
                             </div>
                             {lead.assignee.assigned_at && (
                               <time
@@ -2045,12 +2028,12 @@ export default function AdminLeadsPage({
                                 className="mt-1 block text-[10px] text-slate-400"
                                 title={new Date(
                                   lead.assignee.assigned_at,
-                                ).toLocaleString("en-GB")}
+                                ).toLocaleString(getLocale())}
                               >
-                                Assigned{" "}
+                                {translate("Assigned")}{" "}
                                 {new Date(
                                   lead.assignee.assigned_at,
-                                ).toLocaleString("en-GB", {
+                                ).toLocaleString(getLocale(), {
                                   day: "2-digit",
                                   month: "2-digit",
                                   year: "numeric",
@@ -2061,7 +2044,7 @@ export default function AdminLeadsPage({
                             )}
                           </>
                         ) : (
-                          <span className="text-slate-500">Unassigned</span>
+                          <span className="text-slate-500">{translate("Unassigned")}</span>
                         )}
                         {lead.registered_user_id &&
                           ["admin", "desk_manager"].includes(
@@ -2077,7 +2060,7 @@ export default function AdminLeadsPage({
                                 className="inline-flex items-center gap-1 rounded-md border border-violet-400/30 px-2 py-1 text-[10px] font-medium text-violet-200 transition hover:bg-violet-500/10 disabled:opacity-50"
                               >
                                 <Users size={11} />
-                                {lead.assignee ? "Reassign" : "Assign agent"}
+                                {translate(lead.assignee ? "Reassign" : "Assign agent")}
                               </button>
                               <button
                                 type="button"
@@ -2086,35 +2069,34 @@ export default function AdminLeadsPage({
                                 className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-[10px] font-medium text-slate-300 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
                               >
                                 <History size={11} />
-                                History
-                              </button>
+                                {translate("History ")}</button>
                             </div>
                           )}
                       </td>
                       <td className="px-3 py-2.5 text-xs text-slate-300">
                         <div
                           className="truncate"
-                          title={lead.source_name || "Import"}
+                          title={translate(lead.source_name || "Import")}
                         >
-                          {lead.source_name || "Import"}
+                          {translate(lead.source_name || "Import")}
                         </div>
                         <div
                           className="truncate text-slate-500"
-                          title={lead.source_kind.replaceAll("_", " ")}
+                          title={translate(lead.source_kind.replaceAll("_", " "))}
                         >
-                          {lead.source_kind.replaceAll("_", " ")}
+                          {translate(lead.source_kind.replaceAll("_", " "))}
                         </div>
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-400">
                         <time
                           dateTime={lead.created_at}
                           title={new Date(lead.created_at).toLocaleString(
-                            "en-GB",
+                            getLocale(),
                           )}
                         >
                           <span className="block">
                             {new Date(lead.created_at).toLocaleDateString(
-                              "en-GB",
+                              getLocale(),
                               {
                                 day: "2-digit",
                                 month: "2-digit",
@@ -2123,7 +2105,7 @@ export default function AdminLeadsPage({
                             )}
                           </span>
                           <span className="mt-0.5 block font-mono text-[11px] text-slate-500">
-                            {new Date(lead.created_at).toLocaleTimeString([], {
+                            {new Date(lead.created_at).toLocaleTimeString(getLocale(), {
                               hour: "2-digit",
                               minute: "2-digit",
                               second: "2-digit",
@@ -2151,13 +2133,13 @@ export default function AdminLeadsPage({
                             ][]
                           ).map(([value, label]) => (
                             <option key={value} value={value}>
-                              {label}
+                              {translate(label)}
                             </option>
                           ))}
                         </AppSelect>
                         <div className="mt-1 break-words text-[10px] text-slate-500">
-                          Account:{" "}
-                          {lead.status === "new"
+                          {translate("Account:")}{" "}
+                          {translate(lead.status === "new"
                             ? lead.phone_routing_status === "routed"
                               ? lead.registration_error
                                 ? "Automatic registration failed"
@@ -2167,22 +2149,22 @@ export default function AdminLeadsPage({
                               ? "Processing"
                               : lead.status === "existing"
                                 ? "Existing client"
-                                : "Registered"}
+                                : "Registered")}
                         </div>
                         {lead.registered_user_id &&
                           lead.registered_is_promoted !== null && (
                             <div
                               className={`mt-1 text-[10px] font-medium ${lead.registered_is_promoted ? "text-amber-300" : "text-cyan-300"}`}
                             >
-                              Workspace:{" "}
-                              {lead.registered_is_promoted
+                              {translate("Workspace:")}{" "}
+                              {translate(lead.registered_is_promoted
                                 ? "Retention"
-                                : "Sales"}
+                                : "Sales")}
                             </div>
                           )}
                         {lead.registration_error && (
                           <div className="mt-2 max-w-64 text-[11px] leading-4 text-red-300">
-                            Last attempt: {lead.registration_error}
+                            {translate("Last attempt: ")}{translate(lead.registration_error)}
                           </div>
                         )}
                       </td>
@@ -2200,18 +2182,15 @@ export default function AdminLeadsPage({
                             className={`${button} bg-violet-600 text-white hover:bg-violet-500`}
                           >
                             <Send size={14} />
-                            Retry
-                          </button>
+                            {translate("Retry ")}</button>
                         ) : lead.status === "new" ? (
                           <span className="text-xs text-slate-500">
-                            Automatic
-                          </span>
+                            {translate("Automatic ")}</span>
                         ) : lead.status === "inviting" ? (
                           <span className="text-xs text-slate-400">
-                            Account creation in progress
-                          </span>
+                            {translate("Account creation in progress ")}</span>
                         ) : (
-                          <span className="text-xs text-slate-500">Linked</span>
+                          <span className="text-xs text-slate-500">{translate("Linked")}</span>
                         )}
                       </td>
                     </tr>
@@ -2220,21 +2199,19 @@ export default function AdminLeadsPage({
               </table>
               {!loading && dashboard.leads.length === 0 && (
                 <div className="p-10 text-center text-sm text-slate-400">
-                  No leads match this view yet.
-                </div>
+                  {translate("No leads match this view yet. ")}</div>
               )}
               {loading && (
                 <div className="flex items-center justify-center gap-2 p-8 text-sm text-slate-400">
                   <Loader2 size={17} className="animate-spin" />
-                  Loading leads
-                </div>
+                  {translate("Loading leads ")}</div>
               )}
             </div>
             <div className="flex items-center justify-between border-t border-white/10 px-3 py-2.5 text-xs text-slate-400">
               <span>
-                {dashboard.total
-                  ? `${page * 50 + 1}–${Math.min((page + 1) * 50, dashboard.total)} of ${dashboard.total}`
-                  : "0 leads"}
+                {translate(dashboard.total
+                  ? translate("{{v1}}–{{v2}} of {{v3}}", { v1: page * 50 + 1, v2: Math.min((page + 1) * 50, dashboard.total), v3: dashboard.total })
+                  : "0 leads")}
               </span>
               <div className="flex gap-2">
                 <button
@@ -2243,16 +2220,14 @@ export default function AdminLeadsPage({
                   disabled={page === 0 || loading}
                   className={`${button} border border-white/10 disabled:opacity-40`}
                 >
-                  Previous
-                </button>
+                  {translate("Previous ")}</button>
                 <button
                   type="button"
                   onClick={() => setPage((value) => value + 1)}
                   disabled={(page + 1) * 50 >= dashboard.total || loading}
                   className={`${button} border border-white/10 disabled:opacity-40`}
                 >
-                  Next
-                </button>
+                  {translate("Next ")}</button>
               </div>
             </div>
           </section>
@@ -2262,70 +2237,57 @@ export default function AdminLeadsPage({
               <section className={`${panel} p-4`}>
                 <div className="mb-3 flex items-center gap-2">
                   <KeyRound size={18} className="text-violet-300" />
-                  <h2 className="font-semibold">Affiliate API</h2>
+                  <h2 className="font-semibold">{translate("Affiliate API")}</h2>
                 </div>
                 <p className="text-xs leading-5 text-slate-400">
-                  A secure server-to-server connection for delivering leads and
-                  following partner-facing status changes without receiving CRM
-                  access.
-                </p>
+                  {translate("A secure server-to-server connection for delivering leads and following partner-facing status changes without receiving CRM access. ")}</p>
                 <div className="mt-3 rounded-lg border border-emerald-400/20 bg-emerald-500/[0.07] p-3 text-xs leading-5 text-emerald-100">
-                  <b>What to send:</b> download the integration guide, then
-                  provide the one-time key through a separate secure secret
-                  channel. Documentation and code examples never contain the
-                  real key.
-                </div>
+                  <b>{translate("What to send:")}</b> {translate(" download the integration guide, then provide the one-time key through a separate secure secret channel. Documentation and code examples never contain the real key. ")}</div>
                 <button
                   type="button"
                   onClick={() => setShowAffiliateDocs(true)}
                   className={`${button} mt-4 w-full border border-violet-400/30 bg-violet-500/10 text-violet-200 hover:bg-violet-500/20`}
                 >
                   <BookOpen size={16} />
-                  View full integration guide
-                </button>
+                  {translate("View full integration guide ")}</button>
                 <div className="my-4 border-t border-white/10" />
                 <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                  Create a private key
-                </label>
+                  {translate("Create a private key ")}</label>
                 <form onSubmit={createAffiliate} className="flex gap-2">
                   <input
                     required
                     maxLength={100}
                     value={affiliateName}
                     onChange={(event) => setAffiliateName(event.target.value)}
-                    placeholder="Affiliate or partner name"
+                    placeholder={translate("Affiliate or partner name")}
                     className={input}
                   />
                   <button
                     type="submit"
                     disabled={!!busy}
-                    aria-label="Create affiliate key"
+                    aria-label={translate("Create affiliate key")}
                     className={`${button} bg-violet-600 text-white hover:bg-violet-500`}
                   >
                     <Plus size={16} />
                   </button>
                 </form>
                 <p className="mt-2 text-[11px] leading-4 text-amber-200/80">
-                  The secret key is displayed once. Create a different key for
-                  each affiliate.
-                </p>
+                  {translate("The secret key is displayed once. Create a different key for each affiliate. ")}</p>
               </section>
               <section className={`${panel} p-4`}>
                 <div className="mb-4 flex items-center gap-2">
                   <Link2 size={18} className="text-violet-300" />
-                  <h2 className="font-semibold">Google Sheet</h2>
+                  <h2 className="font-semibold">{translate("Google Sheet")}</h2>
                 </div>
                 <p className="mb-4 text-xs leading-5 text-slate-400">
-                  Connect a Google Sheet that can be exported as CSV. The server
-                  checks active sheets every 10 minutes.
-                </p>
+                  {translate("Connect a Google Sheet that can be exported as CSV. The server checks active sheets every 10 minutes. ")}</p>
                 <form onSubmit={createSheet} className="space-y-2.5">
                   <input
                     required
                     maxLength={100}
                     value={sheetName}
                     onChange={(event) => setSheetName(event.target.value)}
-                    placeholder="Sheet name"
+                    placeholder={translate("Sheet name")}
                     className={input}
                   />
                   <input
@@ -2342,26 +2304,23 @@ export default function AdminLeadsPage({
                     className={`${button} w-full bg-violet-600 text-white hover:bg-violet-500`}
                   >
                     <Plus size={16} />
-                    Connect and sync
-                  </button>
+                    {translate("Connect and sync ")}</button>
                 </form>
               </section>
               <section className={`${panel} p-4`}>
                 <div className="mb-4 flex items-center gap-2">
                   <FileSpreadsheet size={18} className="text-violet-300" />
-                  <h2 className="font-semibold">Import a file</h2>
+                  <h2 className="font-semibold">{translate("Import a file")}</h2>
                 </div>
                 <p className="mb-4 text-xs leading-5 text-slate-400">
-                  Upload CSV or Excel .xlsx with an Email column. International
-                  phone numbers are validated and routed automatically.
-                </p>
+                  {translate("Upload CSV or Excel .xlsx with an Email column. International phone numbers are validated and routed automatically. ")}</p>
                 <label
                   className={`${button} w-full cursor-pointer border border-white/15 text-slate-200 hover:border-violet-400/40`}
                 >
                   <Upload size={16} />
-                  {busy === "import"
+                  {translate(busy === "import"
                     ? "Importing..."
-                    : "Choose CSV or Excel file"}
+                    : "Choose CSV or Excel file")}
                   <input
                     type="file"
                     accept=".csv,.xlsx"
@@ -2377,16 +2336,13 @@ export default function AdminLeadsPage({
               </section>
               <section className={`${panel} overflow-hidden`}>
                 <div className="border-b border-white/10 px-5 py-4">
-                  <h2 className="font-semibold">Connections</h2>
+                  <h2 className="font-semibold">{translate("Connections")}</h2>
                   <p className="mt-1 text-xs text-slate-400">
-                    Rename, pause, rotate, or delete an Affiliate API
-                    connection.
-                  </p>
+                    {translate("Rename, pause, rotate, or delete an Affiliate API connection. ")}</p>
                 </div>
                 {dashboard.sources.length === 0 ? (
                   <div className="px-5 py-6 text-xs text-slate-400">
-                    No connections yet.
-                  </div>
+                    {translate("No connections yet. ")}</div>
                 ) : (
                   <div className="divide-y divide-white/[0.07]">
                     {dashboard.sources.map((source) => (
@@ -2404,14 +2360,14 @@ export default function AdminLeadsPage({
                               onChange={(event) =>
                                 setEditingAffiliateName(event.target.value)
                               }
-                              aria-label={`New name for ${source.name}`}
+                              aria-label={translate("New name for {{v1}}", { v1: source.name })}
                               className={`${input} min-w-0 flex-1 py-2`}
                             />
                             <button
                               type="submit"
                               disabled={!!busy || !editingAffiliateName.trim()}
                               className={`${button} border border-emerald-400/25 p-2 text-emerald-300 hover:bg-emerald-500/10`}
-                              aria-label="Save affiliate name"
+                              aria-label={translate("Save affiliate name")}
                             >
                               <Check size={15} />
                             </button>
@@ -2423,7 +2379,7 @@ export default function AdminLeadsPage({
                               }}
                               disabled={!!busy}
                               className={`${button} border border-white/10 p-2 text-slate-400 hover:text-white`}
-                              aria-label="Cancel affiliate rename"
+                              aria-label={translate("Cancel affiliate rename")}
                             >
                               <X size={15} />
                             </button>
@@ -2447,21 +2403,20 @@ export default function AdminLeadsPage({
                                     }}
                                     disabled={!!busy}
                                     className="shrink-0 rounded-md p-1 text-slate-500 hover:bg-white/5 hover:text-violet-300 disabled:opacity-50"
-                                    aria-label={`Edit ${source.name} name`}
-                                    title="Edit affiliate name"
+                                    aria-label={translate("Edit {{v1}} name", { v1: source.name })}
+                                    title={translate("Edit affiliate name")}
                                   >
                                     <Pencil size={13} />
                                   </button>
                                 )}
                               </div>
                               <div className="mt-0.5 text-xs text-slate-500">
-                                {source.kind === "google_sheet"
+                                {translate(source.kind === "google_sheet"
                                   ? "Google Sheet"
-                                  : "Affiliate API"}{" "}
-                                · {source.active ? "Active" : "Paused"}
-                                {" · "}
-                                {(source.lead_count || 0).toLocaleString()} lead
-                                {source.lead_count === 1 ? "" : "s"}
+                                  : "Affiliate API")}{" "}
+                                · {translate(source.active ? "Active" : "Paused")}
+                                {translate(" · ")}
+                                {(source.lead_count || 0).toLocaleString(getLocale())} {translate(" lead ")}{translate(source.lead_count === 1 ? "" : "s")}
                               </div>
                             </div>
                             <span
@@ -2471,15 +2426,15 @@ export default function AdminLeadsPage({
                         )}
                         {source.last_synced_at && (
                           <div className="mt-2 text-[11px] text-slate-500">
-                            Last sync{" "}
+                            {translate("Last sync")}{" "}
                             {new Date(source.last_synced_at).toLocaleString(
-                              "en-GB",
+                              getLocale(),
                             )}
                           </div>
                         )}
                         {source.last_sync_error && (
                           <div className="mt-2 text-xs text-amber-300">
-                            {source.last_sync_error}
+                            {translate(source.last_sync_error)}
                           </div>
                         )}
                         <div className="mt-3 flex flex-wrap gap-2">
@@ -2499,8 +2454,7 @@ export default function AdminLeadsPage({
                             className={`${button} border border-violet-400/25 text-xs text-violet-200 hover:bg-violet-500/10`}
                           >
                             <ListFilter size={13} />
-                            Filter these leads
-                          </button>
+                            {translate("Filter these leads ")}</button>
                           {source.kind === "google_sheet" && (
                             <button
                               type="button"
@@ -2509,8 +2463,7 @@ export default function AdminLeadsPage({
                               className={`${button} border border-white/10 text-xs text-slate-300 hover:text-white`}
                             >
                               <RefreshCw size={13} />
-                              Sync now
-                            </button>
+                              {translate("Sync now ")}</button>
                           )}
                           {source.kind === "affiliate_api" &&
                             (confirmRotate === source.id ? (
@@ -2520,16 +2473,14 @@ export default function AdminLeadsPage({
                                   onClick={() => setConfirmRotate(null)}
                                   className={`${button} text-xs text-slate-400`}
                                 >
-                                  Cancel
-                                </button>
+                                  {translate("Cancel ")}</button>
                                 <button
                                   type="button"
                                   onClick={() => rotateKey(source)}
                                   disabled={!!busy}
                                   className={`${button} bg-amber-500/15 text-xs text-amber-200`}
                                 >
-                                  Confirm rotation
-                                </button>
+                                  {translate("Confirm rotation ")}</button>
                               </>
                             ) : (
                               <button
@@ -2539,8 +2490,7 @@ export default function AdminLeadsPage({
                                 className={`${button} border border-white/10 text-xs text-slate-300 hover:text-white`}
                               >
                                 <KeyRound size={13} />
-                                Rotate key
-                              </button>
+                                {translate("Rotate key ")}</button>
                             ))}
                           <button
                             type="button"
@@ -2548,7 +2498,7 @@ export default function AdminLeadsPage({
                             disabled={!!busy}
                             className={`${button} border border-white/10 text-xs text-slate-300 hover:text-white`}
                           >
-                            {source.active ? "Pause" : "Activate"}
+                            {translate(source.active ? "Pause" : "Activate")}
                           </button>
                           {source.kind === "affiliate_api" && (
                             <button
@@ -2561,8 +2511,7 @@ export default function AdminLeadsPage({
                               className={`${button} border border-red-400/20 text-xs text-red-300 hover:bg-red-500/10 hover:text-red-200`}
                             >
                               <Trash2 size={13} />
-                              Delete
-                            </button>
+                              {translate("Delete ")}</button>
                           )}
                         </div>
                       </div>
@@ -2587,26 +2536,22 @@ export default function AdminLeadsPage({
                   <div className="flex items-center gap-2 text-red-300">
                     <AlertTriangle size={19} />
                     <span className="text-xs font-semibold uppercase tracking-wider">
-                      Permanent deletion
-                    </span>
+                      {translate("Permanent deletion ")}</span>
                   </div>
                   <h2
                     id="delete-affiliate-title"
                     className="mt-1 text-xl font-bold text-white"
                   >
-                    Delete {deleteAffiliate.name}?
+                    {translate("Delete ")}{deleteAffiliate.name}?
                   </h2>
                   <p className="mt-2 text-sm leading-6 text-slate-400">
-                    Choose what happens to the Lead Inbox records received from
-                    this affiliate. The affiliate key will stop working
-                    immediately with either option.
-                  </p>
+                    {translate("Choose what happens to the Lead Inbox records received from this affiliate. The affiliate key will stop working immediately with either option. ")}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDeleteAffiliate(null)}
                   disabled={!!busy}
-                  aria-label="Cancel affiliate deletion"
+                  aria-label={translate("Cancel affiliate deletion")}
                   className="rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white disabled:opacity-50"
                 >
                   <X size={20} />
@@ -2621,12 +2566,9 @@ export default function AdminLeadsPage({
                 >
                   <div className="flex items-center gap-2 font-semibold text-amber-100">
                     <Trash2 size={17} />
-                    Delete affiliate only
-                  </div>
+                    {translate("Delete affiliate only ")}</div>
                   <p className="mt-2 text-xs leading-5 text-slate-300">
-                    Deletes the connection and API key but keeps every existing
-                    lead record in the Lead Inbox.
-                  </p>
+                    {translate("Deletes the connection and API key but keeps every existing lead record in the Lead Inbox. ")}</p>
                 </button>
                 <button
                   type="button"
@@ -2636,22 +2578,15 @@ export default function AdminLeadsPage({
                 >
                   <div className="flex items-center gap-2 font-semibold text-red-100">
                     <Trash2 size={17} />
-                    Delete affiliate and leads
-                  </div>
+                    {translate("Delete affiliate and leads ")}</div>
                   <p className="mt-2 text-xs leading-5 text-slate-300">
-                    Deletes the connection, API key, and all Lead Inbox records
-                    linked to this affiliate.
-                  </p>
+                    {translate("Deletes the connection, API key, and all Lead Inbox records linked to this affiliate. ")}</p>
                 </button>
               </div>
               <div className="mt-4 rounded-lg border border-white/10 bg-black/20 p-3 text-xs leading-5 text-slate-400">
                 <b className="text-slate-200">
-                  Client accounts are always preserved.
-                </b>{" "}
-                If a linked lead was already registered as a client, this
-                deletion never removes that client’s login, wallet, funds, or
-                trading data.
-              </div>
+                  {translate("Client accounts are always preserved. ")}</b>{" "}
+                {translate("If a linked lead was already registered as a client, this deletion never removes that client’s login, wallet, funds, or trading data. ")}</div>
               <div className="mt-5 flex justify-end">
                 <button
                   type="button"
@@ -2659,8 +2594,7 @@ export default function AdminLeadsPage({
                   disabled={!!busy}
                   className={`${button} border border-white/10 text-slate-300 hover:text-white`}
                 >
-                  Cancel
-                </button>
+                  {translate("Cancel ")}</button>
               </div>
             </section>
           </div>
@@ -2679,24 +2613,20 @@ export default function AdminLeadsPage({
                   <div className="flex items-center gap-2 text-violet-300">
                     <BookOpen size={19} />
                     <span className="text-xs font-semibold uppercase tracking-wider">
-                      Technical documentation
-                    </span>
+                      {translate("Technical documentation ")}</span>
                   </div>
                   <h2
                     id="affiliate-docs-title"
                     className="mt-1 text-xl font-bold text-white"
                   >
-                    Affiliate Lead API integration guide
-                  </h2>
+                    {translate("Affiliate Lead API integration guide ")}</h2>
                   <p className="mt-1 text-sm text-slate-400">
-                    Submit leads securely and follow every partner-facing status
-                    change.
-                  </p>
+                    {translate("Submit leads securely and follow every partner-facing status change. ")}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowAffiliateDocs(false)}
-                  aria-label="Close documentation"
+                  aria-label={translate("Close documentation")}
                   className="rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white"
                 >
                   <X size={20} />
@@ -2707,42 +2637,26 @@ export default function AdminLeadsPage({
                   <section className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-4">
                     <h3 className="flex items-center gap-2 font-semibold text-emerald-100">
                       <Send size={17} />
-                      Ready to send to {secret.name}
+                      {translate("Ready to send to ")}{secret.name}
                     </h3>
                     <p className="mt-2 text-xs leading-5 text-emerald-50/80">
-                      This guide never contains the private key. Download it,
-                      then copy the one-time key separately into the affiliate’s
-                      server-side secret manager. Never place the key in source
-                      code, screenshots, documentation, or logs.
-                    </p>
+                      {translate("This guide never contains the private key. Download it, then copy the one-time key separately into the affiliate’s server-side secret manager. Never place the key in source code, screenshots, documentation, or logs. ")}</p>
                   </section>
                 ) : (
                   <section className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-4">
                     <h3 className="flex items-center gap-2 font-semibold text-amber-100">
                       <KeyRound size={17} />
-                      Documentation preview only — do not send yet
-                    </h3>
+                      {translate("Documentation preview only — do not send yet ")}</h3>
                     <p className="mt-2 text-xs leading-5 text-amber-50/80">
-                      The value{" "}
-                      <span className="font-mono">YOUR_AFFILIATE_KEY</span> is
-                      only a placeholder. Close this guide, create a private key
-                      using the affiliate’s name, copy it to a server-side
-                      secret manager, and download the key-free guide.
-                    </p>
+                      {translate("The value")}{" "}
+                      <span className="font-mono">{translate("YOUR_AFFILIATE_KEY")}</span> {translate(" is only a placeholder. Close this guide, create a private key using the affiliate’s name, copy it to a server-side secret manager, and download the key-free guide. ")}</p>
                   </section>
                 )}
                 <section>
                   <h3 className="font-semibold text-white">
-                    What this API does
-                  </h3>
+                    {translate("What this API does ")}</h3>
                   <p className="mt-2 max-w-4xl leading-6 text-slate-400">
-                    This server-to-server API accepts prospective client details
-                    and returns an opaque tracking ID for every visible record.
-                    The same private key can read current partner-facing states
-                    and an ordered event feed whenever CRM staff change a lead.
-                    It does not give the affiliate CRM access or expose internal
-                    notes, staff, balances, or deposit amounts.
-                  </p>
+                    {translate("This server-to-server API accepts prospective client details and returns an opaque tracking ID for every visible record. The same private key can read current partner-facing states and an ordered event feed whenever CRM staff change a lead. It does not give the affiliate CRM access or expose internal notes, staff, balances, or deposit amounts. ")}</p>
                 </section>
 
                 <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -2773,11 +2687,11 @@ export default function AdminLeadsPage({
                       className="rounded-xl border border-white/10 bg-white/[0.025] p-4"
                     >
                       <div className="mb-3 flex h-7 w-7 items-center justify-center rounded-full bg-violet-500/20 text-xs font-bold text-violet-200">
-                        {number}
+                        {translate(number)}
                       </div>
-                      <h4 className="font-semibold text-white">{title}</h4>
+                      <h4 className="font-semibold text-white">{translate(title)}</h4>
                       <p className="mt-1 text-xs leading-5 text-slate-400">
-                        {description}
+                        {translate(description)}
                       </p>
                     </div>
                   ))}
@@ -2785,63 +2699,52 @@ export default function AdminLeadsPage({
 
                 <section>
                   <h3 className="font-semibold text-white">
-                    Endpoints and authentication
-                  </h3>
+                    {translate("Endpoints and authentication ")}</h3>
                   <div className="mt-3 space-y-3 rounded-xl border border-white/10 bg-[#0d1118] p-4 font-mono text-xs">
                     <div>
                       <span className="mr-3 rounded bg-emerald-500/15 px-2 py-1 font-sans font-bold text-emerald-300">
-                        POST
-                      </span>
-                      <span className="break-all text-slate-200">{apiUrl}</span>
+                        {translate("POST ")}</span>
+                      <span className="break-all text-slate-200">{translate(apiUrl)}</span>
                       <p className="mt-1 pl-[58px] font-sans text-[11px] text-slate-500">
-                        Submit one lead or a batch of up to 100.
-                      </p>
+                        {translate("Submit one lead or a batch of up to 100. ")}</p>
                     </div>
                     <div className="border-t border-white/10 pt-3">
                       <span className="mr-3 rounded bg-cyan-500/15 px-2 py-1 font-sans font-bold text-cyan-300">
-                        GET
-                      </span>
+                        {translate("GET ")}</span>
                       <span className="break-all text-slate-200">
-                        {apiUrl}/status?tracking_id=TRACKING_UUID
+                        {translate(apiUrl)}/status?tracking_id=TRACKING_UUID
                       </span>
                       <p className="mt-1 pl-[51px] font-sans text-[11px] text-slate-500">
-                        Read the latest state of one or more leads.
-                      </p>
+                        {translate("Read the latest state of one or more leads. ")}</p>
                     </div>
                     <div className="border-t border-white/10 pt-3">
                       <span className="mr-3 rounded bg-cyan-500/15 px-2 py-1 font-sans font-bold text-cyan-300">
-                        GET
-                      </span>
+                        {translate("GET ")}</span>
                       <span className="break-all text-slate-200">
-                        {apiUrl}/events?after=0&amp;limit=100
+                        {translate(apiUrl)}/events?after=0&amp;limit=100
                       </span>
                       <p className="mt-1 pl-[51px] font-sans text-[11px] text-slate-500">
-                        Read only the newest status per lead after a saved cursor.
-                      </p>
+                        {translate("Read only the newest status per lead after a saved cursor. ")}</p>
                     </div>
                     <div className="border-t border-white/10 pt-3 text-slate-300">
-                      POST Content-Type: application/json
-                    </div>
+                      {translate("POST Content-Type: application/json ")}</div>
                     <div className="break-all text-slate-300">
-                      All routes: x-affiliate-key: YOUR_AFFILIATE_KEY
-                    </div>
+                      {translate("All routes: x-affiliate-key: YOUR_AFFILIATE_KEY ")}</div>
                   </div>
                   <p className="mt-2 text-xs text-amber-200">
-                    Keep the real value in a server-side secret named
-                    AFFILIATE_API_KEY. It is never embedded in this guide.
-                  </p>
+                    {translate("Keep the real value in a server-side secret named AFFILIATE_API_KEY. It is never embedded in this guide. ")}</p>
                 </section>
 
                 <section>
-                  <h3 className="font-semibold text-white">Request fields</h3>
+                  <h3 className="font-semibold text-white">{translate("Request fields")}</h3>
                   <div className="mt-3 overflow-x-auto rounded-xl border border-white/10">
                     <table className="w-full min-w-[680px] text-left text-xs">
                       <thead className="bg-white/[0.04] text-slate-400">
                         <tr>
-                          <th className="px-4 py-3">Field</th>
-                          <th className="px-4 py-3">Required</th>
-                          <th className="px-4 py-3">Limit</th>
-                          <th className="px-4 py-3">Meaning</th>
+                          <th className="px-4 py-3">{translate("Field")}</th>
+                          <th className="px-4 py-3">{translate("Required")}</th>
+                          <th className="px-4 py-3">{translate("Limit")}</th>
+                          <th className="px-4 py-3">{translate("Meaning")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-white/[0.07]">
@@ -2899,12 +2802,12 @@ export default function AdminLeadsPage({
                         ].map((row) => (
                           <tr key={row[0]}>
                             <td className="px-4 py-3 font-mono text-violet-200">
-                              {row[0]}
+                              {translate(row[0])}
                             </td>
-                            <td className="px-4 py-3">{row[1]}</td>
-                            <td className="px-4 py-3">{row[2]}</td>
+                            <td className="px-4 py-3">{translate(row[1])}</td>
+                            <td className="px-4 py-3">{translate(row[2])}</td>
                             <td className="px-4 py-3 text-slate-400">
-                              {row[3]}
+                              {translate(row[3])}
                             </td>
                           </tr>
                         ))}
@@ -2912,22 +2815,14 @@ export default function AdminLeadsPage({
                     </table>
                   </div>
                   <p className="mt-2 text-xs leading-5 text-slate-400">
-                    The validated phone country controls Office routing: +49 →
-                    DE, +33 → FR, +34 → ES and +39 → IT when those active Office
-                    mappings and Desk Managers exist. Routed leads create or
-                    link their client accounts automatically. Invalid or missing
-                    numbers go to <b>Incorrect numbers</b>. Valid countries
-                    without an Office or Desk Manager go to{" "}
-                    <b>Routing review</b>. Submitted country or office text
-                    cannot override the detected number.
-                  </p>
+                    {translate("The validated phone country controls Office routing: +49 → DE, +33 → FR, +34 → ES and +39 → IT when those active Office mappings and Desk Managers exist. Routed leads create or link their client accounts automatically. Invalid or missing numbers go to ")}<b>{translate("Incorrect numbers")}</b>{translate(". Valid countries without an Office or Desk Manager go to")}{" "}
+                    <b>{translate("Routing review")}</b>{translate(". Submitted country or office text cannot override the detected number. ")}</p>
                 </section>
 
                 <section className="grid gap-5 lg:grid-cols-2">
                   <div>
                     <h3 className="font-semibold text-white">
-                      Single-lead JSON
-                    </h3>
+                      {translate("Single-lead JSON ")}</h3>
                     <pre className="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-[#0d1118] p-4 text-xs leading-5 text-slate-300">
                       <code>{`{
   "email": "jane@example.com",
@@ -2943,8 +2838,7 @@ export default function AdminLeadsPage({
                   </div>
                   <div>
                     <h3 className="font-semibold text-white">
-                      Batch JSON (1–100 leads)
-                    </h3>
+                      {translate("Batch JSON (1–100 leads) ")}</h3>
                     <pre className="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-[#0d1118] p-4 text-xs leading-5 text-slate-300">
                       <code>{`{
   "leads": [
@@ -2966,7 +2860,7 @@ export default function AdminLeadsPage({
                 </section>
 
                 <section>
-                  <h3 className="font-semibold text-white">cURL example</h3>
+                  <h3 className="font-semibold text-white">{translate("cURL example")}</h3>
                   <pre className="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-[#0d1118] p-4 text-xs leading-5 text-slate-300">
                     <code>{`curl --request POST '${apiUrl}' \\
   --header 'Content-Type: application/json' \\
@@ -2977,8 +2871,7 @@ export default function AdminLeadsPage({
 
                 <section>
                   <h3 className="font-semibold text-white">
-                    JavaScript / Node.js example
-                  </h3>
+                    {translate("JavaScript / Node.js example ")}</h3>
                   <pre className="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-[#0d1118] p-4 text-xs leading-5 text-slate-300">
                     <code>{`const response = await fetch('${apiUrl}', {
   method: 'POST',
@@ -3005,8 +2898,7 @@ if (!response.ok) throw new Error(result.error || 'Lead submission failed');`}</
                 <section className="grid gap-5 lg:grid-cols-2">
                   <div>
                     <h3 className="font-semibold text-white">
-                      Successful response
-                    </h3>
+                      {translate("Successful response ")}</h3>
                     <pre className="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-[#0d1118] p-4 text-xs leading-5 text-slate-300">
                       <code>{`HTTP 200
 {
@@ -3030,64 +2922,49 @@ if (!response.ok) throw new Error(result.error || 'Lead submission failed');`}</
                     <ul className="mt-3 space-y-1 text-xs leading-5 text-slate-400">
                       <li>
                         <span className="font-mono text-slate-300">
-                          accepted
-                        </span>
-                        : new leads saved
-                      </li>
+                          {translate("accepted ")}</span>
+                        {translate(": new leads saved ")}</li>
                       <li>
                         <span className="font-mono text-slate-300">
-                          duplicates
-                        </span>
-                        : valid emails already present or repeated in the
-                        request
-                      </li>
+                          {translate("duplicates ")}</span>
+                        {translate(": valid emails already present or repeated in the request ")}</li>
                       <li>
                         <span className="font-mono text-slate-300">
-                          invalid
-                        </span>
-                        : entries without a valid email
-                      </li>
+                          {translate("invalid ")}</span>
+                        {translate(": entries without a valid email ")}</li>
                       <li>
                         <span className="font-mono text-slate-300">
-                          results
-                        </span>
-                        : trackable records owned by this affiliate connection
-                      </li>
+                          {translate("results ")}</span>
+                        {translate(": trackable records owned by this affiliate connection ")}</li>
                     </ul>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-white">HTTP errors</h3>
+                    <h3 className="font-semibold text-white">{translate("HTTP errors")}</h3>
                     <div className="mt-3 overflow-hidden rounded-xl border border-white/10 text-xs">
                       <div className="grid grid-cols-[60px_1fr] gap-3 border-b border-white/[0.07] px-4 py-3">
                         <b className="text-amber-200">400</b>
                         <span className="text-slate-400">
-                          Malformed JSON, invalid query, empty batch, or over
-                          100 leads
-                        </span>
+                          {translate("Malformed JSON, invalid query, empty batch, or over 100 leads ")}</span>
                       </div>
                       <div className="grid grid-cols-[60px_1fr] gap-3 border-b border-white/[0.07] px-4 py-3">
                         <b className="text-amber-200">401</b>
                         <span className="text-slate-400">
-                          Missing, invalid, paused, rotated, or unknown key
-                        </span>
+                          {translate("Missing, invalid, paused, rotated, or unknown key ")}</span>
                       </div>
                       <div className="grid grid-cols-[60px_1fr] gap-3 border-b border-white/[0.07] px-4 py-3">
                         <b className="text-amber-200">405</b>
                         <span className="text-slate-400">
-                          Unsupported method and route combination
-                        </span>
+                          {translate("Unsupported method and route combination ")}</span>
                       </div>
                       <div className="grid grid-cols-[60px_1fr] gap-3 border-b border-white/[0.07] px-4 py-3">
                         <b className="text-amber-200">413</b>
                         <span className="text-slate-400">
-                          Request body is larger than 500,000 characters
-                        </span>
+                          {translate("Request body is larger than 500,000 characters ")}</span>
                       </div>
                       <div className="grid grid-cols-[60px_1fr] gap-3 px-4 py-3">
                         <b className="text-amber-200">500</b>
                         <span className="text-slate-400">
-                          Temporary server error; retry later
-                        </span>
+                          {translate("Temporary server error; retry later ")}</span>
                       </div>
                     </div>
                   </div>
@@ -3101,16 +2978,9 @@ if (!response.ok) throw new Error(result.error || 'Lead submission failed');`}</
                     />
                     <div>
                       <h3 className="font-semibold text-cyan-100">
-                        Live status system
-                      </h3>
+                        {translate("Live status system ")}</h3>
                       <p className="mt-1 text-xs leading-5 text-slate-300">
-                        The affiliate backend reads an ordered cursor feed every
-                        five seconds. When a CRM status changes, a new event
-                        appears automatically. Saving the cursor makes
-                        reconnects safe and prevents missed changes. Every event
-                        also reports whether an actual first deposit exists and
-                        its exact wallet-credit time.
-                      </p>
+                        {translate("The affiliate backend reads an ordered cursor feed every five seconds. When a CRM status changes, a new event appears automatically. Saving the cursor makes reconnects safe and prevents missed changes. Every event also reports whether an actual first deposit exists and its exact wallet-credit time. ")}</p>
                     </div>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
@@ -3128,7 +2998,7 @@ if (!response.ok) throw new Error(result.error || 'Lead submission failed');`}</
                         key={statusName}
                         className="rounded-md border border-cyan-300/15 bg-black/15 px-2 py-1 font-mono text-[10px] text-cyan-100/80"
                       >
-                        {statusName}
+                        {translate(statusName)}
                       </span>
                     ))}
                   </div>
@@ -3137,13 +3007,9 @@ if (!response.ok) throw new Error(result.error || 'Lead submission failed');`}</
                 <section className="grid gap-5 lg:grid-cols-2">
                   <div>
                     <h3 className="font-semibold text-white">
-                      Current status lookup
-                    </h3>
+                      {translate("Current status lookup ")}</h3>
                     <p className="mt-2 text-xs leading-5 text-slate-400">
-                      Use either the returned tracking ID or the affiliate’s
-                      external reference. The key always limits results to that
-                      affiliate connection.
-                    </p>
+                      {translate("Use either the returned tracking ID or the affiliate’s external reference. The key always limits results to that affiliate connection. ")}</p>
                     <pre className="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-[#0d1118] p-4 text-xs leading-5 text-slate-300">
                       <code>{`curl --request GET \\
   '${apiUrl}/status?tracking_id=TRACKING_UUID' \\
@@ -3152,8 +3018,7 @@ if (!response.ok) throw new Error(result.error || 'Lead submission failed');`}</
                   </div>
                   <div>
                     <h3 className="font-semibold text-white">
-                      Ordered event response
-                    </h3>
+                      {translate("Ordered event response ")}</h3>
                     <pre className="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-[#0d1118] p-4 text-xs leading-5 text-slate-300">
                       <code>{`{
   "events": [{
@@ -3178,13 +3043,9 @@ if (!response.ok) throw new Error(result.error || 'Lead submission failed');`}</
 
                 <section className="rounded-xl border border-violet-400/20 bg-violet-500/[0.05] p-5">
                   <h3 className="font-semibold text-violet-100">
-                    Date-range and FTD reporting
-                  </h3>
+                    {translate("Date-range and FTD reporting ")}</h3>
                   <p className="mt-2 text-xs leading-5 text-slate-300">
-                    Date-only ranges include the complete UTC day. The default
-                    filters event time; select lead or FTD time explicitly when
-                    producing acquisition and conversion reports.
-                  </p>
+                    {translate("Date-only ranges include the complete UTC day. The default filters event time; select lead or FTD time explicitly when producing acquisition and conversion reports. ")}</p>
                   <pre className="mt-3 overflow-x-auto rounded-xl border border-white/10 bg-[#0d1118] p-4 text-xs leading-5 text-slate-300">
                     <code>{`# Event changes in the period
 GET ${apiUrl}/events?from=2026-09-01&to=2026-09-29&after=0&limit=100
@@ -3196,28 +3057,15 @@ GET ${apiUrl}/events?date_field=lead&from=2026-09-01&to=2026-09-29&after=0&limit
 GET ${apiUrl}/events?date_field=ftd&from=2026-09-01&to=2026-09-29&after=0&limit=100`}</code>
                   </pre>
                   <p className="mt-3 text-xs leading-5 text-slate-400">
-                    <span className="font-mono text-violet-200">ftd_date</span>{" "}
-                    comes from the first qualifying completed wallet credit. It
-                    is never inferred from the editable CRM status timestamp.
-                    Automatic FTD requires one completed deposit or positive
-                    CRM EUR/USD primary-wallet adjustment worth at least 250
-                    USD/USDT equivalent. A staff member can still mark FTD
-                    manually; that reports a manual source and keeps the date
-                    null until a qualifying credit exists. Legacy rows without
-                    an authoritative credit time are excluded instead of
-                    receiving an invented FTD date.
-                  </p>
+                    <span className="font-mono text-violet-200">{translate("ftd_date")}</span>{" "}
+                    {translate("comes from the first qualifying completed wallet credit. It is never inferred from the editable CRM status timestamp. Automatic FTD requires one completed deposit or positive CRM EUR/USD primary-wallet adjustment worth at least 250 USD/USDT equivalent. A staff member can still mark FTD manually; that reports a manual source and keeps the date null until a qualifying credit exists. Legacy rows without an authoritative credit time are excluded instead of receiving an invented FTD date. ")}</p>
                 </section>
 
                 <section>
                   <h3 className="font-semibold text-white">
-                    Working Node.js live monitor
-                  </h3>
+                    {translate("Working Node.js live monitor ")}</h3>
                   <p className="mt-2 text-xs leading-5 text-slate-400">
-                    Run this on the affiliate’s server. Replace the example
-                    persistence comments with database updates and store the
-                    latest cursor durably.
-                  </p>
+                    {translate("Run this on the affiliate’s server. Replace the example persistence comments with database updates and store the latest cursor durably. ")}</p>
                   <pre className="mt-3 max-h-[420px] overflow-auto rounded-xl border border-white/10 bg-[#0d1118] p-4 text-xs leading-5 text-slate-300">
                     <code>{`const endpoint = '${apiUrl}';
 const headers = {
@@ -3255,54 +3103,35 @@ for (;;) {
                   </pre>
                   <div className="mt-3 grid gap-3 text-xs text-slate-400 sm:grid-cols-2">
                     <p className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
-                      <b className="text-slate-200">Backlog:</b> when{" "}
-                      <span className="font-mono">has_more</span> is true,
-                      request the next page immediately.
-                    </p>
+                      <b className="text-slate-200">{translate("Backlog:")}</b> {translate(" when")}{" "}
+                      <span className="font-mono">{translate("has_more")}</span> {translate(" is true, request the next page immediately. ")}</p>
                     <p className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
-                      <b className="text-slate-200">Reconnect:</b> restart from
-                      the last cursor successfully stored by the affiliate.
-                    </p>
+                      <b className="text-slate-200">{translate("Reconnect:")}</b> {translate(" restart from the last cursor successfully stored by the affiliate. ")}</p>
                   </div>
                 </section>
 
                 <section className="rounded-xl border border-amber-400/20 bg-amber-500/[0.06] p-4">
                   <h3 className="flex items-center gap-2 font-semibold text-amber-100">
                     <ShieldCheck size={17} />
-                    Security and delivery rules
-                  </h3>
+                    {translate("Security and delivery rules ")}</h3>
                   <ul className="mt-3 list-disc space-y-1.5 pl-5 text-xs leading-5 text-slate-300">
                     <li>
-                      Call every endpoint from the affiliate’s backend/server,
-                      not from browser JavaScript.
+                      {translate("Call every endpoint from the affiliate’s backend/server, not from browser JavaScript. ")}</li>
+                    <li>
+                      {translate("Never expose the key in a website, mobile app, URL, query string, log, or public repository. ")}</li>
+                    <li>
+                      {translate("The key is shown only once and should be stored as a secret environment variable. ")}</li>
+                    <li>
+                      {translate("Email is the duplicate key within the destination company. Use a unique")}{" "}
+                      <span className="font-mono">{translate("external_id")}</span> {translate(" and store the returned")}{" "}
+                      <span className="font-mono">{translate("tracking_id")}</span>.
                     </li>
                     <li>
-                      Never expose the key in a website, mobile app, URL, query
-                      string, log, or public repository.
-                    </li>
+                      {translate("Process events idempotently by cursor and persist the cursor only after the related updates succeed. ")}</li>
                     <li>
-                      The key is shown only once and should be stored as a
-                      secret environment variable.
-                    </li>
+                      {translate("Pausing a connection or rotating its key stops submission and status access immediately. ")}</li>
                     <li>
-                      Email is the duplicate key within the destination company.
-                      Use a unique{" "}
-                      <span className="font-mono">external_id</span> and store
-                      the returned{" "}
-                      <span className="font-mono">tracking_id</span>.
-                    </li>
-                    <li>
-                      Process events idempotently by cursor and persist the
-                      cursor only after the related updates succeed.
-                    </li>
-                    <li>
-                      Pausing a connection or rotating its key stops submission
-                      and status access immediately.
-                    </li>
-                    <li>
-                      A 500 response may be retried. If the original submission
-                      was saved, the retry is safely reported as a duplicate.
-                    </li>
+                      {translate("A 500 response may be retried. If the original submission was saved, the retry is safely reported as a duplicate. ")}</li>
                   </ul>
                 </section>
               </div>
@@ -3318,8 +3147,7 @@ for (;;) {
                   className={`${button} border border-white/15 text-slate-200 hover:bg-white/5`}
                 >
                   <Copy size={15} />
-                  Copy integration guide
-                </button>
+                  {translate("Copy integration guide ")}</button>
                 {secret && (
                   <button
                     type="button"
@@ -3327,16 +3155,14 @@ for (;;) {
                     className={`${button} bg-emerald-600 text-white hover:bg-emerald-500`}
                   >
                     <Download size={15} />
-                    Download integration guide
-                  </button>
+                    {translate("Download integration guide ")}</button>
                 )}
                 <button
                   type="button"
                   onClick={() => setShowAffiliateDocs(false)}
                   className={`${button} ${secret ? "border border-white/15 text-slate-200" : "bg-violet-600 text-white hover:bg-violet-500"}`}
                 >
-                  Done
-                </button>
+                  {translate("Done ")}</button>
               </footer>
             </section>
           </div>
@@ -3356,17 +3182,14 @@ for (;;) {
                     id="affiliate-key-title"
                     className="text-lg font-semibold"
                   >
-                    {secret.name} affiliate package
-                  </h2>
+                    {secret.name} {translate(" affiliate package ")}</h2>
                   <p className="mt-1 text-sm text-amber-200">
-                    The private key is shown only now. Copy it to a secure
-                    server-side secret before closing.
-                  </p>
+                    {translate("The private key is shown only now. Copy it to a secure server-side secret before closing. ")}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSecret(null)}
-                  aria-label="Close"
+                  aria-label={translate("Close")}
                   className="text-slate-400 hover:text-white"
                 >
                   <X size={20} />
@@ -3375,13 +3198,9 @@ for (;;) {
               <div className="mt-5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-4">
                 <div className="flex items-center gap-2 font-semibold text-emerald-100">
                   <Send size={17} />
-                  Key-free integration guide
-                </div>
+                  {translate("Key-free integration guide ")}</div>
                 <p className="mt-2 text-xs leading-5 text-emerald-50/80">
-                  Download the guide below. Send the private key separately
-                  through a secure secret channel and store it only as the
-                  affiliate backend’s AFFILIATE_API_KEY environment secret.
-                </p>
+                  {translate("Download the guide below. Send the private key separately through a secure secret channel and store it only as the affiliate backend’s AFFILIATE_API_KEY environment secret. ")}</p>
               </div>
               <button
                 type="button"
@@ -3389,22 +3208,19 @@ for (;;) {
                 className={`${button} mt-4 w-full bg-emerald-600 py-3 text-white hover:bg-emerald-500`}
               >
                 <Download size={17} />
-                Download integration guide
-              </button>
+                {translate("Download integration guide ")}</button>
               <button
                 type="button"
                 onClick={() => setShowAffiliateDocs(true)}
                 className={`${button} mt-2 w-full border border-violet-400/30 bg-violet-500/10 text-violet-200 hover:bg-violet-500/20`}
               >
                 <BookOpen size={16} />
-                Review package before sending
-              </button>
+                {translate("Review package before sending ")}</button>
               <details className="mt-4 rounded-lg border border-white/10 bg-[#0d1118] p-3">
                 <summary className="cursor-pointer text-xs font-medium text-slate-300">
-                  Show or copy private key separately
-                </summary>
+                  {translate("Show or copy private key separately ")}</summary>
                 <div className="mt-3 break-all rounded-lg bg-black/20 p-3 font-mono text-xs text-white">
-                  {secret.key}
+                  {translate(secret.key)}
                 </div>
                 <button
                   type="button"
@@ -3414,13 +3230,10 @@ for (;;) {
                   className={`${button} mt-2 w-full border border-white/10 text-slate-200 hover:bg-white/5`}
                 >
                   <Clipboard size={16} />
-                  Copy key only
-                </button>
+                  {translate("Copy key only ")}</button>
               </details>
               <p className="mt-3 text-center text-[11px] leading-4 text-slate-500">
-                Do not send a screenshot. The downloaded guide never contains
-                the private key.
-              </p>
+                {translate("Do not send a screenshot. The downloaded guide never contains the private key. ")}</p>
             </section>
           </div>
         )}
@@ -3440,10 +3253,9 @@ for (;;) {
                     className="flex items-center gap-2 text-lg font-semibold"
                   >
                     <Users size={19} className="text-violet-300" />
-                    Assign agent
-                  </h2>
+                    {translate("Assign agent ")}</h2>
                   <p className="mt-1 text-sm text-slate-400">
-                    {nameOf(assignmentLead)} · {assignmentLead.email}
+                    {translate(nameOf(assignmentLead))} · {assignmentLead.email}
                   </p>
                   {(assignmentLead.phone_e164 || assignmentLead.phone) && (
                     <a
@@ -3451,7 +3263,7 @@ for (;;) {
                       className="mt-1 inline-flex items-center gap-1.5 text-sm text-slate-200 hover:text-violet-300"
                     >
                       <PhoneCall size={14} />
-                      {assignmentLead.phone_e164 || assignmentLead.phone}
+                      {translate(assignmentLead.phone_e164 || assignmentLead.phone)}
                     </a>
                   )}
                 </div>
@@ -3463,7 +3275,7 @@ for (;;) {
                     setHistoryError(null);
                   }}
                   disabled={!!busy}
-                  aria-label="Close assignment"
+                  aria-label={translate("Close assignment")}
                   className="text-slate-400 hover:text-white disabled:opacity-50"
                 >
                   <X size={20} />
@@ -3476,18 +3288,17 @@ for (;;) {
                     role="alert"
                     className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200"
                   >
-                    {error}
+                    {translate(error)}
                   </div>
                 )}
                 <label className="block text-xs font-medium text-slate-300">
-                  Current assigned agent
-                  <AppSelect
+                  {translate("Current assigned agent ")}<AppSelect
                     value={assignmentOwner}
                     onChange={(event) => setAssignmentOwner(event.target.value)}
                     disabled={!!busy}
                     className={`mt-1.5 ${input}`}
                   >
-                    <option value="">Unassigned</option>
+                    <option value="">{translate("Unassigned")}</option>
                     {(assignmentLead.registered_is_promoted
                       ? availableRetentionUsers
                       : availableAgents
@@ -3507,66 +3318,60 @@ for (;;) {
                           key={`${item.role}:${item.user_id}`}
                           value={`${item.role}:${item.user_id}`}
                         >
-                          {ownerName(item)}
+                          {translate(ownerName(item))}
                         </option>
                       ))}
                   </AppSelect>
                 </label>
                 <p className="mt-2 text-[11px] leading-4 text-slate-500">
-                  Saving changes assigns or reassigns this lead immediately.
-                  Every change is recorded below with the person and time.
-                </p>
+                  {translate("Saving changes assigns or reassigns this lead immediately. Every change is recorded below with the person and time. ")}</p>
 
                 <section className="mt-5 rounded-xl border border-white/10 bg-[#0e1420]/70">
                   <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
                     <History size={16} className="text-violet-300" />
                     <h3 className="text-sm font-semibold">
-                      Assignment history
-                    </h3>
+                      {translate("Assignment history ")}</h3>
                   </div>
                   {historyLoading ? (
                     <div className="flex items-center justify-center gap-2 p-6 text-sm text-slate-400">
                       <Loader2 size={16} className="animate-spin" />
-                      Loading assignment history
-                    </div>
+                      {translate("Loading assignment history ")}</div>
                   ) : historyError ? (
                     <div
                       role="alert"
                       className="m-3 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200"
                     >
-                      {historyError}
+                      {translate(historyError)}
                     </div>
                   ) : assignmentHistory.length === 0 ? (
                     <div className="p-6 text-center text-sm text-slate-500">
-                      No assignment changes have been recorded yet.
-                    </div>
+                      {translate("No assignment changes have been recorded yet. ")}</div>
                   ) : (
                     <ol className="divide-y divide-white/[0.07]">
                       {assignmentHistory.map((event) => (
                         <li key={event.id} className="px-4 py-3">
                           <div className="flex flex-wrap items-center gap-2 text-sm">
                             <span className="font-medium text-slate-300">
-                              {event.previous_agent_id
+                              {translate(event.previous_agent_id
                                 ? event.previous_agent_name || "Unknown agent"
-                                : "Unassigned"}
+                                : "Unassigned")}
                             </span>
                             <span className="text-slate-600">→</span>
                             <span className="font-semibold text-violet-200">
-                              {event.new_agent_id
+                              {translate(event.new_agent_id
                                 ? event.new_agent_name || "Unknown agent"
-                                : "Unassigned"}
+                                : "Unassigned")}
                             </span>
                             {event.initial_assignment && (
                               <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
-                                Initial assignment
-                              </span>
+                                {translate("Initial assignment ")}</span>
                             )}
                           </div>
                           <div className="mt-1 text-[11px] text-slate-500">
-                            By {event.performed_by_name} ·{" "}
+                            {translate("By ")}{translate(event.performed_by_name)} ·{" "}
                             <time dateTime={event.assigned_at}>
                               {new Date(event.assigned_at).toLocaleString(
-                                "en-GB",
+                                getLocale(),
                                 {
                                   day: "2-digit",
                                   month: "2-digit",
@@ -3592,8 +3397,7 @@ for (;;) {
                   disabled={!!busy}
                   className={`${button} border border-white/10 text-slate-300 hover:text-white`}
                 >
-                  Cancel
-                </button>
+                  {translate("Cancel ")}</button>
                 <button
                   type="button"
                   onClick={saveAssignment}
@@ -3605,8 +3409,7 @@ for (;;) {
                   ) : (
                     <Check size={16} />
                   )}
-                  Save assignment
-                </button>
+                  {translate("Save assignment ")}</button>
               </footer>
             </section>
           </div>
@@ -3626,17 +3429,16 @@ for (;;) {
                     id="register-lead-title"
                     className="text-lg font-semibold"
                   >
-                    Retry automatic registration
-                  </h2>
+                    {translate("Retry automatic registration ")}</h2>
                   <p className="mt-1 text-sm text-slate-400">
-                    {nameOf(selectedLead)} · {selectedLead.email}
+                    {translate(nameOf(selectedLead))} · {selectedLead.email}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedLead(null)}
                   disabled={!!busy}
-                  aria-label="Close"
+                  aria-label={translate("Close")}
                   className="text-slate-400 hover:text-white"
                 >
                   <X size={20} />
@@ -3644,37 +3446,36 @@ for (;;) {
               </div>
               <div className="mt-5 rounded-lg border border-violet-400/20 bg-violet-500/10 p-4 text-sm text-slate-200">
                 <ShieldCheck size={18} className="mb-2 text-violet-300" />
-                Creates an unpromoted Sales client in{" "}
+                {translate("Creates an unpromoted Sales client in")}{" "}
                 {dashboard.offices.find(
                   (item) => item.id === selectedLead.office_id,
-                )?.code || "No office"}
-                {selectedLead.phone_routing_status === "routed" &&
+                )?.code || translate("No office")}
+                {translate(selectedLead.phone_routing_status === "routed" &&
                 selectedLead.phone_calling_code
-                  ? `, automatically routed from +${selectedLead.phone_calling_code}`
-                  : ""}
+                  ? translate(", automatically routed from +{{v1}}", { v1: selectedLead.phone_calling_code })
+                  : "")}
                 .{" "}
-                {selectedLeadDeskManagers.length > 0
-                  ? `The client will be available to ${selectedLeadDeskManagers.map(deskManagerName).join(", ")}. `
-                  : ""}
-                Retention assignment becomes available only after promotion.
-              </div>
+                {translate(selectedLeadDeskManagers.length > 0
+                  ? translate("The client will be available to {{v1}}. ", { v1: selectedLeadDeskManagers.map(deskManagerName).join(", ") })
+                  : "")}
+                {translate("Retention assignment becomes available only after promotion. ")}</div>
               {error && (
                 <div
                   role="alert"
                   className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200"
                 >
-                  {error}
+                  {translate(error)}
                 </div>
               )}
               <label className="mt-5 block text-xs font-medium text-slate-300">
-                Assign same-Office sales agent{" "}
-                <span className="font-normal text-slate-500">(optional)</span>
+                {translate("Assign same-Office sales agent")}{" "}
+                <span className="font-normal text-slate-500">{translate("(optional)")}</span>
                 <AppSelect
                   value={owner}
                   onChange={(event) => setOwner(event.target.value)}
                   className={`mt-1.5 ${input}`}
                 >
-                  <option value="">Unassigned</option>
+                  <option value="">{translate("Unassigned")}</option>
                   {dashboard.owners
                     .filter((item) => {
                       const user = Array.isArray(item.users)
@@ -3691,7 +3492,7 @@ for (;;) {
                         key={item.user_id}
                         value={`agent:${item.user_id}`}
                       >
-                        {ownerName(item)}
+                        {translate(ownerName(item))}
                       </option>
                     ))}
                 </AppSelect>
@@ -3703,8 +3504,7 @@ for (;;) {
                   disabled={!!busy}
                   className={`${button} border border-white/10 text-slate-300`}
                 >
-                  Cancel
-                </button>
+                  {translate("Cancel ")}</button>
                 <button
                   type="button"
                   onClick={registerLead}
@@ -3716,8 +3516,7 @@ for (;;) {
                   ) : (
                     <Send size={16} />
                   )}
-                  Retry creation
-                </button>
+                  {translate("Retry creation ")}</button>
               </div>
             </section>
           </div>
@@ -3738,17 +3537,13 @@ for (;;) {
                 </div>
                 <div>
                   <h2 id="bulk-delete-title" className="text-lg font-semibold">
-                    Delete {selectedLeadIds.size} selected lead
-                    {selectedLeadIds.size === 1 ? "" : "s"}?
+                    {translate("Delete ")}{translate(selectedLeadIds.size)} {translate(" selected lead ")}{translate(selectedLeadIds.size === 1 ? "" : "s")}?
                   </h2>
                   <p
                     id="bulk-delete-description"
                     className="mt-2 text-sm leading-6 text-slate-400"
                   >
-                    This permanently removes the selected Lead Inbox records.
-                    Linked client accounts are preserved. Leads with account
-                    creation currently in progress will not be deleted.
-                  </p>
+                    {translate("This permanently removes the selected Lead Inbox records. Linked client accounts are preserved. Leads with account creation currently in progress will not be deleted. ")}</p>
                 </div>
               </div>
               <div className="mt-6 flex flex-wrap justify-end gap-2">
@@ -3758,8 +3553,7 @@ for (;;) {
                   disabled={busy === "bulk"}
                   className={`${button} border border-white/10 text-slate-300 hover:text-white`}
                 >
-                  Cancel
-                </button>
+                  {translate("Cancel ")}</button>
                 <button
                   type="button"
                   onClick={() => void applyBulkAction(true)}
@@ -3771,8 +3565,7 @@ for (;;) {
                   ) : (
                     <Trash2 size={16} />
                   )}
-                  Delete {selectedLeadIds.size} lead
-                  {selectedLeadIds.size === 1 ? "" : "s"}
+                  {translate("Delete ")}{translate(selectedLeadIds.size)} {translate(" lead ")}{translate(selectedLeadIds.size === 1 ? "" : "s")}
                 </button>
               </div>
             </section>
@@ -3797,17 +3590,13 @@ for (;;) {
                     id="bulk-unassign-title"
                     className="text-lg font-semibold"
                   >
-                    Unassign {selectedLeadIds.size} selected lead
-                    {selectedLeadIds.size === 1 ? "" : "s"}?
+                    {translate("Unassign ")}{translate(selectedLeadIds.size)} {translate(" selected lead ")}{translate(selectedLeadIds.size === 1 ? "" : "s")}?
                   </h2>
                   <p
                     id="bulk-unassign-description"
                     className="mt-2 text-sm leading-6 text-slate-400"
                   >
-                    This removes the current Agent assignment from every
-                    selected lead. The leads remain available in your permitted
-                    Desk Manager scope.
-                  </p>
+                    {translate("This removes the current Agent assignment from every selected lead. The leads remain available in your permitted Desk Manager scope. ")}</p>
                 </div>
               </div>
               <div className="mt-6 flex flex-wrap justify-end gap-2">
@@ -3817,8 +3606,7 @@ for (;;) {
                   disabled={busy === "bulk"}
                   className={`${button} border border-white/10 text-slate-300 hover:text-white`}
                 >
-                  Cancel
-                </button>
+                  {translate("Cancel ")}</button>
                 <button
                   type="button"
                   onClick={() => void applyBulkAction(true)}
@@ -3830,8 +3618,7 @@ for (;;) {
                   ) : (
                     <Users size={16} />
                   )}
-                  Unassign {selectedLeadIds.size} lead
-                  {selectedLeadIds.size === 1 ? "" : "s"}
+                  {translate("Unassign ")}{translate(selectedLeadIds.size)} {translate(" lead ")}{translate(selectedLeadIds.size === 1 ? "" : "s")}
                 </button>
               </div>
             </section>

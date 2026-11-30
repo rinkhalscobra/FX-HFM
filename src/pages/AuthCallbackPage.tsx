@@ -1,9 +1,11 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 const AuthCallbackPage: React.FC = () => {
+  useLocale();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -74,15 +76,14 @@ const AuthCallbackPage: React.FC = () => {
         <div className="app-auth-card rounded-2xl p-6 max-w-md border-red-500/30 sm:p-8" style={{ width: 'calc(100vw - 2rem)', boxSizing: 'border-box' }}>
           <div className="flex items-center gap-3 mb-4">
             <AlertCircle size={24} className="text-red-400" />
-            <h2 className="text-xl font-semibold text-white">Authentication Error</h2>
+            <h2 className="text-xl font-semibold text-white">{translate("Authentication Error")}</h2>
           </div>
-          <p className="text-red-400 mb-6">{error}</p>
+          <p className="text-red-400 mb-6">{translate(error)}</p>
           <button
             onClick={() => navigate('/signin', { replace: true })}
             className="w-full app-action-primary text-white py-3 rounded-xl font-semibold transition-all duration-300"
           >
-            Return to Sign In
-          </button>
+            {translate("Return to Sign In ")}</button>
         </div>
       </div>
     );
@@ -94,8 +95,8 @@ const AuthCallbackPage: React.FC = () => {
         <div className="w-16 h-16 app-icon-tile rounded-full flex items-center justify-center mx-auto mb-6">
           <Loader2 size={32} className="text-white animate-spin" />
         </div>
-        <h2 className="text-2xl font-semibold text-white mb-4">Authenticating...</h2>
-        <p className="text-slate-300">Please wait while we log you in.</p>
+        <h2 className="text-2xl font-semibold text-white mb-4">{translate("Authenticating...")}</h2>
+        <p className="text-slate-300">{translate("Please wait while we log you in.")}</p>
       </div>
     </div>
   );

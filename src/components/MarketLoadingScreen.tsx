@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState, useEffect } from 'react';
 import { TrendingUp, Activity, Database, Zap } from 'lucide-react';
 
@@ -14,6 +15,7 @@ const LOADING_MESSAGES = [
 ];
 
 const MarketLoadingScreen: React.FC<MarketLoadingScreenProps> = ({ onComplete }) => {
+  useLocale();
   const [messageIndex, setMessageIndex] = useState(0);
   const [progress, setProgress] = useState(0);
 
@@ -84,12 +86,11 @@ const MarketLoadingScreen: React.FC<MarketLoadingScreenProps> = ({ onComplete })
 
         <div className="space-y-4 min-h-[120px]">
           <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent animate-pulse">
-            Getting Markets Ready
-          </h2>
+            {translate("Getting Markets Ready ")}</h2>
 
           <div className="h-8 flex items-center justify-center">
             <p className="text-slate-300 text-lg transition-all duration-300 animate-fade-in">
-              {LOADING_MESSAGES[messageIndex].text}
+              {translate(LOADING_MESSAGES[messageIndex].text)}
             </p>
           </div>
 
@@ -100,7 +101,7 @@ const MarketLoadingScreen: React.FC<MarketLoadingScreenProps> = ({ onComplete })
                 style={{ width: `${progress}%` }}
               ></div>
             </div>
-            <p className="text-slate-400 text-sm mt-2">{Math.round(progress)}% Complete</p>
+            <p className="text-slate-400 text-sm mt-2">{translate(Math.round(progress))}{translate("% Complete")}</p>
           </div>
         </div>
 
@@ -110,7 +111,7 @@ const MarketLoadingScreen: React.FC<MarketLoadingScreenProps> = ({ onComplete })
             <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse delay-75"></div>
             <div className="w-2 h-2 bg-pink-500 rounded-full animate-pulse delay-150"></div>
           </div>
-          <span>Secure connection established</span>
+          <span>{translate("Secure connection established")}</span>
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Search, ChevronDown, X } from 'lucide-react';
 import { useMarketData } from '../contexts/MarketDataContext';
@@ -18,6 +19,7 @@ const SearchablePairSelector: React.FC<SearchablePairSelectorProps> = ({
   onPairSelect,
   tradingMode,
 }) => {
+  useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [flashingPrices, setFlashingPrices] = useState<Map<string, 'up' | 'down'>>(new Map());
@@ -161,13 +163,13 @@ const SearchablePairSelector: React.FC<SearchablePairSelectorProps> = ({
   const getConnectionIndicator = () => {
     switch (connectionState) {
       case 'connected':
-        return <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" title="Connected" />;
+        return <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" title={translate("Connected")} />;
       case 'connecting':
-        return <div className="w-2 h-2 bg-indigo-400 rounded-full animate-pulse" title="Connecting..." />;
+        return <div className="w-2 h-2 bg-indigo-400 rounded-full animate-pulse" title={translate("Connecting...")} />;
       case 'reconnecting':
-        return <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse" title="Reconnecting..." />;
+        return <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse" title={translate("Reconnecting...")} />;
       default:
-        return <div className="w-2 h-2 bg-violet-500 rounded-full" title="Disconnected" />;
+        return <div className="w-2 h-2 bg-violet-500 rounded-full" title={translate("Disconnected")} />;
     }
   };
 
@@ -229,7 +231,7 @@ const SearchablePairSelector: React.FC<SearchablePairSelectorProps> = ({
           }`}>
             {price > 0 ? formatPrice(price, ticker.symbol, ticker.type) : '-'}
           </span>
-          <span className="text-xs text-slate-500 uppercase w-14 text-right">{ticker.type}</span>
+          <span className="text-xs text-slate-500 uppercase w-14 text-right">{translate(ticker.type)}</span>
         </div>
       </button>
     );
@@ -242,11 +244,11 @@ const SearchablePairSelector: React.FC<SearchablePairSelectorProps> = ({
         className="flex items-center gap-2 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/12 px-3 py-2 rounded-lg transition-colors"
       >
         <div className="flex items-center gap-2">
-          {getConnectionIndicator()}
+          {translate(getConnectionIndicator())}
           <h1 className="text-2xl font-bold text-white">
-            {currentPairDisplay}
-            {tradingMode === 'futures' && <span className="text-sm text-slate-400 ml-2">Perp</span>}
-            {tradingMode === 'cfd' && <span className="text-sm text-slate-400 ml-2">CFD</span>}
+            {translate(currentPairDisplay)}
+            {tradingMode === 'futures' && <span className="text-sm text-slate-400 ml-2">{translate("Perp")}</span>}
+            {tradingMode === 'cfd' && <span className="text-sm text-slate-400 ml-2">{translate("CFD")}</span>}
           </h1>
         </div>
         {currentPrice > 0 && (
@@ -265,7 +267,7 @@ const SearchablePairSelector: React.FC<SearchablePairSelectorProps> = ({
               <input
                 ref={inputRef}
                 type="text"
-                placeholder={`Search ${tradingMode === 'cfd' ? 'instruments' : 'pairs'}...`}
+                placeholder={translate("Search {{v1}}...", { v1: tradingMode === 'cfd' ? 'instruments' : 'pairs' })}
                 value={searchTerm}
                 onChange={handleSearchChange}
                 className="w-full bg-gradient-to-br from-blue-500/10 via-indigo-500/8 to-purple-500/12 text-white pl-10 pr-10 py-2 rounded-xl border border-slate-600 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -287,56 +289,51 @@ const SearchablePairSelector: React.FC<SearchablePairSelectorProps> = ({
                 {tradingMode === 'cfd' && (
                   <>
                     <div className="text-xs font-semibold text-slate-400 uppercase mt-2 mb-1 px-3">
-                      Forex Pairs
-                    </div>
-                    {filteredTickers
+                      {translate("Forex Pairs ")}</div>
+                    {translate(filteredTickers
                       .filter(ticker => ticker.type === 'forex')
-                      .map(renderTickerRow)}
+                      .map(renderTickerRow))}
 
                     <div className="text-xs font-semibold text-slate-400 uppercase mt-4 mb-1 px-3">
-                      Commodities
-                    </div>
-                    {filteredTickers
+                      {translate("Commodities ")}</div>
+                    {translate(filteredTickers
                       .filter(ticker => ticker.type === 'commodity')
-                      .map(renderTickerRow)}
+                      .map(renderTickerRow))}
 
                     {filteredTickers.some(t => t.type === 'stock') && (
                       <>
                         <div className="text-xs font-semibold text-slate-400 uppercase mt-4 mb-1 px-3">
-                          Stocks
-                        </div>
-                        {filteredTickers
+                          {translate("Stocks ")}</div>
+                        {translate(filteredTickers
                           .filter(ticker => ticker.type === 'stock')
-                          .map(renderTickerRow)}
+                          .map(renderTickerRow))}
                       </>
                     )}
 
                     {filteredTickers.some(t => t.type === 'index') && (
                       <>
                         <div className="text-xs font-semibold text-slate-400 uppercase mt-4 mb-1 px-3">
-                          Indices & ETFs
-                        </div>
-                        {filteredTickers
+                          {translate("Indices & ETFs ")}</div>
+                        {translate(filteredTickers
                           .filter(ticker => ticker.type === 'index')
-                          .map(renderTickerRow)}
+                          .map(renderTickerRow))}
                       </>
                     )}
                   </>
                 )}
 
-                {tradingMode !== 'cfd' && filteredTickers.map(renderTickerRow)}
+                {translate(tradingMode !== 'cfd' && filteredTickers.map(renderTickerRow))}
               </div>
             ) : (
               <div className="p-4 text-center text-slate-400">
-                {searchTerm ? `No ${tradingMode === 'cfd' ? 'instruments' : 'pairs'} found` : `No ${tradingMode === 'cfd' ? 'instruments' : 'pairs'} available`}
+                {translate(searchTerm ? translate("No {{v1}} found", { v1: tradingMode === 'cfd' ? 'instruments' : 'pairs' }) : translate("No {{v1}} available", { v1: tradingMode === 'cfd' ? 'instruments' : 'pairs' }))}
               </div>
             )}
           </div>
 
           <div className="p-3 border-t border-slate-700 bg-gradient-to-br from-blue-500/10 via-indigo-500/8 to-purple-500/12">
             <div className="text-xs text-slate-400 text-center">
-              {filteredTickers.length} {tradingMode === 'cfd' ? 'instruments' : 'pairs'} available
-              {searchTerm && ` - Filtered by "${searchTerm}"`}
+              {filteredTickers.length} {translate(tradingMode === 'cfd' ? 'instruments' : 'pairs')} {translate(" available ")}{translate(searchTerm && translate(" - Filtered by \"{{v1}}\"", { v1: searchTerm }))}
             </div>
           </div>
         </div>

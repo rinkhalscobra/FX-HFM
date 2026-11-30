@@ -38,7 +38,9 @@
     "margin": "Marge",
     "pnl": "P&P",
     "roi": "ROI",
-    "optional": "Optionnel"
+    "optional": "Optionnel",
+    "showing": "Affichage",
+    "of": "De"
   },
   "spinWheel": {
     "title": "Tournez la Roue",
@@ -120,7 +122,9 @@
     "returnToSignIn": "Retourner à la Connexion",
     "didntReceiveEmail": "Vous n'avez pas reçu l'email ?",
     "tryAgain": "Réessayer",
-    "backToSignIn": "Retour à la Connexion"
+    "backToSignIn": "Retour à la Connexion",
+    "newPassword": "Nouveau mot de passe",
+    "confirmNewPassword": "Confirmez le nouveau mot de passe"
   },
   "home": {
     "welcomeTitle": "Bienvenue sur votre tableau de bord de trading",
@@ -210,7 +214,8 @@
     "closePosition": "Fermer la position",
     "cancelOrder": "Annuler l'ordre",
     "closeAllPositions": "Fermer toutes les positions",
-    "cancelAllOrders": "Annuler tous les ordres"
+    "cancelAllOrders": "Annuler tous les ordres",
+    "amount": "Montant"
   },
   "wallet": {
     "totalBalance": "Solde total",
@@ -450,7 +455,9 @@
     "possibleOpportunities": "Opportunités d'arbitrage possibles",
     "tradingLogs": "Journaux de trading",
     "noActivity": "Aucune activité de trading encore",
-    "activateRobot": "Activez le robot pour commencer à trader"
+    "activateRobot": "Activez le robot pour commencer à trader",
+    "processing": "Traitement...",
+    "tradingPair": "Paire de trading"
   },
   "languages": {
     "english": "English",
@@ -605,7 +612,9 @@
     "available": "Disponible",
     "unrealized": "Non Réalisé",
     "burning": "Brûlant",
-    "orders": "Ordres"
+    "orders": "Ordres",
+    "noOpenOrders": "Aucune commande ouverte",
+    "exitPrice": "Prix de sortie"
   },
   "cfd": {
     "title": "Trading CFD",
@@ -708,12 +717,14 @@
       "futures": "Futures",
       "history": "Historique des transactions",
       "wallet": "Portefeuille",
-      "swap": "Échange",
-      "robot": "Trading IA",
+      "swap": "Échanger",
+      "robot": "Trading par IA",
       "staking": "Staking",
       "wheel": "Roue de la chance",
       "profile": "Profil",
       "support": "Assistance"
-    }
+    },
+    "pendingTransactions_one": "{{count}} transaction en attente",
+    "pendingTransactions_other": "{{count}} transactions en attente"
   }
 }

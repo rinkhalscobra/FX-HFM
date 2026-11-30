@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useState } from 'react';
 import { Package, X } from 'lucide-react';
 import { DatabaseOrderBook, DatabaseStopOrder } from '../hooks/useDatabase';
@@ -15,6 +16,7 @@ const SpotMyOrders: React.FC<SpotMyOrdersProps> = ({
   onCancelOrder,
   onCancelStopOrder 
 }) => {
+  useLocale();
   const [activeTab, setActiveTab] = useState('Orders');
   const tabs = ['Orders', 'Stop Orders', 'Order History'];
 
@@ -46,13 +48,13 @@ const SpotMyOrders: React.FC<SpotMyOrdersProps> = ({
     if (order.order_type === 'market') {
       return 'Market';
     }
-    return `Limit @ ${order.price?.toFixed(4) || 'N/A'}`;
+    return translate("Limit @ {{v1}}", { v1: order.price?.toFixed(4) || 'N/A' });
   };
 
   return (
     <div className="bg-slate-800 rounded-2xl p-8 border border-slate-700/50 shadow-2xl">
       <div className="flex items-center gap-6 mb-6">
-        <h3 className="text-xl font-semibold text-cyan-400">My Orders</h3>
+        <h3 className="text-xl font-semibold text-cyan-400">{translate("My Orders")}</h3>
         <div className="flex gap-6">
           {tabs.map((tab) => (
             <button
@@ -64,7 +66,7 @@ const SpotMyOrders: React.FC<SpotMyOrdersProps> = ({
                   : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
               }`}
             >
-              {tab}
+              {translate(tab)}
             </button>
           ))}
         </div>
@@ -73,13 +75,13 @@ const SpotMyOrders: React.FC<SpotMyOrdersProps> = ({
       {activeTab === 'Orders' && (
         <>
           <div className="flex justify-between text-xs text-slate-400 mb-4 font-medium">
-            <span>Date</span>
-            <span>Pair</span>
-            <span>Type</span>
-            <span>Side</span>
-            <span>Amount</span>
-            <span>Filled</span>
-            <span>Status</span>
+            <span>{translate("Date")}</span>
+            <span>{translate("Pair")}</span>
+            <span>{translate("Type")}</span>
+            <span>{translate("Side")}</span>
+            <span>{translate("Amount")}</span>
+            <span>{translate("Filled")}</span>
+            <span>{translate("Status")}</span>
             <span></span>
           </div>
 
@@ -88,23 +90,21 @@ const SpotMyOrders: React.FC<SpotMyOrdersProps> = ({
               {activeOrders.map((order) => (
                 <div key={order.id} className="flex items-center justify-between app-surface-muted app-surface-hover px-6 py-4 rounded-xl transition-all duration-300 shadow-lg">
                   <span className="text-slate-300 text-sm font-mono">
-                    {new Date(order.created_at).toLocaleString('en-GB')}
+                    {new Date(order.created_at).toLocaleString(getLocale())}
                   </span>
-                  <span className="text-white font-medium">{order.pair}</span>
-                  <span className="text-slate-300 text-sm">{formatOrderType(order)}</span>
+                  <span className="text-white font-medium">{translate(order.pair)}</span>
+                  <span className="text-slate-300 text-sm">{translate(formatOrderType(order))}</span>
                   <span className={`text-sm font-bold px-3 py-1 rounded-lg ${
                     order.side === 'buy' ? 'text-emerald-400 bg-emerald-400/10' : 'text-red-400 bg-red-400/10'
                   }`}>
-                    {order.side.toUpperCase()}
+                    {translate(order.side.toUpperCase())}
                   </span>
                   <span className="text-slate-300 font-mono text-sm">
-                    {order.amount.toFixed(6)} BTC
-                  </span>
+                    {order.amount.toFixed(6)} {translate(" BTC ")}</span>
                   <span className="text-slate-300 font-mono text-sm">
-                    {order.filled_amount.toFixed(6)} BTC
-                  </span>
+                    {order.filled_amount.toFixed(6)} {translate(" BTC ")}</span>
                   <span className={`text-sm font-medium px-3 py-1 rounded-lg ${getStatusColor(order.status)} bg-current/10`}>
-                    {getStatusText(order.status)}
+                    {translate(getStatusText(order.status))}
                   </span>
                   {onCancelOrder && (order.status === 'pending' || order.status === 'partial') && (
                     <button 
@@ -120,8 +120,8 @@ const SpotMyOrders: React.FC<SpotMyOrdersProps> = ({
           ) : (
             <div className="flex flex-col items-center justify-center py-16 text-slate-500">
               <Package size={64} className="mb-6 opacity-30" />
-              <p className="text-lg">No active orders found</p>
-              <p className="text-sm text-slate-600 mt-2">Your pending orders will appear here</p>
+              <p className="text-lg">{translate("No active orders found")}</p>
+              <p className="text-sm text-slate-600 mt-2">{translate("Your pending orders will appear here")}</p>
             </div>
           )}
         </>
@@ -130,13 +130,13 @@ const SpotMyOrders: React.FC<SpotMyOrdersProps> = ({
       {activeTab === 'Stop Orders' && (
         <>
           <div className="flex justify-between text-xs text-slate-400 mb-4 font-medium">
-            <span>Date</span>
-            <span>Pair</span>
-            <span>Type</span>
-            <span>Trigger Price</span>
-            <span>Amount</span>
-            <span>Execution</span>
-            <span>Status</span>
+            <span>{translate("Date")}</span>
+            <span>{translate("Pair")}</span>
+            <span>{translate("Type")}</span>
+            <span>{translate("Trigger Price")}</span>
+            <span>{translate("Amount")}</span>
+            <span>{translate("Execution")}</span>
+            <span>{translate("Status")}</span>
             <span></span>
           </div>
 
@@ -145,28 +145,28 @@ const SpotMyOrders: React.FC<SpotMyOrdersProps> = ({
               {activeStopOrders.map((order) => (
                 <div key={order.id} className="flex items-center justify-between app-surface-muted app-surface-hover px-6 py-4 rounded-xl transition-all duration-300 shadow-lg">
                   <span className="text-slate-300 text-sm font-mono">
-                    {new Date(order.created_at).toLocaleString('en-GB')}
+                    {new Date(order.created_at).toLocaleString(getLocale())}
                   </span>
-                  <span className="text-white font-medium">{order.pair}</span>
+                  <span className="text-white font-medium">{translate(order.pair)}</span>
                   <span className={`text-sm font-bold px-3 py-1 rounded-lg ${
                     order.stop_type === 'stop_loss' ? 'text-red-400 bg-red-400/10' : 'text-emerald-400 bg-emerald-400/10'
                   }`}>
-                    {order.stop_type === 'stop_loss' ? 'Stop Loss' : 'Take Profit'}
+                    {translate(order.stop_type === 'stop_loss' ? 'Stop Loss' : 'Take Profit')}
                   </span>
                   <span className="text-slate-300 font-mono text-sm">
                     {order.trigger_price.toFixed(4)}
                   </span>
                   <span className="text-slate-300 font-mono text-sm">
-                    {order.amount.toFixed(6)} {order.amount_type === 'percentage' ? '%' : 'BTC'}
+                    {order.amount.toFixed(6)} {translate(order.amount_type === 'percentage' ? '%' : 'BTC')}
                   </span>
                   <span className="text-slate-300 text-sm">
-                    {order.execution_type} {order.execution_price ? `@ ${order.execution_price.toFixed(4)}` : ''}
+                    {translate(order.execution_type)} {order.execution_price ? `@ ${order.execution_price.toFixed(4)}` : ''}
                   </span>
                   <span className={`text-sm font-medium px-3 py-1 rounded-lg ${
                     order.status === 'active' ? 'text-amber-400 bg-amber-400/10' : 
                     order.status === 'triggered' ? 'text-emerald-400 bg-emerald-400/10' : 'text-red-400 bg-red-400/10'
                   }`}>
-                    {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                    {translate(order.status.charAt(0).toUpperCase() + order.status.slice(1))}
                   </span>
                   {onCancelStopOrder && order.status === 'active' && (
                     <button 
@@ -182,8 +182,8 @@ const SpotMyOrders: React.FC<SpotMyOrdersProps> = ({
           ) : (
             <div className="flex flex-col items-center justify-center py-16 text-slate-500">
               <Package size={64} className="mb-6 opacity-30" />
-              <p className="text-lg">No stop orders found</p>
-              <p className="text-sm text-slate-600 mt-2">Your stop loss and take profit orders will appear here</p>
+              <p className="text-lg">{translate("No stop orders found")}</p>
+              <p className="text-sm text-slate-600 mt-2">{translate("Your stop loss and take profit orders will appear here")}</p>
             </div>
           )}
         </>
@@ -192,13 +192,13 @@ const SpotMyOrders: React.FC<SpotMyOrdersProps> = ({
       {activeTab === 'Order History' && (
         <>
           <div className="flex justify-between text-xs text-slate-400 mb-4 font-medium">
-            <span>Date</span>
-            <span>Pair</span>
-            <span>Type</span>
-            <span>Side</span>
-            <span>Amount</span>
-            <span>Avg Price</span>
-            <span>Status</span>
+            <span>{translate("Date")}</span>
+            <span>{translate("Pair")}</span>
+            <span>{translate("Type")}</span>
+            <span>{translate("Side")}</span>
+            <span>{translate("Amount")}</span>
+            <span>{translate("Avg Price")}</span>
+            <span>{translate("Status")}</span>
           </div>
 
           {completedOrders.length > 0 ? (
@@ -206,23 +206,22 @@ const SpotMyOrders: React.FC<SpotMyOrdersProps> = ({
               {completedOrders.map((order) => (
                 <div key={order.id} className="flex items-center justify-between app-surface-muted app-surface-hover px-6 py-4 rounded-xl transition-all duration-300 shadow-lg">
                   <span className="text-slate-300 text-sm font-mono">
-                    {new Date(order.created_at).toLocaleString('en-GB')}
+                    {new Date(order.created_at).toLocaleString(getLocale())}
                   </span>
-                  <span className="text-white font-medium">{order.pair}</span>
-                  <span className="text-slate-300 text-sm">{formatOrderType(order)}</span>
+                  <span className="text-white font-medium">{translate(order.pair)}</span>
+                  <span className="text-slate-300 text-sm">{translate(formatOrderType(order))}</span>
                   <span className={`text-sm font-bold px-3 py-1 rounded-lg ${
                     order.side === 'buy' ? 'text-emerald-400 bg-emerald-400/10' : 'text-red-400 bg-red-400/10'
                   }`}>
-                    {order.side.toUpperCase()}
+                    {translate(order.side.toUpperCase())}
                   </span>
                   <span className="text-slate-300 font-mono text-sm">
-                    {order.amount.toFixed(6)} BTC
-                  </span>
+                    {order.amount.toFixed(6)} {translate(" BTC ")}</span>
                   <span className="text-slate-300 font-mono text-sm">
                     {order.price?.toFixed(4) || 'Market'}
                   </span>
                   <span className={`text-sm font-medium px-3 py-1 rounded-lg ${getStatusColor(order.status)} bg-current/10`}>
-                    {getStatusText(order.status)}
+                    {translate(getStatusText(order.status))}
                   </span>
                 </div>
               ))}
@@ -230,8 +229,8 @@ const SpotMyOrders: React.FC<SpotMyOrdersProps> = ({
           ) : (
             <div className="flex flex-col items-center justify-center py-16 text-slate-500">
               <Package size={64} className="mb-6 opacity-30" />
-              <p className="text-lg">No order history found</p>
-              <p className="text-sm text-slate-600 mt-2">Your completed orders will appear here</p>
+              <p className="text-lg">{translate("No order history found")}</p>
+              <p className="text-sm text-slate-600 mt-2">{translate("Your completed orders will appear here")}</p>
             </div>
           )}
         </>

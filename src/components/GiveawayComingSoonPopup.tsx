@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useEffect, useState } from 'react';
 import { Gift, X, Calendar, Euro, Ticket, Clock } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
@@ -19,6 +20,7 @@ interface GiveawayComingSoonPopupProps {
 }
 
 export default function GiveawayComingSoonPopup({ forceShow = false }: GiveawayComingSoonPopupProps) {
+  useLocale();
   const { formatFiatWhole: formatCurrency } = useFiatCurrency();
   const [campaign, setCampaign] = useState<GiveawayCampaign | null>(null);
   const [showPopup, setShowPopup] = useState(false);
@@ -138,7 +140,7 @@ export default function GiveawayComingSoonPopup({ forceShow = false }: GiveawayC
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleString('en-GB', {
+    return new Date(dateString).toLocaleString(getLocale(), {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -166,24 +168,23 @@ export default function GiveawayComingSoonPopup({ forceShow = false }: GiveawayC
             </div>
 
             <h2 className="text-3xl font-bold text-white mb-2">
-              Giveaway Coming Soon!
-            </h2>
+              {translate("Giveaway Coming Soon! ")}</h2>
 
             <div className="inline-block bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border border-orange-500/30 rounded-xl px-6 py-3 mb-4">
               <p className="text-2xl font-bold text-orange-400">
                 {formatCurrency(campaign.total_prize_pool)}
               </p>
-              <p className="text-sm text-orange-300">Total Prize Pool</p>
+              <p className="text-sm text-orange-300">{translate("Total Prize Pool")}</p>
             </div>
 
             <h3 className="text-xl font-semibold text-white mb-2">{campaign.name}</h3>
-            <p className="text-slate-300 mb-4">{campaign.description}</p>
+            <p className="text-slate-300 mb-4">{translate(campaign.description)}</p>
 
             <div className="flex items-center gap-2 bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border border-orange-500/30 rounded-xl px-4 py-2 mb-6">
               <Clock className="w-5 h-5 text-orange-400" />
               <div className="text-left">
-                <p className="text-xs text-orange-300">Starts in</p>
-                <p className="text-lg font-bold text-orange-400">{timeUntilStart}</p>
+                <p className="text-xs text-orange-300">{translate("Starts in")}</p>
+                <p className="text-lg font-bold text-orange-400">{translate(timeUntilStart)}</p>
               </div>
             </div>
           </div>
@@ -192,7 +193,7 @@ export default function GiveawayComingSoonPopup({ forceShow = false }: GiveawayC
             <div className="flex items-center gap-3 bg-slate-700/50 rounded-xl p-3">
               <Calendar className="w-5 h-5 text-orange-400 flex-shrink-0" />
               <div className="text-left flex-1">
-                <p className="text-xs text-slate-400">Campaign Starts</p>
+                <p className="text-xs text-slate-400">{translate("Campaign Starts")}</p>
                 <p className="text-sm text-white font-medium">
                   {formatDate(campaign.start_date)}
                 </p>
@@ -202,7 +203,7 @@ export default function GiveawayComingSoonPopup({ forceShow = false }: GiveawayC
             <div className="flex items-center gap-3 bg-slate-700/50 rounded-xl p-3">
               <Calendar className="w-5 h-5 text-blue-400 flex-shrink-0" />
               <div className="text-left flex-1">
-                <p className="text-xs text-slate-400">Campaign Ends</p>
+                <p className="text-xs text-slate-400">{translate("Campaign Ends")}</p>
                 <p className="text-sm text-white font-medium">
                   {formatDate(campaign.end_date)}
                 </p>
@@ -212,36 +213,32 @@ export default function GiveawayComingSoonPopup({ forceShow = false }: GiveawayC
             <div className="flex items-center gap-3 bg-slate-700/50 rounded-xl p-3">
               <Ticket className="w-5 h-5 text-purple-400 flex-shrink-0" />
               <div className="text-left flex-1">
-                <p className="text-xs text-slate-400">How to Enter</p>
+                <p className="text-xs text-slate-400">{translate("How to Enter")}</p>
                 <p className="text-sm text-white font-medium">
-                  Earn 1 ticket per ${campaign.ticket_rate} USDT deposited
-                </p>
+                  {translate("Earn 1 ticket per $")}{translate(campaign.ticket_rate)} {translate(" USDT deposited ")}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-3 bg-slate-700/50 rounded-xl p-3">
               <Euro className="w-5 h-5 text-green-400 flex-shrink-0" />
               <div className="text-left flex-1">
-                <p className="text-xs text-slate-400">Winner Selection</p>
+                <p className="text-xs text-slate-400">{translate("Winner Selection")}</p>
                 <p className="text-sm text-white font-medium">
-                  Random draw weighted by tickets after campaign ends
-                </p>
+                  {translate("Random draw weighted by tickets after campaign ends ")}</p>
               </div>
             </div>
           </div>
 
           <div className="bg-gradient-to-r from-orange-500/10 to-yellow-500/10 border border-orange-500/20 rounded-xl p-4 mb-6">
             <p className="text-sm text-orange-300 text-center">
-              Get ready! Start depositing as soon as the campaign goes live to maximize your tickets.
-            </p>
+              {translate("Get ready! Start depositing as soon as the campaign goes live to maximize your tickets. ")}</p>
           </div>
 
           <button
             onClick={handleClose}
             className="w-full bg-gradient-to-r from-orange-600 to-yellow-600 hover:from-orange-700 hover:to-yellow-700 text-white font-semibold py-3 rounded-xl transition-all shadow-lg shadow-orange-500/20"
           >
-            Got It!
-          </button>
+            {translate("Got It! ")}</button>
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 ﻿import AppSelect from './AppSelect';
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowDown, RefreshCw, Info, DollarSign, Bitcoin, AlertTriangle, Search, ChevronDown, X, CheckCircle } from 'lucide-react';
@@ -47,6 +48,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
   onOrder,
   marketData = []
 }) => {
+  useLocale();
   const { getSnapshotPriceBySymbol, refreshSnapshot, lastSnapshotTime, isConnected: isRealtimeConnected } = useMarketData();
   const [orderType, setOrderType] = useState<'market' | 'limit'>('limit');
   const [buyAmount, setBuyAmount] = useState('');
@@ -232,7 +234,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
     const totalWithFee = total + feeAmount;
 
     if (totalWithFee > availableBalance) {
-      setErrorMessage(`Insufficient available balance. Required: ${totalWithFee.toFixed(2)} USDT, Available: ${availableBalance.toFixed(2)} USDT`);
+      setErrorMessage(translate("Insufficient available balance. Required: {{v1}} USDT, Available: {{v2}} USDT", { v1: totalWithFee.toFixed(2), v2: availableBalance.toFixed(2) }));
       return;
     }
 
@@ -262,7 +264,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
     }
 
     onOrder(order);
-    setSuccessMessage(`${orderType === 'market' ? 'Market' : 'Limit'} buy order placed successfully for ${amount} BTC`);
+    setSuccessMessage(translate("{{v1}} buy order placed successfully for {{v2}} BTC", { v1: orderType === 'market' ? 'Market' : 'Limit', v2: amount }));
     setBuyAmount('');
     setBuyPercentage(0);
     setBuyStopLoss({ enabled: false, price: '', type: 'market', limitPrice: '' });
@@ -313,7 +315,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
     }
 
     onOrder(order);
-    setSuccessMessage(`${orderType === 'market' ? 'Market' : 'Limit'} sell order placed successfully for ${amount} BTC`);
+    setSuccessMessage(translate("{{v1}} sell order placed successfully for {{v2}} BTC", { v1: orderType === 'market' ? 'Market' : 'Limit', v2: amount }));
     setSellAmount('');
     setSellPercentage(0);
     setSellStopLoss({ enabled: false, price: '', type: 'market', limitPrice: '' });
@@ -373,7 +375,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
       <div className="app-surface-primary rounded-2xl p-8 flex items-center justify-center">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-          <p className="text-slate-400">Loading market data...</p>
+          <p className="text-slate-400">{translate("Loading market data...")}</p>
         </div>
       </div>
     );
@@ -385,14 +387,14 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
       {errorMessage && (
         <div className="mb-6 bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-center gap-3">
           <AlertTriangle size={20} className="text-red-400 flex-shrink-0" />
-          <span className="text-red-400">{errorMessage}</span>
+          <span className="text-red-400">{translate(errorMessage)}</span>
         </div>
       )}
       
       {successMessage && (
         <div className="mb-6 bg-green-500/10 border border-green-500/30 rounded-xl p-4 flex items-center gap-3">
           <CheckCircle size={20} className="text-green-400 flex-shrink-0" />
-          <span className="text-green-400">{successMessage}</span>
+          <span className="text-green-400">{translate(successMessage)}</span>
         </div>
       )}
 
@@ -406,8 +408,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
               : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
           }`}
         >
-          Limit
-        </button>
+          {translate("Limit ")}</button>
         <button
           onClick={() => setOrderType('market')}
           className={`text-sm font-medium px-4 py-2 rounded-lg transition-all duration-300 ${
@@ -416,8 +417,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
               : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
           }`}
         >
-          Market
-        </button>
+          {translate("Market ")}</button>
       </div>
 
       <div className="flex gap-8">
@@ -425,10 +425,9 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
         <div className="flex-1">
           <div className="mb-6">
             <div className="flex justify-between text-sm text-slate-400 mb-3">
-              <span>Available</span>
+              <span>{translate("Available")}</span>
               <span className="flex items-center gap-2 text-emerald-400 font-mono">
-                {availableBalance.toFixed(4)} USDT
-                <div className="w-1 h-1 bg-emerald-400 rounded-full animate-pulse"></div>
+                {availableBalance.toFixed(4)} {translate(" USDT ")}<div className="w-1 h-1 bg-emerald-400 rounded-full animate-pulse"></div>
               </span>
             </div>
           </div>
@@ -436,18 +435,16 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
           <div className="space-y-6">
             {/* Price Input */}
             <div>
-              <label className="block text-sm text-slate-400 mb-3">Price (USDT)</label>
+              <label className="block text-sm text-slate-400 mb-3">{translate("Price (USDT)")}</label>
               <div className="flex items-center gap-2 mb-2">
                 <div className="flex items-center gap-2 text-slate-400 text-xs">
                   <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                  Snapshot Price
-                </div>
+                  {translate("Snapshot Price ")}</div>
                 <button
                   onClick={refreshSnapshot}
                   className="text-xs text-blue-400 hover:text-blue-300 underline"
                 >
-                  Refresh
-                </button>
+                  {translate("Refresh ")}</button>
               </div>
               <input
                 type="text"
@@ -464,11 +461,11 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
 
             {/* Amount Input */}
             <div>
-              <label className="block text-sm text-slate-400 mb-3">Amount (BTC)</label>
+              <label className="block text-sm text-slate-400 mb-3">{translate("Amount (BTC)")}</label>
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Minimum 0.0002"
+                  placeholder={translate("Minimum 0.0002")}
                   value={buyAmount}
                   onChange={(e) => {
                     setBuyAmount(e.target.value);
@@ -488,7 +485,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                           name: 'Bitcoin',
                           iconUrl: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png'
                         })}
-                        <span className="font-medium">BTC</span>
+                        <span className="font-medium">{translate("BTC")}</span>
                         <ChevronDown size={14} />
                       </button>
                       
@@ -499,7 +496,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                               <Search size={14} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
                               <input
                                 type="text"
-                                placeholder="Search tokens"
+                                placeholder={translate("Search tokens")}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full bg-slate-700 text-white pl-9 pr-4 py-2 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -511,8 +508,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                             {isLoadingCurrencies ? (
                               <div className="p-4 text-center text-slate-400">
                                 <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-                                Loading tokens...
-                              </div>
+                                {translate("Loading tokens... ")}</div>
                             ) : (
                               getFilteredTokens(searchTerm).map((currency) => (
                                 <button
@@ -525,7 +521,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                                   className="w-full flex items-center justify-between p-3 hover:bg-slate-700 transition-colors"
                                 >
                                   <div className="flex items-center gap-2">
-                                    {renderCryptoIcon(currency)}
+                                    {translate(renderCryptoIcon(currency))}
                                     <div className="text-left">
                                       <div className="font-medium text-white">{currency.name}</div>
                                       <div className="text-xs text-slate-400">{currency.symbol}</div>
@@ -542,8 +538,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                             
                             {!isLoadingCurrencies && getFilteredTokens(searchTerm).length === 0 && (
                               <div className="p-4 text-center text-slate-400">
-                                No tokens found
-                              </div>
+                                {translate("No tokens found ")}</div>
                             )}
                           </div>
                         </div>
@@ -566,7 +561,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                       : 'bg-slate-800/50 text-slate-400 hover:bg-slate-700/50 hover:text-white border border-slate-600/30'
                   }`}
                 >
-                  {percentage}%
+                  {translate(percentage)}%
                 </button>
               ))}
             </div>
@@ -580,13 +575,13 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                   onChange={(e) => setBuyStopLoss(prev => ({ ...prev, enabled: e.target.checked }))}
                   className="rounded bg-slate-800 border-slate-600 text-red-500 focus:ring-red-500/50"
                 />
-                <label className="text-sm text-slate-400">Stop Loss</label>
+                <label className="text-sm text-slate-400">{translate("Stop Loss")}</label>
               </div>
               {buyStopLoss.enabled && (
                 <div className="space-y-3 bg-red-500/5 rounded-xl p-4 border border-red-500/20">
                   <input
                     type="text"
-                    placeholder="Stop price"
+                    placeholder={translate("Stop price")}
                     value={buyStopLoss.price}
                     onChange={(e) => setBuyStopLoss(prev => ({ ...prev, price: e.target.value }))}
                     className="w-full app-input px-3 py-2 rounded-lg border border-red-500/30 focus:outline-none focus:ring-1 focus:ring-red-500/50 text-sm font-mono"
@@ -597,13 +592,13 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                       onChange={(e) => setBuyStopLoss(prev => ({ ...prev, type: e.target.value as 'market' | 'limit' }))}
                       className="flex-1 app-input px-2 py-1 rounded-lg border border-red-500/30 text-sm"
                     >
-                      <option value="market">Market</option>
-                      <option value="limit">Limit</option>
+                      <option value="market">{translate("Market")}</option>
+                      <option value="limit">{translate("Limit")}</option>
                     </AppSelect>
                     {buyStopLoss.type === 'limit' && (
                       <input
                         type="text"
-                        placeholder="Limit price"
+                        placeholder={translate("Limit price")}
                         value={buyStopLoss.limitPrice}
                         onChange={(e) => setBuyStopLoss(prev => ({ ...prev, limitPrice: e.target.value }))}
                         className="flex-1 app-input px-2 py-1 rounded-lg border border-red-500/30 text-sm font-mono"
@@ -623,13 +618,13 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                   onChange={(e) => setBuyTakeProfit(prev => ({ ...prev, enabled: e.target.checked }))}
                   className="rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-emerald-500/50"
                 />
-                <label className="text-sm text-slate-400">Take Profit</label>
+                <label className="text-sm text-slate-400">{translate("Take Profit")}</label>
               </div>
               {buyTakeProfit.enabled && (
                 <div className="space-y-3 bg-emerald-500/5 rounded-xl p-4 border border-emerald-500/20">
                   <input
                     type="text"
-                    placeholder="Target price"
+                    placeholder={translate("Target price")}
                     value={buyTakeProfit.price}
                     onChange={(e) => setBuyTakeProfit(prev => ({ ...prev, price: e.target.value }))}
                     className="w-full app-input px-3 py-2 rounded-lg border border-emerald-500/30 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 text-sm font-mono"
@@ -640,13 +635,13 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                       onChange={(e) => setBuyTakeProfit(prev => ({ ...prev, type: e.target.value as 'market' | 'limit' }))}
                       className="flex-1 app-input px-2 py-1 rounded-lg border border-emerald-500/30 text-sm"
                     >
-                      <option value="market">Market</option>
-                      <option value="limit">Limit</option>
+                      <option value="market">{translate("Market")}</option>
+                      <option value="limit">{translate("Limit")}</option>
                     </AppSelect>
                     {buyTakeProfit.type === 'limit' && (
                       <input
                         type="text"
-                        placeholder="Limit price"
+                        placeholder={translate("Limit price")}
                         value={buyTakeProfit.limitPrice}
                         onChange={(e) => setBuyTakeProfit(prev => ({ ...prev, limitPrice: e.target.value }))}
                         className="flex-1 app-input px-2 py-1 rounded-lg border border-emerald-500/30 text-sm font-mono"
@@ -659,18 +654,17 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
 
             <div>
               <div className="flex justify-between text-sm text-slate-400 mb-2">
-                <span>Total</span>
-                <span>Fee {(buyFee * 100).toFixed(1)}%</span>
+                <span>{translate("Total")}</span>
+                <span>{translate("Fee ")}{(buyFee * 100).toFixed(1)}%</span>
               </div>
-              <div className="text-slate-300 font-mono text-lg">{calculateBuyTotal().toFixed(2)} USDT</div>
+              <div className="text-slate-300 font-mono text-lg">{calculateBuyTotal().toFixed(2)} {translate(" USDT")}</div>
             </div>
 
             <button 
               onClick={handleBuy}
               className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white py-4 rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-emerald-500/25 transform hover:scale-105"
             >
-              BUY BTC
-            </button>
+              {translate("BUY BTC ")}</button>
           </div>
         </div>
 
@@ -678,10 +672,9 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
         <div className="flex-1">
           <div className="mb-6">
             <div className="flex justify-between text-sm text-slate-400 mb-3">
-              <span>Available</span>
+              <span>{translate("Available")}</span>
               <span className="flex items-center gap-2 text-orange-400 font-mono">
-                {btcBalance.toFixed(6)} BTC
-                <div className="w-1 h-1 bg-orange-400 rounded-full animate-pulse"></div>
+                {btcBalance.toFixed(6)} {translate(" BTC ")}<div className="w-1 h-1 bg-orange-400 rounded-full animate-pulse"></div>
               </span>
             </div>
           </div>
@@ -689,7 +682,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
           <div className="space-y-6">
             {/* Price Input */}
             <div>
-              <label className="block text-sm text-slate-400 mb-3">Price (USDT)</label>
+              <label className="block text-sm text-slate-400 mb-3">{translate("Price (USDT)")}</label>
               <input
                 type="text"
                 value={orderType === 'market' ? displayPrice.toFixed(4) : sellPrice}
@@ -705,11 +698,11 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
 
             {/* Amount Input */}
             <div>
-              <label className="block text-sm text-slate-400 mb-3">Amount (BTC)</label>
+              <label className="block text-sm text-slate-400 mb-3">{translate("Amount (BTC)")}</label>
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Minimum 0.0040"
+                  placeholder={translate("Minimum 0.0040")}
                   value={sellAmount}
                   onChange={(e) => {
                     setSellAmount(e.target.value);
@@ -725,7 +718,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                         name: 'Bitcoin',
                         iconUrl: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png'
                       })}
-                      <span className="font-medium">BTC</span>
+                      <span className="font-medium">{translate("BTC")}</span>
                     </div>
                   )}
                 </div>
@@ -744,7 +737,7 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                       : 'bg-slate-800/50 text-slate-400 hover:bg-slate-700/50 hover:text-white border border-slate-600/30'
                   }`}
                 >
-                  {percentage}%
+                  {translate(percentage)}%
                 </button>
               ))}
             </div>
@@ -758,13 +751,13 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                   onChange={(e) => setSellStopLoss(prev => ({ ...prev, enabled: e.target.checked }))}
                   className="rounded bg-slate-800 border-slate-600 text-red-500 focus:ring-red-500/50"
                 />
-                <label className="text-sm text-slate-400">Stop Loss</label>
+                <label className="text-sm text-slate-400">{translate("Stop Loss")}</label>
               </div>
               {sellStopLoss.enabled && (
                 <div className="space-y-3 bg-red-500/5 rounded-xl p-4 border border-red-500/20">
                   <input
                     type="text"
-                    placeholder="Stop price"
+                    placeholder={translate("Stop price")}
                     value={sellStopLoss.price}
                     onChange={(e) => setSellStopLoss(prev => ({ ...prev, price: e.target.value }))}
                     className="w-full app-input px-3 py-2 rounded-lg border border-red-500/30 focus:outline-none focus:ring-1 focus:ring-red-500/50 text-sm font-mono"
@@ -775,13 +768,13 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                       onChange={(e) => setSellStopLoss(prev => ({ ...prev, type: e.target.value as 'market' | 'limit' }))}
                       className="flex-1 app-input px-2 py-1 rounded-lg border border-red-500/30 text-sm"
                     >
-                      <option value="market">Market</option>
-                      <option value="limit">Limit</option>
+                      <option value="market">{translate("Market")}</option>
+                      <option value="limit">{translate("Limit")}</option>
                     </AppSelect>
                     {sellStopLoss.type === 'limit' && (
                       <input
                         type="text"
-                        placeholder="Limit price"
+                        placeholder={translate("Limit price")}
                         value={sellStopLoss.limitPrice}
                         onChange={(e) => setSellStopLoss(prev => ({ ...prev, limitPrice: e.target.value }))}
                         className="flex-1 app-input px-2 py-1 rounded-lg border border-red-500/30 text-sm font-mono"
@@ -801,13 +794,13 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                   onChange={(e) => setSellTakeProfit(prev => ({ ...prev, enabled: e.target.checked }))}
                   className="rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-emerald-500/50"
                 />
-                <label className="text-sm text-slate-400">Take Profit</label>
+                <label className="text-sm text-slate-400">{translate("Take Profit")}</label>
               </div>
               {sellTakeProfit.enabled && (
                 <div className="space-y-3 bg-emerald-500/5 rounded-xl p-4 border border-emerald-500/20">
                   <input
                     type="text"
-                    placeholder="Target price"
+                    placeholder={translate("Target price")}
                     value={sellTakeProfit.price}
                     onChange={(e) => setSellTakeProfit(prev => ({ ...prev, price: e.target.value }))}
                     className="w-full app-input px-3 py-2 rounded-lg border border-emerald-500/30 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 text-sm font-mono"
@@ -818,13 +811,13 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
                       onChange={(e) => setSellTakeProfit(prev => ({ ...prev, type: e.target.value as 'market' | 'limit' }))}
                       className="flex-1 app-input px-2 py-1 rounded-lg border border-emerald-500/30 text-sm"
                     >
-                      <option value="market">Market</option>
-                      <option value="limit">Limit</option>
+                      <option value="market">{translate("Market")}</option>
+                      <option value="limit">{translate("Limit")}</option>
                     </AppSelect>
                     {sellTakeProfit.type === 'limit' && (
                       <input
                         type="text"
-                        placeholder="Limit price"
+                        placeholder={translate("Limit price")}
                         value={sellTakeProfit.limitPrice}
                         onChange={(e) => setSellTakeProfit(prev => ({ ...prev, limitPrice: e.target.value }))}
                         className="flex-1 app-input px-2 py-1 rounded-lg border border-emerald-500/30 text-sm font-mono"
@@ -837,18 +830,17 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
 
             <div>
               <div className="flex justify-between text-sm text-slate-400 mb-2">
-                <span>Total</span>
-                <span>Fee {(sellFee * 100).toFixed(1)}%</span>
+                <span>{translate("Total")}</span>
+                <span>{translate("Fee ")}{(sellFee * 100).toFixed(1)}%</span>
               </div>
-              <div className="text-slate-300 font-mono text-lg">{calculateSellTotal().toFixed(2)} USDT</div>
+              <div className="text-slate-300 font-mono text-lg">{calculateSellTotal().toFixed(2)} {translate(" USDT")}</div>
             </div>
 
             <button 
               onClick={handleSell}
               className="w-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white py-4 rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-red-500/25 transform hover:scale-105"
             >
-              SELL BTC
-            </button>
+              {translate("SELL BTC ")}</button>
           </div>
         </div>
       </div>
@@ -856,11 +848,11 @@ const SpotTradingForms: React.FC<SpotTradingFormsProps> = ({
       {/* Available Cryptocurrencies Section */}
       {availableCurrencies.length > 0 && (
         <div className="mt-8 pt-6 border-t border-slate-700/50">
-          <h4 className="text-lg font-semibold text-cyan-400 mb-4">Available Trading Pairs</h4>
+          <h4 className="text-lg font-semibold text-cyan-400 mb-4">{translate("Available Trading Pairs")}</h4>
           <div className="flex flex-wrap gap-2">
             {availableCurrencies.map((currency) => (
               <div key={currency.symbol} className="app-surface-muted px-3 py-2 rounded-lg text-sm flex items-center gap-2">
-                {renderCryptoIcon(currency)}
+                {translate(renderCryptoIcon(currency))}
                 <span className="text-white">{currency.symbol}/USDT</span>
               </div>
             ))}

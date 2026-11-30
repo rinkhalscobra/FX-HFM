@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import { useEffect, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -50,17 +51,17 @@ const SectionIntro = ({
   eyebrow: string;
   title: string;
   children: ReactNode;
-}) => (
+}) => { useLocale(); return (
   <div className="max-w-2xl">
     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-      {eyebrow}
+      {translate(eyebrow)}
     </p>
     <h2 className="mt-4 text-3xl font-medium tracking-[-0.04em] text-white sm:text-5xl">
-      {title}
+      {translate(title)}
     </h2>
-    <div className="mt-5 text-sm leading-7 text-slate-500">{children}</div>
+    <div className="mt-5 text-sm leading-7 text-slate-500">{translate(children)}</div>
   </div>
-);
+); };
 
 const PageHero = ({
   eyebrow,
@@ -76,7 +77,7 @@ const PageHero = ({
   aside?: ReactNode;
   primary: { label: string; to: string };
   secondary: { label: string; to: string };
-}) => (
+}) => { useLocale(); return (
   <section className="relative isolate overflow-hidden border-b border-white/[0.07] py-20 sm:py-28">
     <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_18%_15%,rgba(124,58,237,.15),transparent_29%),radial-gradient(circle_at_82%_5%,rgba(37,99,235,.09),transparent_25%),linear-gradient(180deg,#0c0d18,#090a12)]" />
     <div className="landing-grid absolute inset-0 -z-10 opacity-25" />
@@ -85,20 +86,20 @@ const PageHero = ({
     >
       <div className={aside ? "" : "max-w-4xl"}>
         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-          {eyebrow}
+          {translate(eyebrow)}
         </p>
         <h1 className="mt-5 text-5xl font-medium leading-[1.03] tracking-[-0.055em] text-white sm:text-6xl lg:text-[72px]">
-          {title}
+          {translate(title)}
         </h1>
         <p className="mt-7 max-w-2xl text-base leading-8 text-slate-400">
-          {description}
+          {translate(description)}
         </p>
         <div className="mt-9 flex flex-col gap-3 sm:flex-row">
           <Link
             to={primary.to}
             className="group inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-bold text-[#090a12] hover:bg-violet-100"
           >
-            {primary.label}{" "}
+            {translate(primary.label)}{" "}
             <ArrowRight
               size={16}
               className="transition group-hover:translate-x-0.5"
@@ -108,16 +109,17 @@ const PageHero = ({
             to={secondary.to}
             className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-slate-200 hover:bg-white/[0.06]"
           >
-            {secondary.label}
+            {translate(secondary.label)}
           </Link>
         </div>
       </div>
-      {aside}
+      {translate(aside)}
     </div>
   </section>
-);
+); };
 
 const PlatformPage = () => {
+  useLocale();
   const tools = [
     {
       icon: LineChart,
@@ -160,8 +162,8 @@ const PlatformPage = () => {
     <>
       <PageHero
         eyebrow="HFM platform"
-        title="A trading workspace without the noise."
-        description="Built to keep research, execution, and portfolio management connected—whether you are checking one market or managing several positions."
+        title={translate("A trading workspace without the noise.")}
+        description={translate("Built to keep research, execution, and portfolio management connected—whether you are checking one market or managing several positions.")}
         primary={{
           label: "Explore workspace tools",
           to: "/platform#workspace",
@@ -176,11 +178,9 @@ const PlatformPage = () => {
             <div className="absolute inset-2 rounded-xl bg-gradient-to-t from-[#080910]/80 via-transparent to-transparent" />
             <div className="absolute bottom-7 left-7">
               <p className="text-xs font-semibold text-white">
-                Designed around decisions
-              </p>
+                {translate("Designed around decisions ")}</p>
               <p className="mt-1 text-[9px] text-slate-400">
-                Research · Execute · Monitor
-              </p>
+                {translate("Research · Execute · Monitor ")}</p>
             </div>
           </div>
         }
@@ -189,12 +189,10 @@ const PlatformPage = () => {
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8">
           <SectionIntro
             eyebrow="Workspace essentials"
-            title="The tools you need, arranged around the trade."
+            title={translate("The tools you need, arranged around the trade.")}
           >
             <p>
-              A consistent interface across market categories means less time
-              relearning navigation and more time understanding the position.
-            </p>
+              {translate("A consistent interface across market categories means less time relearning navigation and more time understanding the position. ")}</p>
           </SectionIntro>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {tools.map(({ icon: Icon, title, text, output }) => (
@@ -206,11 +204,11 @@ const PlatformPage = () => {
                   <Icon size={18} />
                 </span>
                 <h3 className="mt-6 text-sm font-semibold text-white">
-                  {title}
+                  {translate(title)}
                 </h3>
-                <p className="mt-3 text-xs leading-6 text-slate-500">{text}</p>
+                <p className="mt-3 text-xs leading-6 text-slate-500">{translate(text)}</p>
                 <p className="mt-5 border-t border-white/[0.06] pt-4 text-[9px] font-medium text-violet-300/70">
-                  {output}
+                  {translate(output)}
                 </p>
               </article>
             ))}
@@ -223,13 +221,11 @@ const PlatformPage = () => {
             <div className="flex items-center justify-between border-b border-white/[0.07] pb-5">
               <div>
                 <p className="text-[9px] uppercase tracking-widest text-slate-600">
-                  Account overview
-                </p>
+                  {translate("Account overview ")}</p>
                 <p className="mt-2 text-2xl font-semibold">$82,430.18</p>
               </div>
               <span className="rounded-md bg-emerald-400/10 px-2 py-1 text-[9px] font-semibold text-emerald-400">
-                +3.2% MTD
-              </span>
+                {translate("+3.2% MTD ")}</span>
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3">
               {[
@@ -242,26 +238,22 @@ const PlatformPage = () => {
                   key={label}
                   className="rounded-xl border border-white/[0.06] bg-black/10 p-4"
                 >
-                  <p className="text-[9px] text-slate-600">{label}</p>
+                  <p className="text-[9px] text-slate-600">{translate(label)}</p>
                   <p className="mt-2 text-sm font-semibold text-slate-200">
-                    {value}
+                    {translate(value)}
                   </p>
                 </div>
               ))}
             </div>
             <p className="mt-4 text-center text-[8px] text-slate-700">
-              Illustrative account values
-            </p>
+              {translate("Illustrative account values ")}</p>
           </div>
           <SectionIntro
             eyebrow="Portfolio first"
-            title="See the account, not just the order."
+            title={translate("See the account, not just the order.")}
           >
             <p>
-              Balances, positions, working orders, and longer-term allocations
-              all affect the same portfolio. HFM keeps that relationship
-              visible so decisions are made with fuller context.
-            </p>
+              {translate("Balances, positions, working orders, and longer-term allocations all affect the same portfolio. HFM keeps that relationship visible so decisions are made with fuller context. ")}</p>
             <ul className="mt-7 space-y-3">
               {[
                 "Real-time position and margin context",
@@ -273,7 +265,7 @@ const PlatformPage = () => {
                   className="flex items-center gap-3 text-xs text-slate-400"
                 >
                   <Check size={14} className="text-emerald-400" />
-                  {item}
+                  {translate(item)}
                 </li>
               ))}
             </ul>
@@ -286,13 +278,9 @@ const PlatformPage = () => {
             <div>
               <CircleDollarSign size={26} className="text-violet-300" />
               <h2 className="mt-6 text-3xl font-medium tracking-[-0.04em]">
-                Put eligible assets to work.
-              </h2>
+                {translate("Put eligible assets to work. ")}</h2>
               <p className="mt-4 max-w-xl text-sm leading-7 text-slate-500">
-                Compare available staking durations, review the applicable
-                terms, and follow allocations alongside the rest of your
-                portfolio.
-              </p>
+                {translate("Compare available staking durations, review the applicable terms, and follow allocations alongside the rest of your portfolio. ")}</p>
             </div>
             <div className="grid gap-3">
               {[
@@ -305,7 +293,7 @@ const PlatformPage = () => {
                   className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-black/10 p-4 text-xs text-slate-300"
                 >
                   <Check size={14} className="text-emerald-400" />
-                  {item}
+                  {translate(item)}
                 </div>
               ))}
             </div>
@@ -316,12 +304,10 @@ const PlatformPage = () => {
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8">
           <SectionIntro
             eyebrow="A complete decision loop"
-            title="One workflow from discovery to review."
+            title={translate("One workflow from discovery to review.")}
           >
             <p>
-              The interface keeps each stage connected while giving every stage
-              its own information hierarchy, controls, and record.
-            </p>
+              {translate("The interface keeps each stage connected while giving every stage its own information hierarchy, controls, and record. ")}</p>
           </SectionIntro>
           <div className="mt-12 grid gap-4 lg:grid-cols-4">
             {[
@@ -355,16 +341,16 @@ const PlatformPage = () => {
                 className="rounded-2xl border border-white/[0.08] bg-[#0c0e16] p-6"
               >
                 <span className="text-[9px] font-semibold text-violet-300">
-                  {item.number}
+                  {translate(item.number)}
                 </span>
                 <h3 className="mt-5 text-base font-semibold text-white">
-                  {item.title}
+                  {translate(item.title)}
                 </h3>
                 <p className="mt-3 text-xs leading-6 text-slate-500">
-                  {item.text}
+                  {translate(item.text)}
                 </p>
                 <p className="mt-5 border-t border-white/[0.06] pt-4 text-[9px] font-medium text-emerald-400/75">
-                  {item.detail}
+                  {translate(item.detail)}
                 </p>
               </article>
             ))}
@@ -376,6 +362,7 @@ const PlatformPage = () => {
 };
 
 const MarketsPage = () => {
+  useLocale();
   const categories = [
     {
       id: "crypto",
@@ -418,8 +405,8 @@ const MarketsPage = () => {
     <>
       <PageHero
         eyebrow="HFM markets"
-        title="More ways to express a market view."
-        description="Move across digital assets and selected global markets from one account—with consistent tools, clearer product context, and portfolio-wide visibility."
+        title={translate("More ways to express a market view.")}
+        description={translate("Move across digital assets and selected global markets from one account—with consistent tools, clearer product context, and portfolio-wide visibility.")}
         primary={{ label: "Compare product routes", to: "/products" }}
         secondary={{ label: "Read market risks", to: "/legal/risk-disclosure" }}
         aside={
@@ -442,10 +429,10 @@ const MarketsPage = () => {
                   className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-4"
                 >
                   <p className="text-[8px] uppercase tracking-widest text-slate-600">
-                    {label}
+                    {translate(label)}
                   </p>
                   <p className="mt-2 text-xs font-semibold text-slate-200">
-                    {value}
+                    {translate(value)}
                   </p>
                 </div>
               ))}
@@ -467,14 +454,14 @@ const MarketsPage = () => {
                     <Icon size={21} />
                   </span>
                   <p className="mt-7 text-[9px] font-semibold uppercase tracking-[0.17em] text-slate-600">
-                    {eyebrow}
+                    {translate(eyebrow)}
                   </p>
                   <h2 className="mt-3 text-3xl font-medium tracking-[-0.04em]">
-                    {title}
+                    {translate(title)}
                   </h2>
                 </div>
                 <div>
-                  <p className="text-sm leading-7 text-slate-400">{text}</p>
+                  <p className="text-sm leading-7 text-slate-400">{translate(text)}</p>
                   <div className="mt-7 grid gap-3 sm:grid-cols-3">
                     {features.map((feature) => (
                       <div
@@ -482,7 +469,7 @@ const MarketsPage = () => {
                         className="rounded-xl border border-white/[0.06] bg-black/10 p-4 text-[11px] leading-5 text-slate-400"
                       >
                         <Check size={13} className="mb-3 text-emerald-400" />
-                        {feature}
+                        {translate(feature)}
                       </div>
                     ))}
                   </div>
@@ -490,7 +477,7 @@ const MarketsPage = () => {
                     to="/auth/register"
                     className="mt-7 inline-flex items-center gap-2 text-xs font-semibold text-violet-300"
                   >
-                    Explore {title.toLowerCase()} <ArrowUpRight size={13} />
+                    {translate("Explore ")}{translate(title.toLowerCase())} <ArrowUpRight size={13} />
                   </Link>
                 </div>
               </article>
@@ -503,13 +490,10 @@ const MarketsPage = () => {
           <div className="grid gap-14 lg:grid-cols-[.72fr_1.28fr] lg:gap-24">
             <SectionIntro
               eyebrow="Research by market"
-              title="Follow the driver behind the symbol."
+              title={translate("Follow the driver behind the symbol.")}
             >
               <p>
-                Market categories respond to different information. A useful
-                research process starts with the economic mechanism most likely
-                to move the instrument.
-              </p>
+                {translate("Market categories respond to different information. A useful research process starts with the economic mechanism most likely to move the instrument. ")}</p>
             </SectionIntro>
             <div className="space-y-3">
               {[
@@ -548,14 +532,14 @@ const MarketsPage = () => {
                 >
                   <div>
                     <p className="text-xs font-semibold text-slate-200">
-                      {item.market}
+                      {translate(item.market)}
                     </p>
                     <p className="mt-2 text-[9px] uppercase tracking-widest text-violet-300/70">
-                      {item.driver}
+                      {translate(item.driver)}
                     </p>
                   </div>
                   <p className="text-xs leading-6 text-slate-500">
-                    {item.review}
+                    {translate(item.review)}
                   </p>
                 </article>
               ))}
@@ -567,19 +551,15 @@ const MarketsPage = () => {
         <div className="mx-auto grid max-w-[1380px] gap-14 px-5 sm:px-8 lg:grid-cols-2 lg:items-center">
           <SectionIntro
             eyebrow="Know the product"
-            title="Different markets. Different risk."
+            title={translate("Different markets. Different risk.")}
           >
             <p>
-              Spot assets, derivatives, and contracts for difference do not
-              behave the same way. Leverage magnifies both gains and losses,
-              funding and overnight costs may apply, and available instruments
-              can vary.
-            </p>
+              {translate("Spot assets, derivatives, and contracts for difference do not behave the same way. Leverage magnifies both gains and losses, funding and overnight costs may apply, and available instruments can vary. ")}</p>
             <Link
               to="/legal/risk-disclosure"
               className="mt-7 inline-flex items-center gap-2 text-xs font-semibold text-violet-300"
             >
-              Read the risk disclosure <ArrowRight size={13} />
+              {translate("Read the risk disclosure ")}<ArrowRight size={13} />
             </Link>
           </SectionIntro>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -593,9 +573,9 @@ const MarketsPage = () => {
                 key={title}
                 className="rounded-xl border border-white/[0.08] bg-[#0d0f17] p-5"
               >
-                <p className="text-xs font-semibold text-slate-200">{title}</p>
+                <p className="text-xs font-semibold text-slate-200">{translate(title)}</p>
                 <p className="mt-2 text-[10px] leading-5 text-slate-600">
-                  {text}
+                  {translate(text)}
                 </p>
               </div>
             ))}
@@ -606,12 +586,12 @@ const MarketsPage = () => {
   );
 };
 
-const FeesPage = () => (
+const FeesPage = () => { useLocale(); return (
   <>
     <PageHero
       eyebrow="Pricing and conditions"
-      title="Trading costs, explained clearly."
-      description="Understand the cost categories that can apply before you place a trade. Actual spreads, financing, and product terms can vary by instrument and market conditions."
+      title={translate("Trading costs, explained clearly.")}
+      description={translate("Understand the cost categories that can apply before you place a trade. Actual spreads, financing, and product terms can vary by instrument and market conditions.")}
       primary={{ label: "Compare cost categories", to: "/fees#costs" }}
       secondary={{
         label: "Review risk disclosure",
@@ -627,8 +607,7 @@ const FeesPage = () => (
           </figure>
           <div className="mt-3 rounded-xl border border-white/[0.08] bg-[#0c0e16] p-5">
             <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-600">
-              Pricing principles
-            </p>
+              {translate("Pricing principles ")}</p>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               {[
                 "Costs shown before confirmation",
@@ -641,7 +620,7 @@ const FeesPage = () => (
                   className="flex items-center gap-2 text-[10px] text-slate-300"
                 >
                   <Check size={12} className="shrink-0 text-emerald-400" />
-                  {item}
+                  {translate(item)}
                 </div>
               ))}
             </div>
@@ -653,13 +632,10 @@ const FeesPage = () => (
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8">
         <SectionIntro
           eyebrow="Cost structure"
-          title="Know what can affect the trade."
+          title={translate("Know what can affect the trade.")}
         >
           <p>
-            Different products use different pricing models. Review the
-            instrument detail and order summary for the conditions that apply to
-            your position.
-          </p>
+            {translate("Different products use different pricing models. Review the instrument detail and order summary for the conditions that apply to your position. ")}</p>
         </SectionIntro>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {[
@@ -684,8 +660,8 @@ const FeesPage = () => (
               className="rounded-2xl border border-white/[0.08] bg-[#0c0e16] p-7"
             >
               <Icon size={20} className="text-violet-300" />
-              <h2 className="mt-7 text-base font-semibold">{title}</h2>
-              <p className="mt-3 text-xs leading-6 text-slate-500">{text}</p>
+              <h2 className="mt-7 text-base font-semibold">{translate(title)}</h2>
+              <p className="mt-3 text-xs leading-6 text-slate-500">{translate(text)}</p>
             </article>
           ))}
         </div>
@@ -695,19 +671,16 @@ const FeesPage = () => (
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8">
         <SectionIntro
           eyebrow="By product"
-          title="Pricing depends on how you access the market."
+          title={translate("Pricing depends on how you access the market.")}
         >
           <p>
-            This overview is a guide to the main cost categories, not a live
-            quote. The order ticket and instrument detail provide the relevant
-            trading information.
-          </p>
+            {translate("This overview is a guide to the main cost categories, not a live quote. The order ticket and instrument detail provide the relevant trading information. ")}</p>
         </SectionIntro>
         <div className="mt-12 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0c0e16]">
           <div className="grid grid-cols-[1fr_1fr_1fr] border-b border-white/[0.07] bg-white/[0.02] px-5 py-4 text-[9px] font-semibold uppercase tracking-widest text-slate-600">
-            <span>Product</span>
-            <span>Primary cost</span>
-            <span>May also apply</span>
+            <span>{translate("Product")}</span>
+            <span>{translate("Primary cost")}</span>
+            <span>{translate("May also apply")}</span>
           </div>
           {[
             ["Crypto spot", "Quoted spread", "Network or conversion costs"],
@@ -719,36 +692,30 @@ const FeesPage = () => (
               key={row[0]}
               className="grid grid-cols-[1fr_1fr_1fr] border-b border-white/[0.06] px-5 py-5 text-[10px] last:border-0 sm:text-xs"
             >
-              <span className="font-semibold text-slate-200">{row[0]}</span>
-              <span className="text-slate-400">{row[1]}</span>
-              <span className="text-slate-500">{row[2]}</span>
+              <span className="font-semibold text-slate-200">{translate(row[0])}</span>
+              <span className="text-slate-400">{translate(row[1])}</span>
+              <span className="text-slate-500">{translate(row[2])}</span>
             </div>
           ))}
         </div>
         <div className="mt-6 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-5 text-xs leading-6 text-amber-100/60">
-          Market conditions can change quickly. Displayed prices and cost
-          estimates may change before an order is executed, particularly during
-          volatile or illiquid periods.
-        </div>
+          {translate("Market conditions can change quickly. Displayed prices and cost estimates may change before an order is executed, particularly during volatile or illiquid periods. ")}</div>
       </div>
     </section>
     <section className="py-24">
       <div className="mx-auto grid max-w-[1380px] gap-14 px-5 sm:px-8 lg:grid-cols-[.78fr_1.22fr] lg:gap-24">
         <SectionIntro
           eyebrow="Worked cost review"
-          title="Read the route from quote to net result."
+          title={translate("Read the route from quote to net result.")}
         >
           <p>
-            This illustrative walkthrough shows where cost information enters a
-            leveraged position. It deliberately avoids presenting a fixed rate
-            because live conditions are instrument specific.
-          </p>
+            {translate("This illustrative walkthrough shows where cost information enters a leveraged position. It deliberately avoids presenting a fixed rate because live conditions are instrument specific. ")}</p>
         </SectionIntro>
         <div className="rounded-2xl border border-white/[0.08] bg-[#0c0e16] p-6 sm:p-8">
           <div className="grid grid-cols-[42px_1fr_auto] gap-4 border-b border-white/[0.07] pb-5 text-[9px] font-semibold uppercase tracking-widest text-slate-600">
-            <span>Step</span>
-            <span>Question</span>
-            <span>Evidence</span>
+            <span>{translate("Step")}</span>
+            <span>{translate("Question")}</span>
+            <span>{translate("Evidence")}</span>
           </div>
           {[
             ["01", "What is the entry cost?", "Compare executable bid and ask"],
@@ -772,18 +739,15 @@ const FeesPage = () => (
               key={row[0]}
               className="grid grid-cols-[42px_1fr_auto] gap-4 border-b border-white/[0.06] py-5 text-xs last:border-0"
             >
-              <span className="font-semibold text-violet-300">{row[0]}</span>
-              <span className="font-medium text-slate-200">{row[1]}</span>
+              <span className="font-semibold text-violet-300">{translate(row[0])}</span>
+              <span className="font-medium text-slate-200">{translate(row[1])}</span>
               <span className="max-w-[230px] text-right text-slate-500">
-                {row[2]}
+                {translate(row[2])}
               </span>
             </div>
           ))}
           <p className="mt-5 rounded-lg bg-white/[0.025] p-4 text-[10px] leading-5 text-slate-600">
-            Net result = realised price movement − spread impact − applicable
-            financing − product or conversion charges. Actual components vary by
-            product.
-          </p>
+            {translate("Net result = realised price movement − spread impact − applicable financing − product or conversion charges. Actual components vary by product. ")}</p>
         </div>
       </div>
     </section>
@@ -791,26 +755,23 @@ const FeesPage = () => (
       <div className="mx-auto grid max-w-[1380px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_auto]">
         <div>
           <h2 className="text-3xl font-medium tracking-[-0.04em]">
-            Review the full order before you confirm.
-          </h2>
+            {translate("Review the full order before you confirm. ")}</h2>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-500">
-            Instrument, side, size, price type, margin, holding horizon, account
-            currency, and applicable costs all affect the result. Take time to
-            review each field.
-          </p>
+            {translate("Instrument, side, size, price type, margin, holding horizon, account currency, and applicable costs all affect the result. Take time to review each field. ")}</p>
         </div>
         <Link
           to="/auth/register"
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-bold text-[#090a12] hover:bg-violet-100"
         >
-          Open an account <ArrowRight size={15} />
+          {translate("Open an account ")}<ArrowRight size={15} />
         </Link>
       </div>
     </section>
   </>
-);
+); };
 
 const SecurityPage = () => {
+  useLocale();
   const safeguards = [
     {
       icon: LockKeyhole,
@@ -847,8 +808,8 @@ const SecurityPage = () => {
     <>
       <PageHero
         eyebrow="Security at HFM"
-        title="Confidence begins with control."
-        description="Security is more than a login screen. HFM combines account safeguards, verification workflows, activity visibility, and trading risk tools across the client experience."
+        title={translate("Confidence begins with control.")}
+        description={translate("Security is more than a login screen. HFM combines account safeguards, verification workflows, activity visibility, and trading risk tools across the client experience.")}
         primary={{
           label: "Review account safeguards",
           to: "/security#safeguards",
@@ -871,13 +832,10 @@ const SecurityPage = () => {
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8">
           <SectionIntro
             eyebrow="Layered safeguards"
-            title="Protection across the account lifecycle."
+            title={translate("Protection across the account lifecycle.")}
           >
             <p>
-              Every security control serves a different purpose. Together, they
-              create clearer boundaries around access, activity, and trading
-              decisions.
-            </p>
+              {translate("Every security control serves a different purpose. Together, they create clearer boundaries around access, activity, and trading decisions. ")}</p>
           </SectionIntro>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {safeguards.map(({ icon: Icon, title, text }) => (
@@ -886,8 +844,8 @@ const SecurityPage = () => {
                 className="rounded-2xl border border-white/[0.08] bg-[#0c0e16] p-6"
               >
                 <Icon size={20} className="text-emerald-400" />
-                <h3 className="mt-6 text-sm font-semibold">{title}</h3>
-                <p className="mt-3 text-xs leading-6 text-slate-500">{text}</p>
+                <h3 className="mt-6 text-sm font-semibold">{translate(title)}</h3>
+                <p className="mt-3 text-xs leading-6 text-slate-500">{translate(text)}</p>
               </article>
             ))}
           </div>
@@ -897,13 +855,10 @@ const SecurityPage = () => {
         <div className="mx-auto grid max-w-[1380px] gap-14 px-5 sm:px-8 lg:grid-cols-[.8fr_1.2fr]">
           <SectionIntro
             eyebrow="Your role"
-            title="Good security is a shared practice."
+            title={translate("Good security is a shared practice.")}
           >
             <p>
-              Use a unique password, protect access to your email, review
-              account activity regularly, and contact support if something looks
-              unfamiliar.
-            </p>
+              {translate("Use a unique password, protect access to your email, review account activity regularly, and contact support if something looks unfamiliar. ")}</p>
           </SectionIntro>
           <div className="space-y-3">
             {[
@@ -917,9 +872,9 @@ const SecurityPage = () => {
                 className="flex items-center gap-4 rounded-xl border border-white/[0.07] bg-[#0c0e16] p-4"
               >
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-violet-400/[0.08] text-[9px] font-semibold text-violet-300">
-                  0{index + 1}
+                  0{translate(index + 1)}
                 </span>
-                <p className="text-xs text-slate-300">{item}</p>
+                <p className="text-xs text-slate-300">{translate(item)}</p>
               </div>
             ))}
           </div>
@@ -930,20 +885,13 @@ const SecurityPage = () => {
           <div className="grid gap-10 lg:grid-cols-[.7fr_1.3fr] lg:items-end">
             <SectionIntro
               eyebrow="If something looks wrong"
-              title="Contain first. Investigate second."
+              title={translate("Contain first. Investigate second.")}
             >
               <p>
-                Fast reporting gives the support and security workflow better
-                information to protect access, review activity, and document the
-                incident.
-              </p>
+                {translate("Fast reporting gives the support and security workflow better information to protect access, review activity, and document the incident. ")}</p>
             </SectionIntro>
             <p className="max-w-2xl text-sm leading-7 text-slate-500">
-              Do not continue approving prompts or repeat a transfer while
-              trying to diagnose an issue. Preserve timestamps, transaction
-              identifiers, and the exact messages shown without sharing
-              credentials.
-            </p>
+              {translate("Do not continue approving prompts or repeat a transfer while trying to diagnose an issue. Preserve timestamps, transaction identifiers, and the exact messages shown without sharing credentials. ")}</p>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {[
@@ -968,10 +916,10 @@ const SecurityPage = () => {
                 className="rounded-2xl border border-white/[0.08] bg-[#0c0e16] p-6"
               >
                 <p className="text-[9px] font-semibold uppercase tracking-widest text-emerald-400/70">
-                  {meta}
+                  {translate(meta)}
                 </p>
-                <h3 className="mt-5 text-base font-semibold">{title}</h3>
-                <p className="mt-3 text-xs leading-6 text-slate-500">{text}</p>
+                <h3 className="mt-5 text-base font-semibold">{translate(title)}</h3>
+                <p className="mt-3 text-xs leading-6 text-slate-500">{translate(text)}</p>
               </article>
             ))}
           </div>
@@ -981,12 +929,12 @@ const SecurityPage = () => {
   );
 };
 
-const CompanyPage = () => (
+const CompanyPage = () => { useLocale(); return (
   <>
     <PageHero
       eyebrow="About HFM"
-      title="Built for clearer market participation."
-      description="HFM brings multi-asset access, modern execution tools, and portfolio visibility into one considered experience."
+      title={translate("Built for clearer market participation.")}
+      description={translate("HFM brings multi-asset access, modern execution tools, and portfolio visibility into one considered experience.")}
       primary={{ label: "Read our approach", to: "/company#approach" }}
       secondary={{ label: "See the platform", to: "/platform" }}
       aside={
@@ -1002,13 +950,10 @@ const CompanyPage = () => (
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8">
         <SectionIntro
           eyebrow="Our approach"
-          title="Complex markets. A more coherent experience."
+          title={translate("Complex markets. A more coherent experience.")}
         >
           <p>
-            Trading products can be sophisticated without the product experience
-            becoming confusing. Our approach is to surface the information that
-            matters, preserve context between actions, and be direct about risk.
-          </p>
+            {translate("Trading products can be sophisticated without the product experience becoming confusing. Our approach is to surface the information that matters, preserve context between actions, and be direct about risk. ")}</p>
         </SectionIntro>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {[
@@ -1033,8 +978,8 @@ const CompanyPage = () => (
               className="rounded-2xl border border-white/[0.08] bg-[#0c0e16] p-7"
             >
               <Icon size={20} className="text-violet-300" />
-              <h3 className="mt-7 text-base font-semibold">{title}</h3>
-              <p className="mt-3 text-xs leading-6 text-slate-500">{text}</p>
+              <h3 className="mt-7 text-base font-semibold">{translate(title)}</h3>
+              <p className="mt-3 text-xs leading-6 text-slate-500">{translate(text)}</p>
             </article>
           ))}
         </div>
@@ -1053,22 +998,19 @@ const CompanyPage = () => (
               key={label}
               className="rounded-xl border border-white/[0.08] bg-[#0c0e16] p-6"
             >
-              <p className="text-lg font-semibold text-white">{value}</p>
+              <p className="text-lg font-semibold text-white">{translate(value)}</p>
               <p className="mt-2 text-[10px] uppercase tracking-widest text-slate-600">
-                {label}
+                {translate(label)}
               </p>
             </div>
           ))}
         </div>
         <SectionIntro
           eyebrow="What we are building"
-          title="A platform designed to earn attention."
+          title={translate("A platform designed to earn attention.")}
         >
           <p>
-            Serious market tools should feel dependable, direct, and respectful
-            of the user’s time. HFM is developed around that standard—from the
-            first market search to the complete account history.
-          </p>
+            {translate("Serious market tools should feel dependable, direct, and respectful of the user’s time. HFM is developed around that standard—from the first market search to the complete account history. ")}</p>
         </SectionIntro>
       </div>
     </section>
@@ -1076,13 +1018,10 @@ const CompanyPage = () => (
       <div className="mx-auto grid max-w-[1380px] gap-14 px-5 sm:px-8 lg:grid-cols-[.75fr_1.25fr] lg:gap-24">
         <SectionIntro
           eyebrow="Product principles"
-          title="Standards that shape each release."
+          title={translate("Standards that shape each release.")}
         >
           <p>
-            A serious trading experience is built through repeated operational
-            choices: what information appears first, which actions require
-            confirmation, and how the final account record is preserved.
-          </p>
+            {translate("A serious trading experience is built through repeated operational choices: what information appears first, which actions require confirmation, and how the final account record is preserved. ")}</p>
         </SectionIntro>
         <div className="space-y-3">
           {[
@@ -1108,14 +1047,14 @@ const CompanyPage = () => (
               className="grid gap-4 rounded-xl border border-white/[0.08] bg-[#0c0e16] p-5 sm:grid-cols-[42px_1fr]"
             >
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-violet-400/[0.08] text-[9px] font-semibold text-violet-300">
-                0{index + 1}
+                0{translate(index + 1)}
               </span>
               <div>
                 <h3 className="text-sm font-semibold text-slate-200">
-                  {item.title}
+                  {translate(item.title)}
                 </h3>
                 <p className="mt-2 text-xs leading-6 text-slate-500">
-                  {item.text}
+                  {translate(item.text)}
                 </p>
               </div>
             </article>
@@ -1124,14 +1063,14 @@ const CompanyPage = () => (
       </div>
     </section>
   </>
-);
+); };
 
-const SupportPage = () => (
+const SupportPage = () => { useLocale(); return (
   <>
     <PageHero
       eyebrow="HFM support"
-      title="Answers when you need them."
-      description="Find guidance on accounts, funding, trading products, portfolio activity, and security—or reach the support team for account-specific help."
+      title={translate("Answers when you need them.")}
+      description={translate("Find guidance on accounts, funding, trading products, portfolio activity, and security—or reach the support team for account-specific help.")}
       primary={{ label: "Browse help categories", to: "/support#topics" }}
       secondary={{ label: "Contact support", to: "/support#contact" }}
       aside={
@@ -1145,7 +1084,7 @@ const SupportPage = () => (
           <div className="mt-3 rounded-xl border border-white/[0.08] bg-[#0c0e16] p-4">
             <div className="flex items-center gap-3 rounded-lg border border-white/[0.08] bg-[#090a12] px-4 py-3 text-slate-600">
               <Search size={15} />
-              <span className="text-[10px]">Search help topics</span>
+              <span className="text-[10px]">{translate("Search help topics")}</span>
             </div>
             <div className="mt-3 grid grid-cols-4 gap-2">
               {["Account", "Funding", "Trading", "Security"].map((item) => (
@@ -1153,7 +1092,7 @@ const SupportPage = () => (
                   key={item}
                   className="rounded-lg border border-white/[0.06] p-2 text-center text-[8px] text-slate-400"
                 >
-                  {item}
+                  {translate(item)}
                 </div>
               ))}
             </div>
@@ -1195,15 +1134,15 @@ const SupportPage = () => (
               className="rounded-2xl border border-white/[0.08] bg-[#0c0e16] p-6"
             >
               <Icon size={20} className="text-violet-300" />
-              <h2 className="mt-6 text-sm font-semibold">{title}</h2>
-              <p className="mt-3 text-xs leading-6 text-slate-500">{text}</p>
+              <h2 className="mt-6 text-sm font-semibold">{translate(title)}</h2>
+              <p className="mt-3 text-xs leading-6 text-slate-500">{translate(text)}</p>
               <div className="mt-5 flex flex-wrap gap-2">
                 {topics.map((topic) => (
                   <span
                     key={topic}
                     className="rounded-md border border-white/[0.07] bg-white/[0.025] px-2 py-1 text-[8px] font-medium text-slate-500"
                   >
-                    {topic}
+                    {translate(topic)}
                   </span>
                 ))}
               </div>
@@ -1216,13 +1155,10 @@ const SupportPage = () => (
       <div className="mx-auto grid max-w-[1380px] gap-14 px-5 sm:px-8 lg:grid-cols-[.72fr_1.28fr] lg:gap-24">
         <SectionIntro
           eyebrow="Prepare the request"
-          title="Details that shorten the investigation."
+          title={translate("Details that shorten the investigation.")}
         >
           <p>
-            Provide the smallest complete set of non-sensitive facts. A precise
-            timeline and reference number are more useful than repeatedly
-            opening new requests.
-          </p>
+            {translate("Provide the smallest complete set of non-sensitive facts. A precise timeline and reference number are more useful than repeatedly opening new requests. ")}</p>
         </SectionIntro>
         <div className="grid gap-3 sm:grid-cols-2">
           {[
@@ -1248,18 +1184,15 @@ const SupportPage = () => (
               className="rounded-xl border border-white/[0.08] bg-[#0c0e16] p-5"
             >
               <h3 className="text-sm font-semibold text-slate-200">
-                {item.title}
+                {translate(item.title)}
               </h3>
               <p className="mt-3 text-xs leading-6 text-slate-500">
-                {item.text}
+                {translate(item.text)}
               </p>
             </article>
           ))}
           <div className="sm:col-span-2 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-5 text-xs leading-6 text-amber-100/60">
-            Never send a password, one-time code, recovery phrase, private key,
-            or full payment-card details. HFM support does not need these
-            secrets to investigate an account request.
-          </div>
+            {translate("Never send a password, one-time code, recovery phrase, private key, or full payment-card details. HFM support does not need these secrets to investigate an account request. ")}</div>
         </div>
       </div>
     </section>
@@ -1270,47 +1203,41 @@ const SupportPage = () => (
       <div className="mx-auto grid max-w-[1380px] gap-12 px-5 sm:px-8 lg:grid-cols-[.8fr_1.2fr]">
         <SectionIntro
           eyebrow="Contact support"
-          title="Need account-specific help?"
+          title={translate("Need account-specific help?")}
         >
           <p>
-            For your security, do not include passwords, recovery credentials,
-            or full payment details in a support request.
-          </p>
+            {translate("For your security, do not include passwords, recovery credentials, or full payment details in a support request. ")}</p>
         </SectionIntro>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-white/[0.08] bg-[#0c0e16] p-6">
             <Headphones size={20} className="text-emerald-400" />
-            <h3 className="mt-6 text-sm font-semibold">Client support</h3>
+            <h3 className="mt-6 text-sm font-semibold">{translate("Client support")}</h3>
             <p className="mt-2 text-xs leading-6 text-slate-500">
-              Sign in to access account-aware assistance and keep your request
-              connected to your profile.
-            </p>
+              {translate("Sign in to access account-aware assistance and keep your request connected to your profile. ")}</p>
             <Link
               to="/auth"
               className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-violet-300"
             >
-              Sign in <ArrowRight size={13} />
+              {translate("Sign in ")}<ArrowRight size={13} />
             </Link>
           </div>
           <div className="rounded-2xl border border-white/[0.08] bg-[#0c0e16] p-6">
             <Mail size={20} className="text-emerald-400" />
-            <h3 className="mt-6 text-sm font-semibold">General enquiries</h3>
+            <h3 className="mt-6 text-sm font-semibold">{translate("General enquiries")}</h3>
             <p className="mt-2 text-xs leading-6 text-slate-500">
-              Use the support channel available in the platform for questions
-              that are not tied to an active order.
-            </p>
+              {translate("Use the support channel available in the platform for questions that are not tied to an active order. ")}</p>
             <Link
               to="/auth/register"
               className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-violet-300"
             >
-              Create account <ArrowRight size={13} />
+              {translate("Create account ")}<ArrowRight size={13} />
             </Link>
           </div>
         </div>
       </div>
     </section>
   </>
-);
+); };
 
 const legalCopy = {
   risk: {
@@ -1433,6 +1360,7 @@ const legalCopy = {
 };
 
 const LegalPage = ({ type }: { type: "risk" | "privacy" | "terms" }) => {
+  useLocale();
   const copy = legalCopy[type];
   const image =
     type === "risk"
@@ -1446,17 +1374,16 @@ const LegalPage = ({ type }: { type: "risk" | "privacy" | "terms" }) => {
         <div className="mx-auto grid max-w-[1180px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-[.9fr_1.1fr]">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-              {copy.eyebrow}
+              {translate(copy.eyebrow)}
             </p>
             <h1 className="mt-5 text-4xl font-medium tracking-[-0.045em] sm:text-6xl">
-              {copy.title}
+              {translate(copy.title)}
             </h1>
             <p className="mt-6 max-w-2xl text-sm leading-7 text-slate-400">
-              {copy.intro}
+              {translate(copy.intro)}
             </p>
             <p className="mt-5 text-[10px] text-slate-600">
-              Last updated: 28 September 2026
-            </p>
+              {translate("Last updated: 28 September 2026 ")}</p>
           </div>
           <figure className="overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0c0e16] p-2">
             <MarketingImage
@@ -1471,10 +1398,10 @@ const LegalPage = ({ type }: { type: "risk" | "privacy" | "terms" }) => {
           {copy.summary.map(([label, value]) => (
             <div key={label} className="px-5 py-6">
               <p className="text-[9px] uppercase tracking-widest text-slate-600">
-                {label}
+                {translate(label)}
               </p>
               <p className="mt-2 text-xs font-semibold text-slate-200">
-                {value}
+                {translate(value)}
               </p>
             </div>
           ))}
@@ -1489,30 +1416,30 @@ const LegalPage = ({ type }: { type: "risk" | "privacy" | "terms" }) => {
                 className="grid gap-4 border-b border-white/[0.07] pb-10 sm:grid-cols-[80px_1fr]"
               >
                 <span className="text-[10px] font-semibold text-slate-700">
-                  0{index + 1}
+                  0{translate(index + 1)}
                 </span>
                 <div>
                   <h2 className="text-lg font-semibold text-slate-100">
-                    {title}
+                    {translate(title)}
                   </h2>
                   <p className="mt-3 text-sm leading-7 text-slate-500">
-                    {text}
+                    {translate(text)}
                   </p>
                 </div>
               </article>
             ))}
           </div>
           <div className="mt-12 rounded-xl border border-violet-400/15 bg-violet-400/[0.05] p-5 text-xs leading-6 text-slate-400">
-            {copy.notice}
+            {translate(copy.notice)}
             <Link
               to="/support#contact"
               className="mt-4 flex items-center gap-2 font-semibold text-violet-300"
             >
-              {type === "privacy"
+              {translate(type === "privacy"
                 ? "Submit a privacy question"
                 : type === "terms"
                   ? "Ask about account conditions"
-                  : "Clarify product risk"}
+                  : "Clarify product risk")}
               <ArrowRight size={13} />
             </Link>
           </div>
@@ -1523,6 +1450,7 @@ const LegalPage = ({ type }: { type: "risk" | "privacy" | "terms" }) => {
 };
 
 const MarketingInfoPage = ({ kind }: { kind: MarketingPageKind }) => {
+  useLocale();
   const location = useLocation();
   useEffect(() => {
     if (!location.hash) return;
@@ -1544,7 +1472,7 @@ const MarketingInfoPage = ({ kind }: { kind: MarketingPageKind }) => {
   else content = <LegalPage type={kind} />;
   return (
     <MarketingLayout>
-      <main>{content}</main>
+      <main>{translate(content)}</main>
     </MarketingLayout>
   );
 };

@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 ﻿import AppSelect from './AppSelect';
 import React, { useState, useEffect } from 'react';
 import { User as UserType } from '@supabase/supabase-js';
@@ -75,6 +76,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
   kycStatus: propKycStatus,
   updateKycStatus: propUpdateKycStatus,
 }) => {
+  useLocale();
   const { t } = useTranslation();
   const { formatFiat, formatFiatWhole } = useFiatCurrency();
   const [activeTab, setActiveTab] = useState<'profile' | 'security' | 'referrals' | 'giveaway' | 'support'>('profile');
@@ -280,8 +282,8 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
         
         <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
           <div className="rounded-lg border border-white/[0.1] bg-white/[0.03] px-4 py-2">
-            <div className="text-[11px] text-slate-400">Portfolio value</div>
-            <div className="font-mono text-base font-semibold text-white">{balancesReady ? formatFiat(totalPortfolioValue) : '--'}</div>
+            <div className="text-[11px] text-slate-400">{translate("Portfolio value")}</div>
+            <div className="font-mono text-base font-semibold text-white">{translate(balancesReady ? formatFiat(totalPortfolioValue) : '--')}</div>
             {totalPositionsPnl !== 0 && (
               <div className="mt-0.5 flex items-center gap-1">
                 {totalPositionsPnl >= 0 ? (
@@ -290,7 +292,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                   <TrendingDown size={14} className="text-red-400" />
                 )}
                 <span className={`text-xs font-medium ${totalPositionsPnl >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                  {totalPositionsPnl >= 0 ? '+' : ''}{formatFiat(totalPositionsPnl)}
+                  {translate(totalPositionsPnl >= 0 ? '+' : '')}{formatFiat(totalPositionsPnl)}
                 </span>
               </div>
             )}
@@ -307,7 +309,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
       </div>
       
       {/* Tabs */}
-      <nav className="mb-5 flex gap-1 overflow-x-auto border-b border-white/[0.1]" aria-label="Account settings sections">
+      <nav className="mb-5 flex gap-1 overflow-x-auto border-b border-white/[0.1]" aria-label={translate("Account settings sections")}>
         <button
           onClick={() => setActiveTab('profile')}
           aria-current={activeTab === 'profile' ? 'page' : undefined}
@@ -364,8 +366,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
         >
           <div className="flex items-center gap-2">
             <Gift size={18} />
-            Giveaway
-          </div>
+            {translate("Giveaway ")}</div>
         </button>
         
         <button
@@ -388,14 +389,14 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
       {error && (
         <div className="bg-red-600/20 border border-red-600 rounded-xl p-4 flex items-center gap-3 mb-6">
           <AlertTriangle size={20} className="text-red-400 flex-shrink-0" />
-          <span className="text-red-400">{error}</span>
+          <span className="text-red-400">{translate(error)}</span>
         </div>
       )}
       
       {success && (
         <div className="bg-green-600/20 border border-green-600 rounded-xl p-4 flex items-center gap-3 mb-6">
           <CheckCircle size={20} className="text-green-400 flex-shrink-0" />
-          <span className="text-green-400">{success}</span>
+          <span className="text-green-400">{translate(success)}</span>
         </div>
       )}
       
@@ -430,7 +431,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                     <label className="block text-sm text-slate-400 mb-2">{t('auth.firstName')}</label>
                     <input
                       type="text"
-                      placeholder="First Name"
+                      placeholder={translate("First Name")}
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
                       className="w-full app-input px-4 py-3 rounded-xl transition-all"
@@ -441,7 +442,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                     <label className="block text-sm text-slate-400 mb-2">{t('auth.lastName')}</label>
                     <input
                       type="text"
-                      placeholder="Last Name"
+                      placeholder={translate("Last Name")}
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
                       className="w-full app-input px-4 py-3 rounded-xl transition-all"
@@ -465,30 +466,30 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                       className="app-input custom-select w-full rounded-xl px-4 py-3 transition-all"
                     >
                       <option value="">{t('profile.selectCountry')}</option>
-                      <option value="US">United States</option>
-                      <option value="UK">United Kingdom</option>
-                      <option value="CA">Canada</option>
-                      <option value="AU">Australia</option>
-                      <option value="DE">Germany</option>
-                      <option value="FR">France</option>
-                      <option value="JP">Japan</option>
-                      <option value="SG">Singapore</option>
-                      <option value="CH">Switzerland</option>
-                      <option value="NL">Netherlands</option>
-                      <option value="ES">Spain</option>
-                      <option value="IT">Italy</option>
-                      <option value="SE">Sweden</option>
-                      <option value="NO">Norway</option>
-                      <option value="DK">Denmark</option>
-                      <option value="FI">Finland</option>
-                      <option value="NZ">New Zealand</option>
-                      <option value="BR">Brazil</option>
-                      <option value="MX">Mexico</option>
-                      <option value="IN">India</option>
-                      <option value="CN">China</option>
-                      <option value="RU">Russia</option>
-                      <option value="ZA">South Africa</option>
-                      <option value="AE">United Arab Emirates</option>
+                      <option value="US">{translate("United States")}</option>
+                      <option value="UK">{translate("United Kingdom")}</option>
+                      <option value="CA">{translate("Canada")}</option>
+                      <option value="AU">{translate("Australia")}</option>
+                      <option value="DE">{translate("Germany")}</option>
+                      <option value="FR">{translate("France")}</option>
+                      <option value="JP">{translate("Japan")}</option>
+                      <option value="SG">{translate("Singapore")}</option>
+                      <option value="CH">{translate("Switzerland")}</option>
+                      <option value="NL">{translate("Netherlands")}</option>
+                      <option value="ES">{translate("Spain")}</option>
+                      <option value="IT">{translate("Italy")}</option>
+                      <option value="SE">{translate("Sweden")}</option>
+                      <option value="NO">{translate("Norway")}</option>
+                      <option value="DK">{translate("Denmark")}</option>
+                      <option value="FI">{translate("Finland")}</option>
+                      <option value="NZ">{translate("New Zealand")}</option>
+                      <option value="BR">{translate("Brazil")}</option>
+                      <option value="MX">{translate("Mexico")}</option>
+                      <option value="IN">{translate("India")}</option>
+                      <option value="CN">{translate("China")}</option>
+                      <option value="RU">{translate("Russia")}</option>
+                      <option value="ZA">{translate("South Africa")}</option>
+                      <option value="AE">{translate("United Arab Emirates")}</option>
                     </AppSelect>
                   </div>
                 </div>
@@ -497,11 +498,9 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                 <div className="app-surface-muted rounded-xl p-6">
                   <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                     <Globe size={20} className="text-blue-400" />
-                    Language Preferences
-                  </h3>
+                    {translate("Language Preferences ")}</h3>
                   <p className="text-slate-400 mb-4 text-sm">
-                    Select your preferred language for the platform interface
-                  </p>
+                    {translate("Select your preferred language for the platform interface ")}</p>
                   <LanguageSwitcher />
                 </div>
 
@@ -509,23 +508,21 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                 <div className="app-surface-primary rounded-2xl p-6 xl:hidden">
                   <div className="text-center mb-6">
                     <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent mb-2">
-                      CFD Trading Tiers
-                    </h3>
+                      {translate("CFD Trading Tiers ")}</h3>
                     <p className="text-slate-400 text-sm">
-                      Grow your portfolio to unlock higher leverage limits and better trading conditions
-                    </p>
+                      {translate("Grow your portfolio to unlock higher leverage limits and better trading conditions ")}</p>
                   </div>
 
                   {/* Current Tier Badge */}
                   <div className="bg-gradient-to-r from-blue-600/20 to-purple-600/20 border border-blue-500/50 rounded-xl p-4 mb-6 text-center">
-                    <div className="text-slate-400 text-sm mb-1">Your Current Tier</div>
+                    <div className="text-slate-400 text-sm mb-1">{translate("Your Current Tier")}</div>
                     <div className="flex items-center justify-center gap-2">
                       <Award size={24} className="text-amber-400" />
                       <span className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                         {userCfdTier.name}
                       </span>
                     </div>
-                    <div className="text-slate-400 text-sm mt-2">{userCfdTier.description}</div>
+                    <div className="text-slate-400 text-sm mt-2">{translate(userCfdTier.description)}</div>
                   </div>
 
                   {/* Tier Cards Grid */}
@@ -547,26 +544,25 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                       >
                         {tier.name === userCfdTier.name && (
                           <div className="absolute -top-2 -right-2 bg-emerald-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg">
-                            ACTIVE
-                          </div>
+                            {translate("ACTIVE ")}</div>
                         )}
                         <div className="text-center mb-3">
-                          <div className="text-4xl mb-2">{tier.icon}</div>
+                          <div className="text-4xl mb-2">{translate(tier.icon)}</div>
                           <div className="text-white font-bold text-lg">{tier.name}</div>
-                          <div className="text-slate-400 text-xs">Min. {tier.minEquity}</div>
+                          <div className="text-slate-400 text-xs">{translate("Min. ")}{translate(tier.minEquity)}</div>
                         </div>
                         <div className="space-y-1 text-xs">
                           <div className="flex justify-between items-center">
-                            <span className="text-slate-400">Forex:</span>
-                            <span className="text-emerald-400 font-bold">{tier.maxForex}x</span>
+                            <span className="text-slate-400">{translate("Forex:")}</span>
+                            <span className="text-emerald-400 font-bold">{translate(tier.maxForex)}x</span>
                           </div>
                           <div className="flex justify-between items-center">
-                            <span className="text-slate-400">Commodities:</span>
-                            <span className="text-blue-400 font-bold">{tier.maxCommodities}x</span>
+                            <span className="text-slate-400">{translate("Commodities:")}</span>
+                            <span className="text-blue-400 font-bold">{translate(tier.maxCommodities)}x</span>
                           </div>
                           <div className="flex justify-between items-center">
-                            <span className="text-slate-400">Stocks:</span>
-                            <span className="text-purple-400 font-bold">{tier.maxStocks}x</span>
+                            <span className="text-slate-400">{translate("Stocks:")}</span>
+                            <span className="text-purple-400 font-bold">{translate(tier.maxStocks)}x</span>
                           </div>
                         </div>
                       </div>
@@ -577,27 +573,25 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                   <div className="bg-gradient-to-r from-emerald-900/20 to-blue-900/20 border border-emerald-500/30 rounded-xl p-4">
                     <h4 className="text-white font-semibold mb-3 flex items-center gap-2">
                       <TrendingUp size={18} className="text-emerald-400" />
-                      Your Current Maximum Leverage
-                    </h4>
+                      {translate("Your Current Maximum Leverage ")}</h4>
                     <div className="grid grid-cols-3 gap-4 text-center">
                       <div>
-                        <div className="text-2xl font-bold text-emerald-400">{userCfdTier.maxForex}x</div>
-                        <div className="text-slate-400 text-xs mt-1">Forex</div>
+                        <div className="text-2xl font-bold text-emerald-400">{translate(userCfdTier.maxForex)}x</div>
+                        <div className="text-slate-400 text-xs mt-1">{translate("Forex")}</div>
                       </div>
                       <div>
-                        <div className="text-2xl font-bold text-blue-400">{userCfdTier.maxCommodities}x</div>
-                        <div className="text-slate-400 text-xs mt-1">Commodities</div>
+                        <div className="text-2xl font-bold text-blue-400">{translate(userCfdTier.maxCommodities)}x</div>
+                        <div className="text-slate-400 text-xs mt-1">{translate("Commodities")}</div>
                       </div>
                       <div>
-                        <div className="text-2xl font-bold text-purple-400">{userCfdTier.maxStocks}x</div>
-                        <div className="text-slate-400 text-xs mt-1">Stocks</div>
+                        <div className="text-2xl font-bold text-purple-400">{translate(userCfdTier.maxStocks)}x</div>
+                        <div className="text-slate-400 text-xs mt-1">{translate("Stocks")}</div>
                       </div>
                     </div>
                   </div>
 
                   <div className="mt-4 text-center text-xs text-slate-500">
-                    ðŸ’¡ Your leverage limits are automatically adjusted based on your total portfolio value
-                  </div>
+                    {translate("ðŸ’¡ Your leverage limits are automatically adjusted based on your total portfolio value ")}</div>
                 </div>
 
                 {/* KYC Section */}
@@ -610,29 +604,29 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                     </div>
                     <div className="min-w-0">
                       <div className="font-semibold text-white">
-                        {verificationState === 'verified' ? t('profile.verificationComplete') :
+                        {translate(verificationState === 'verified' ? t('profile.verificationComplete') :
                          verificationState === 'under_review' ? t('profile.verificationPending') :
                          verificationState === 'tax_id_required' ? t('profile.taxIdRequired') :
                          verificationState === 'action_required' ? t('profile.actionRequired') :
-                         t('profile.verificationRequired')}
+                         t('profile.verificationRequired'))}
                       </div>
                       <p className="mt-1 text-sm leading-relaxed text-slate-400">
-                        {verificationState === 'verified' ? t('profile.accountVerified') :
+                        {translate(verificationState === 'verified' ? t('profile.accountVerified') :
                          verificationState === 'under_review' ? t('profile.documentsReviewed') :
                          verificationState === 'tax_id_required' ? t('profile.addTaxIdDescription') :
                          verificationState === 'action_required' ? t('profile.resubmitDescription') :
-                         t('profile.kycDescription')}
+                         t('profile.kycDescription'))}
                       </p>
                     </div>
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-1 pb-4 text-sm">
-                    <span className="text-slate-400">Tax ID</span>
-                    <span className="font-mono text-slate-200">{taxIdStatus ? `â€¢â€¢â€¢â€¢ ${taxIdStatus.last_four}` : taxIdStatusError ? t('profile.unavailable') : taxIdStatusLoading ? t('profile.loading') : t('profile.notOnFile')}</span>
+                    <span className="text-slate-400">{translate("Tax ID")}</span>
+                    <span className="font-mono text-slate-200">{translate(taxIdStatus ? `â€¢â€¢â€¢â€¢ ${taxIdStatus.last_four}` : taxIdStatusError ? t('profile.unavailable') : taxIdStatusLoading ? t('profile.loading') : t('profile.notOnFile'))}</span>
                   </div>
                   {taxIdStatus?.status === 'rejected' && taxIdStatus.review_reason && (
                     <div className="mt-4 rounded-lg border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-100">
-                      <span className="font-semibold">Review note:</span> {taxIdStatus.review_reason}
+                      <span className="font-semibold">{translate("Review note:")}</span> {translate(taxIdStatus.review_reason)}
                     </div>
                   )}
                   
@@ -641,7 +635,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                       onClick={handleStartVerification}
                       className="mt-5 flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-500"
                     >
-                      {verificationState === 'action_required' ? t('profile.resubmitInformation') : verificationState === 'tax_id_required' ? t('profile.addTaxId') : t('profile.startVerification')}
+                      {translate(verificationState === 'action_required' ? t('profile.resubmitInformation') : verificationState === 'tax_id_required' ? t('profile.addTaxId') : t('profile.startVerification'))}
                       <ChevronRight size={16} />
                     </button>
                   )}
@@ -732,7 +726,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                         type={showConfirmPassword ? 'text' : 'password'}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Confirm new password"
+                        placeholder={translate("Confirm new password")}
                         className="w-full app-input pl-10 pr-10 py-3 rounded-xl transition-all"
                         minLength={6}
                       />
@@ -789,17 +783,17 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
             
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-400">Customer number</span>
-                <span className="font-mono text-sm font-semibold text-white">{clientAccount?.profile?.client_number ? `#${clientAccount.profile.client_number}` : 'Preparing'}</span>
+                <span className="text-slate-400">{translate("Customer number")}</span>
+                <span className="font-mono text-sm font-semibold text-white">{translate(clientAccount?.profile?.client_number ? `#${clientAccount.profile.client_number}` : 'Preparing')}</span>
               </div>
 
               <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-400">Client ID</span>
-                <span className="truncate font-mono text-xs font-medium text-white">{clientAccount?.profile?.client_id || 'Preparing'}</span>
+                <span className="text-slate-400">{translate("Client ID")}</span>
+                <span className="truncate font-mono text-xs font-medium text-white">{clientAccount?.profile?.client_id || translate('Preparing')}</span>
               </div>
 
               <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-400">Trading account</span>
+                <span className="text-slate-400">{translate("Trading account")}</span>
                 <span className="truncate font-mono text-xs font-medium text-white">{clientAccount?.trade_account?.account_number || 'Preparing'}</span>
               </div>
 
@@ -810,7 +804,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
               
               <div className="flex justify-between items-center">
                 <span className="text-slate-400">{t('profile.memberSince')}</span>
-                <span className="text-white font-medium">{new Date(user.created_at || Date.now()).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
+                <span className="text-white font-medium">{new Date(user.created_at || Date.now()).toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
               </div>
               
               <div className="flex justify-between items-center">
@@ -820,11 +814,11 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                   verificationState === 'under_review' ? 'bg-amber-500/15 text-amber-300' :
                   'bg-violet-500/15 text-violet-300'
                 }`}>
-                  {verificationState === 'verified' ? t('profile.verified') :
+                  {translate(verificationState === 'verified' ? t('profile.verified') :
                    verificationState === 'under_review' ? t('profile.verificationPending') :
                    verificationState === 'tax_id_required' ? t('profile.taxIdRequired') :
                    verificationState === 'action_required' ? t('profile.actionRequired') :
-                   t('profile.notVerified')}
+                   t('profile.notVerified'))}
                 </span>
               </div>
               
@@ -839,7 +833,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                   }}
                   className="flex w-full items-center justify-between rounded-lg border border-violet-400/25 bg-violet-500/10 px-3 py-2.5 text-sm font-semibold text-violet-100 transition-colors hover:bg-violet-500/20"
                 >
-                  {verificationState === 'action_required' ? t('profile.reviewVerification') : t('profile.completeVerification')}
+                  {translate(verificationState === 'action_required' ? t('profile.reviewVerification') : t('profile.completeVerification'))}
                   <ChevronRight size={16} />
                 </button>
               </div>

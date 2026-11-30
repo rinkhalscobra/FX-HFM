@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 
@@ -31,6 +32,7 @@ const CryptoDataContext = createContext<CryptoDataContextType | undefined>(undef
 
 // Keep the provider and hook names for existing callers; all prices now come from Supabase's Twelve Data cache.
 export const BybitDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  useLocale();
   const [quotes, setQuotes] = useState<Map<string, CryptoTickerData>>(new Map());
   const [quotesReady, setQuotesReady] = useState(false);
   const [directions, setDirections] = useState<Map<string, PriceDirection>>(new Map());
@@ -139,7 +141,7 @@ export const BybitDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const getPriceDirection = useCallback((symbol: string) => directions.get(symbol) || 'neutral', [directions]);
   return <CryptoDataContext.Provider value={{ prices, quotesReady, isConnected: connectionState === 'connected',
     connectionState, getPriceBySymbol, getCryptoDataBySymbol, getPriceDirection, refreshQuote }}>
-    {children}
+    {translate(children)}
   </CryptoDataContext.Provider>;
 };
 

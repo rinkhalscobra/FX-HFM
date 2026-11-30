@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import { useState, useEffect } from 'react';
 import { TrendingUp, TrendingDown, Calendar, Activity, Info } from 'lucide-react';
 import { CFD_INSTRUMENTS } from '../constants/tradingPairs';
@@ -24,6 +25,7 @@ interface PairStats {
 }
 
 export default function PairDetailsPanel({ selectedPair, currentPrice, tradingMode, onPairSelect, compact = false }: PairDetailsPanelProps) {
+  useLocale();
   const panelSurfaceClass = 'app-surface-primary';
   const itemSurfaceClass = 'app-surface-muted';
   const infoSurfaceClass = 'app-surface-raised';
@@ -80,7 +82,7 @@ export default function PairDetailsPanel({ selectedPair, currentPrice, tradingMo
   const dayRange = actualPrice > 0 && stats.dayHigh > stats.dayLow
     ? Math.max(0, Math.min(100, ((actualPrice - stats.dayLow) / (stats.dayHigh - stats.dayLow)) * 100)) : 50;
   const quoteTime = Date.parse(marketData?.timestamp || '');
-  const lastUpdate = Number.isFinite(quoteTime) ? new Date(quoteTime).toLocaleTimeString() : '--';
+  const lastUpdate = Number.isFinite(quoteTime) ? new Date(quoteTime).toLocaleTimeString(getLocale()) : '--';
 
   const getTypeLabel = (type: string) => {
     switch(type) {
@@ -108,19 +110,19 @@ export default function PairDetailsPanel({ selectedPair, currentPrice, tradingMo
     return (
       <div className="h-full overflow-y-auto bg-[#0b0e11] px-4 py-6 [scrollbar-width:thin] [scrollbar-color:#334155_transparent]" translate="no">
         <div className="border-b border-white/[0.07] pb-5">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-slate-500">{getTypeLabel(pairType)} market</p>
-          <h2 className="mt-2 text-sm font-semibold text-slate-200">{pairName}</h2>
-          <div className="mt-4 flex items-baseline gap-2"><span className="font-mono text-2xl font-semibold tabular-nums text-white">{displayPrice}</span><span className="text-[10px] text-slate-500">{pairType === 'forex' ? 'RATE' : code}</span></div>
+          <p className="text-[10px] uppercase tracking-[0.12em] text-slate-500">{translate(getTypeLabel(pairType))} market</p>
+          <h2 className="mt-2 text-sm font-semibold text-slate-200">{translate(pairName)}</h2>
+          <div className="mt-4 flex items-baseline gap-2"><span className="font-mono text-2xl font-semibold tabular-nums text-white">{translate(displayPrice)}</span><span className="text-[10px] text-slate-500">{translate(pairType === 'forex' ? 'RATE' : code)}</span></div>
         </div>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-white/[0.07] py-5 text-[11px]">
           <div><dt className="text-slate-500">24h change</dt><dd className={`mt-1 font-mono tabular-nums ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>{actualPrice > 0 ? `${isPositive ? '+' : ''}${stats.priceChangePercent24h.toFixed(2)}%` : '--'}</dd></div>
-          <div><dt className="text-slate-500">Source time</dt><dd className="mt-1 text-slate-200">{lastUpdate}</dd></div>
-          <div><dt className="text-slate-500">24h high</dt><dd className="mt-1 font-mono tabular-nums text-slate-200">{formatDisplayedPrice(stats.dayHigh)}</dd></div>
-          <div><dt className="text-slate-500">24h low</dt><dd className="mt-1 font-mono tabular-nums text-slate-200">{formatDisplayedPrice(stats.dayLow)}</dd></div>
-          <div><dt className="text-slate-500">Previous close</dt><dd className="mt-1 font-mono tabular-nums text-slate-200">{formatDisplayedPrice(stats.prevClose)}</dd></div>
-          <div><dt className="text-slate-500">24h volume</dt><dd className="mt-1 font-mono tabular-nums text-slate-200">{stats.volume24h > 0 ? formatFiatCompact(stats.volume24h) : '--'}</dd></div>
+          <div><dt className="text-slate-500">Source time</dt><dd className="mt-1 text-slate-200">{translate(lastUpdate)}</dd></div>
+          <div><dt className="text-slate-500">24h high</dt><dd className="mt-1 font-mono tabular-nums text-slate-200">{translate(formatDisplayedPrice(stats.dayHigh))}</dd></div>
+          <div><dt className="text-slate-500">24h low</dt><dd className="mt-1 font-mono tabular-nums text-slate-200">{translate(formatDisplayedPrice(stats.dayLow))}</dd></div>
+          <div><dt className="text-slate-500">Previous close</dt><dd className="mt-1 font-mono tabular-nums text-slate-200">{translate(formatDisplayedPrice(stats.prevClose))}</dd></div>
+          <div><dt className="text-slate-500">24h volume</dt><dd className="mt-1 font-mono tabular-nums text-slate-200">{translate(stats.volume24h > 0 ? formatFiatCompact(stats.volume24h) : '--')}</dd></div>
         </dl>
-        <p className="pt-4 text-[11px] leading-relaxed text-slate-500">Latest available {pairType} market data. Quote availability depends on the source and trading hours.</p>
+        <p className="pt-4 text-[11px] leading-relaxed text-slate-500">Latest available {translate(pairType)} market data. Quote availability depends on the source and trading hours.</p>
       </div>
     );
   }
@@ -131,19 +133,19 @@ export default function PairDetailsPanel({ selectedPair, currentPrice, tradingMo
         <div className="p-6 space-y-4">
           <div className={`${panelSurfaceClass} rounded-xl border border-purple-500/30 p-6`}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-bold text-white">{pairName}</h2>
+              <h2 className="text-2xl font-bold text-white">{translate(pairName)}</h2>
               <span className={`px-3 py-1 rounded-lg text-xs font-semibold border ${getTypeColor(pairType)}`}>
-                {getTypeLabel(pairType)}
+                {translate(getTypeLabel(pairType))}
               </span>
             </div>
 
             <div className="space-y-2 mb-4">
               <div className="flex items-baseline gap-3">
                 <span className="text-4xl font-bold text-white">
-                  {displayPrice}
+                  {translate(displayPrice)}
                 </span>
                 <span className="text-xl text-slate-400">
-                  {pairType === 'forex' ? 'RATE' : code}
+                  {translate(pairType === 'forex' ? 'RATE' : code)}
                 </span>
               </div>
 
@@ -154,30 +156,30 @@ export default function PairDetailsPanel({ selectedPair, currentPrice, tradingMo
                   <TrendingDown className="w-5 h-5 text-red-400" />
                 )}
                 <span className={`text-lg font-semibold ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
-                  {isPositive ? '+' : ''}{formatDisplayedPrice(stats.priceChange24h)}
+                  {translate(isPositive ? '+' : '')}{translate(formatDisplayedPrice(stats.priceChange24h))}
                 </span>
                 <span className={`text-lg font-semibold ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
-                  {isPositive ? '+' : ''}{stats.priceChangePercent24h.toFixed(2)}%
+                  {translate(isPositive ? '+' : '')}{stats.priceChangePercent24h.toFixed(2)}%
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-2 text-xs text-slate-400">
               <Calendar className="w-4 h-4" />
-              <span>Quote time: {lastUpdate}</span>
+              <span>{translate("Quote time: ")}{translate(lastUpdate)}</span>
             </div>
           </div>
 
           <div className={`${itemSurfaceClass} rounded-xl border border-purple-500/25 p-6`}>
             <div className="flex items-center gap-2 mb-4">
               <Activity className="w-5 h-5 text-cyan-400" />
-              <h3 className="text-lg font-semibold text-white">Day Range</h3>
+              <h3 className="text-lg font-semibold text-white">{translate("Day Range")}</h3>
             </div>
 
             <div className="space-y-4">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-400">{formatDisplayedPrice(stats.dayLow)}</span>
-                <span className="text-slate-400">{formatDisplayedPrice(stats.dayHigh)}</span>
+                <span className="text-slate-400">{translate(formatDisplayedPrice(stats.dayLow))}</span>
+                <span className="text-slate-400">{translate(formatDisplayedPrice(stats.dayHigh))}</span>
               </div>
 
               {stats.dayHigh > stats.dayLow && (
@@ -198,42 +200,42 @@ export default function PairDetailsPanel({ selectedPair, currentPrice, tradingMo
           <div className={`${itemSurfaceClass} rounded-xl border border-purple-500/25 p-6`}>
             <div className="flex items-center gap-2 mb-4">
               <Info className="w-5 h-5 text-cyan-400" />
-              <h3 className="text-lg font-semibold text-white">Market Statistics</h3>
+              <h3 className="text-lg font-semibold text-white">{translate("Market Statistics")}</h3>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <div className="text-xs text-slate-400">Previous Close</div>
+                <div className="text-xs text-slate-400">{translate("Previous Close")}</div>
                 <div className="text-lg font-semibold text-white">
-                  {formatDisplayedPrice(stats.prevClose)}
+                  {translate(formatDisplayedPrice(stats.prevClose))}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs text-slate-400">Open</div>
+                <div className="text-xs text-slate-400">{translate("Open")}</div>
                 <div className="text-lg font-semibold text-white">
-                  {formatDisplayedPrice(stats.open)}
+                  {translate(formatDisplayedPrice(stats.open))}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs text-slate-400">Day High</div>
+                <div className="text-xs text-slate-400">{translate("Day High")}</div>
                 <div className="text-lg font-semibold text-emerald-400">
-                  {formatDisplayedPrice(stats.dayHigh)}
+                  {translate(formatDisplayedPrice(stats.dayHigh))}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs text-slate-400">Day Low</div>
+                <div className="text-xs text-slate-400">{translate("Day Low")}</div>
                 <div className="text-lg font-semibold text-red-400">
-                  {formatDisplayedPrice(stats.dayLow)}
+                  {translate(formatDisplayedPrice(stats.dayLow))}
                 </div>
               </div>
 
               <div className="space-y-1 col-span-2">
-                <div className="text-xs text-slate-400">24h Volume</div>
+                <div className="text-xs text-slate-400">{translate("24h Volume")}</div>
                 <div className="text-lg font-semibold text-white">
-                  {stats.volume24h > 0 ? formatFiatCompact(stats.volume24h) : '--'}
+                  {translate(stats.volume24h > 0 ? formatFiatCompact(stats.volume24h) : '--')}
                 </div>
               </div>
             </div>
@@ -245,12 +247,11 @@ export default function PairDetailsPanel({ selectedPair, currentPrice, tradingMo
                 <Info className="w-5 h-5 text-cyan-400" />
               </div>
               <div className="flex-1">
-                <h4 className="text-sm font-semibold text-white mb-1">Market Information</h4>
+                <h4 className="text-sm font-semibold text-white mb-1">{translate("Market Information")}</h4>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Latest available {pairType} market data. Quote availability depends on the source and trading hours.
-                  {pairType === 'forex' && ' Forex markets operate 24/5.'}
-                  {pairType === 'stock' && ' Stock markets operate during exchange hours.'}
-                  {pairType === 'commodity' && ' Commodity prices reflect spot market rates.'}
+                  {translate("Latest available ")}{translate(pairType)} {translate(" market data. Quote availability depends on the source and trading hours. ")}{translate(pairType === 'forex' && ' Forex markets operate 24/5.')}
+                  {translate(pairType === 'stock' && ' Stock markets operate during exchange hours.')}
+                  {translate(pairType === 'commodity' && ' Commodity prices reflect spot market rates.')}
                 </p>
               </div>
             </div>

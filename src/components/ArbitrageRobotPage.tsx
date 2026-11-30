@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 ﻿import AppSelect from './AppSelect';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -59,6 +60,7 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
   fetchBalances,
   fetchRobotState
 }) => {
+  useLocale();
   const { t } = useTranslation();
   const { prices, getPriceBySymbol } = useBybitData();
   const {
@@ -419,14 +421,14 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
         {error && (
           <div className={`mb-6 ${glassSurfaceClass} border border-red-500/30 rounded-xl p-4 flex items-center gap-3`}>
             <AlertTriangle size={20} className="text-red-400 flex-shrink-0" />
-            <span className="text-red-400">{error}</span>
+            <span className="text-red-400">{translate(error)}</span>
           </div>
         )}
         
         {success && (
           <div className={`mb-6 ${glassSurfaceClass} border border-green-500/30 rounded-xl p-4 flex items-center gap-3`}>
             <CheckCircle size={20} className="text-green-400 flex-shrink-0" />
-            <span className="text-green-400">{success}</span>
+            <span className="text-green-400">{translate(success)}</span>
           </div>
         )}
 
@@ -443,7 +445,7 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                     ? 'bg-blue-500/20 text-green-400' 
                     : 'bg-purple-500/20 text-red-400'
                 }`}>
-                  {robotState?.is_active ? t('robot.active') : t('robot.inactive')}
+                  {translate(robotState?.is_active ? t('robot.active') : t('robot.inactive'))}
                 </div>
               </div>
               
@@ -464,7 +466,7 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                       onClick={() => setShowAllocationForm(!showAllocationForm)}
                       className={`flex-1 ${glassActionClass} ${glassActionHoverClass} text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2`}
                     >
-                      {showAllocationForm ? t('common.cancel') : t('robot.allocateFunds')}
+                      {translate(showAllocationForm ? t('common.cancel') : t('robot.allocateFunds'))}
                     </button>
                     <button
                       onClick={() => setShowInvestmentTiers(true)}
@@ -528,7 +530,7 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                         </div>
                         {parseFloat(allocationAmount) > actualAvailableBalanceEur && (
                           <p className="text-red-400 text-xs mt-1">
-                            {t('errors.insufficientBalance')} (Max: {formatEur(actualAvailableBalanceEur)})
+                            {t('errors.insufficientBalance')} {translate(" (Max: ")}{formatEur(actualAvailableBalanceEur)})
                           </p>
                         )}
                       </div>
@@ -561,15 +563,15 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                   <div className="mt-4">
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-slate-400">{t('robot.investmentTier')}</span>
-                      <span className={`font-medium ${getTierColor()}`}>{getInvestmentTier()}</span>
+                      <span className={`font-medium ${getTierColor()}`}>{translate(getInvestmentTier())}</span>
                     </div>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-slate-400">{t('robot.dailyProfitRate')}</span>
-                      <span className="text-emerald-400">{getDailyProfitPercentage()}%</span>
+                      <span className="text-emerald-400">{translate(getDailyProfitPercentage())}%</span>
                     </div>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-slate-400">{t('robot.totalTrades')}</span>
-                      <span className="text-white">{robotState?.total_trades || 0}</span>
+                      <span className="text-white">{translate(robotState?.total_trades || 0)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-400">{t('robot.successRate')}</span>
@@ -624,26 +626,26 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                     <div key={trade.id} className={`${glassSurfaceClass} rounded-xl p-4 border border-slate-700/40 hover:border-blue-500/30 ${glassHoverClass} transition-all duration-300 shadow-md`}>
                       <div className="flex justify-between items-center mb-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-white font-medium text-lg">{formatTradingPair(trade.pair)}</span>
+                          <span className="text-white font-medium text-lg">{translate(formatTradingPair(trade.pair))}</span>
                           <span className="text-xs px-3 py-1 rounded-full bg-blue-500/20 text-emerald-400 font-bold">
                             +{trade.profitPercentage.toFixed(2)}%
                           </span>
                         </div>
                         <span className={`text-xs text-slate-400 ${glassSoftClass} px-2 py-1 rounded-lg`}>
-                          {new Date(trade.timestamp).toLocaleTimeString()}
+                          {new Date(trade.timestamp).toLocaleTimeString(getLocale())}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm mt-2">
                         <div className={`flex items-center gap-2 ${glassSoftClass} px-3 py-2 rounded-lg`}>
                           <TrendingUp size={14} className="text-green-400" />
                           <span className="text-slate-300">
-                            {t('robot.buy')}: <span className="text-white font-medium">{trade.buyExchange}</span>
+                            {t('robot.buy')}: <span className="text-white font-medium">{translate(trade.buyExchange)}</span>
                           </span>
                         </div>
                         <div className={`flex items-center gap-2 ${glassSoftClass} px-3 py-2 rounded-lg`}>
                           <TrendingDown size={14} className="text-red-400" />
                           <span className="text-slate-300">
-                            {t('robot.sell')}: <span className="text-white font-medium">{trade.sellExchange}</span>
+                            {t('robot.sell')}: <span className="text-white font-medium">{translate(trade.sellExchange)}</span>
                           </span>
                         </div>
                       </div>
@@ -653,7 +655,7 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
               ) : (
                 <div className="text-center py-6 text-slate-500 mb-6">
                   <p className="mb-2">{t('robot.noOpportunitiesFound')}</p>
-                  <p className="text-sm text-slate-600">Twelve Data provides a reference price, not exchange order books. Verified arbitrage opportunities are unavailable.</p>
+                  <p className="text-sm text-slate-600">{translate("Twelve Data provides a reference price, not exchange order books. Verified arbitrage opportunities are unavailable.")}</p>
                 </div>
               )}
             </div>
@@ -683,16 +685,16 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                             <span className={`text-xs px-2 py-0.5 rounded-full ${
                               log.action === 'BUY' ? 'bg-blue-500/20 text-emerald-400' : 'bg-purple-500/20 text-red-400'
                             }`}>
-                              {log.action}
+                              {translate(log.action)}
                             </span>
-                            <span className="text-white font-medium">{formatTradingPair(log.pair)}</span>
+                            <span className="text-white font-medium">{translate(formatTradingPair(log.pair))}</span>
                           </div>
                           <span className="text-xs text-slate-400">
-                            {new Date(log.timestamp).toLocaleTimeString()}
+                            {new Date(log.timestamp).toLocaleTimeString(getLocale())}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <span className="text-slate-400">{log.exchange} · {log.amount} @ {formatFiatPrice(Number(log.price), 2)}</span>
+                          <span className="text-slate-400">{translate(log.exchange)} · {log.amount} @ {formatFiatPrice(Number(log.price), 2)}</span>
                           <span className="text-emerald-400">+{formatFiat(Number(log.profit))}</span>
                         </div>
                       </div>
@@ -701,7 +703,7 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                     <div className="text-center py-8 text-slate-500">
                       <Activity size={48} className="mx-auto mb-4 opacity-50" />
                       <p className="mb-2">{t('robot.noActivity')}</p>
-                      <p className="text-sm text-slate-600">No verified exchange trades have been recorded.</p>
+                      <p className="text-sm text-slate-600">{translate("No verified exchange trades have been recorded.")}</p>
                     </div>
                   )}
                 </div>
@@ -887,11 +889,9 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
 
             <div className="text-center mb-8">
               <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-4">
-                Invest More. Earn More.
-              </h2>
+                {translate("Invest More. Earn More. ")}</h2>
               <p className="text-slate-300 max-w-2xl mx-auto">
-                You want to make higher profit? No problem! Depending on your investment you are able to trade with a certain leverage. The higher your leverage, the higher your daily profit.
-              </p>
+                {translate("You want to make higher profit? No problem! Depending on your investment you are able to trade with a certain leverage. The higher your leverage, the higher your daily profit. ")}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -900,10 +900,10 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                 <div className="flex items-center justify-center mx-auto mb-4">
                   <span className="text-4xl">ðŸ¦</span>
                 </div>
-                <h3 className="text-xl font-bold text-white mb-2">SHRIMP</h3>
+                <h3 className="text-xl font-bold text-white mb-2">{translate("SHRIMP")}</h3>
                 <div className="text-2xl font-bold text-emerald-400 mb-4">0.2 - 0.5%</div>
-                <div className="text-slate-400 text-sm mb-2">Minimum Investment</div>
-                <div className="text-white font-bold">0.01 BTC</div>
+                <div className="text-slate-400 text-sm mb-2">{translate("Minimum Investment")}</div>
+                <div className="text-white font-bold">{translate("0.01 BTC")}</div>
               </div>
 
               {/* CRAB Tier */}
@@ -911,10 +911,10 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                 <div className="flex items-center justify-center mx-auto mb-4">
                   <span className="text-4xl">ðŸ¦€</span>
                 </div>
-                <h3 className="text-xl font-bold text-white mb-2">CRAB</h3>
+                <h3 className="text-xl font-bold text-white mb-2">{translate("CRAB")}</h3>
                 <div className="text-2xl font-bold text-emerald-400 mb-4">0.35 - 0.7%</div>
-                <div className="text-slate-400 text-sm mb-2">Minimum Investment</div>
-                <div className="text-white font-bold">0.1 BTC</div>
+                <div className="text-slate-400 text-sm mb-2">{translate("Minimum Investment")}</div>
+                <div className="text-white font-bold">{translate("0.1 BTC")}</div>
               </div>
 
               {/* OCTOPUS Tier */}
@@ -922,10 +922,10 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                 <div className="flex items-center justify-center mx-auto mb-4">
                   <span className="text-4xl">ðŸ™</span>
                 </div>
-                <h3 className="text-xl font-bold text-white mb-2">OCTOPUS</h3>
+                <h3 className="text-xl font-bold text-white mb-2">{translate("OCTOPUS")}</h3>
                 <div className="text-2xl font-bold text-emerald-400 mb-4">0.6 - 1%</div>
-                <div className="text-slate-400 text-sm mb-2">Minimum Investment</div>
-                <div className="text-white font-bold">1 BTC</div>
+                <div className="text-slate-400 text-sm mb-2">{translate("Minimum Investment")}</div>
+                <div className="text-white font-bold">{translate("1 BTC")}</div>
               </div>
 
               {/* DOLPHIN Tier */}
@@ -933,10 +933,10 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                 <div className="flex items-center justify-center mx-auto mb-4">
                   <span className="text-4xl">ðŸ¬</span>
                 </div>
-                <h3 className="text-xl font-bold text-white mb-2">DOLPHIN</h3>
+                <h3 className="text-xl font-bold text-white mb-2">{translate("DOLPHIN")}</h3>
                 <div className="text-2xl font-bold text-emerald-400 mb-4">0.8 - 1.3%</div>
-                <div className="text-slate-400 text-sm mb-2">Minimum Investment</div>
-                <div className="text-white font-bold">5 BTC</div>
+                <div className="text-slate-400 text-sm mb-2">{translate("Minimum Investment")}</div>
+                <div className="text-white font-bold">{translate("5 BTC")}</div>
               </div>
 
               {/* SHARK Tier */}
@@ -944,10 +944,10 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                 <div className="flex items-center justify-center mx-auto mb-4">
                   <span className="text-4xl">ðŸ¦ˆ</span>
                 </div>
-                <h3 className="text-xl font-bold text-white mb-2">SHARK</h3>
+                <h3 className="text-xl font-bold text-white mb-2">{translate("SHARK")}</h3>
                 <div className="text-2xl font-bold text-emerald-400 mb-4">1.2 - 2.6%</div>
-                <div className="text-slate-400 text-sm mb-2">Minimum Investment</div>
-                <div className="text-white font-bold">10 BTC</div>
+                <div className="text-slate-400 text-sm mb-2">{translate("Minimum Investment")}</div>
+                <div className="text-white font-bold">{translate("10 BTC")}</div>
               </div>
 
               {/* WHALE Tier */}
@@ -955,21 +955,19 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                 <div className="flex items-center justify-center mx-auto mb-4">
                   <span className="text-4xl">ðŸ‹</span>
                 </div>
-                <h3 className="text-xl font-bold text-white mb-2">WHALE</h3>
+                <h3 className="text-xl font-bold text-white mb-2">{translate("WHALE")}</h3>
                 <div className="text-2xl font-bold text-emerald-400 mb-4">2.1 - 4.2%</div>
-                <div className="text-slate-400 text-sm mb-2">Minimum Investment</div>
-                <div className="text-white font-bold">50 BTC</div>
+                <div className="text-slate-400 text-sm mb-2">{translate("Minimum Investment")}</div>
+                <div className="text-white font-bold">{translate("50 BTC")}</div>
               </div>
             </div>
 
             <div className={`${glassInnerClass} rounded-xl p-6 border border-slate-700/50 text-center`}>
               <div className="mb-4">
                 <p className="text-slate-400 text-sm mb-2">
-                  <strong>Daily Profit Calculation:</strong> Profits are calculated based on your allocated balance and tier.
-                </p>
+                  <strong>{translate("Daily Profit Calculation:")}</strong> {translate(" Profits are calculated based on your allocated balance and tier. ")}</p>
                 <p className="text-slate-400 text-sm">
-                  The robot executes approximately 720 trades per day (1 trade every 2 minutes) to achieve your tier's daily profit target.
-                </p>
+                  {translate("The robot executes approximately 720 trades per day (1 trade every 2 minutes) to achieve your tier's daily profit target. ")}</p>
               </div>
               
               <div className="flex gap-4 justify-center">
@@ -977,8 +975,7 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                   onClick={() => setShowInvestmentTiers(false)}
                   className={`${glassSurfaceClass} ${glassHoverClass} text-white px-6 py-3 rounded-xl font-medium transition-colors`}
                 >
-                  Return
-                </button>
+                  {translate("Return ")}</button>
                 <button
                   onClick={() => {
                     setShowInvestmentTiers(false);
@@ -986,8 +983,7 @@ const ArbitrageRobotPage: React.FC<ArbitrageRobotPageProps> = ({
                   }}
                   className={`${glassActionClass} ${glassActionHoverClass} text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-emerald-500/25`}
                 >
-                  Invest Now
-                </button>
+                  {translate("Invest Now ")}</button>
               </div>
             </div>
           </div>

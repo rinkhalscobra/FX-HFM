@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, AlertCircle, Building2, Gift, User, Globe, ChevronRight, ChevronDown } from 'lucide-react';
@@ -9,6 +10,7 @@ import PhoneInput from '../components/PhoneInput';
 import { supabase } from '../lib/supabaseClient';
 
 const SignUpPage: React.FC = () => {
+  useLocale();
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const { companyKey } = useParams<{ companyKey?: string }>();
@@ -153,7 +155,7 @@ const SignUpPage: React.FC = () => {
           {error && (
             <div className="bg-red-600/30 border-2 border-red-600 rounded-xl p-4 flex items-center gap-3 mb-6 shadow-lg shadow-red-500/20">
               <AlertCircle size={20} className="text-red-400 flex-shrink-0" />
-              <span className="text-red-400">{error}</span>
+              <span className="text-red-400">{translate(error)}</span>
             </div>
           )}
 
@@ -162,7 +164,7 @@ const SignUpPage: React.FC = () => {
 
                 <div>
                   <label className="block text-sm text-slate-400 mb-2">
-                    Agent case number <span className="text-red-400">*</span>
+                    {translate("Agent case number ")}<span className="text-red-400">*</span>
                   </label>
                   <div className="relative">
                     <Building2 size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -170,7 +172,7 @@ const SignUpPage: React.FC = () => {
                       type="text"
                       value={securityCode}
                       onChange={(event) => setSecurityCode(event.target.value)}
-                      placeholder="Enter case number"
+                      placeholder={translate("Enter case number")}
                       className="w-full app-input pl-10 pr-4 py-3 rounded-xl font-mono transition-all read-only:cursor-not-allowed read-only:opacity-80"
                       minLength={3}
                       maxLength={64}
@@ -181,7 +183,7 @@ const SignUpPage: React.FC = () => {
                     />
                   </div>
                   <p className={`mt-2 text-xs ${companyName ? 'text-emerald-300' : 'text-slate-500'}`}>
-                    {resolvingCompany ? 'Checking case number…' : companyName ? `Office: ${companyName}` : 'Enter your agent’s case number exactly, including capital letters. Your account will be linked to that agent and office.'}
+                    {translate(resolvingCompany ? 'Checking case number…' : companyName ? translate("Office: {{v1}}", { v1: companyName }) : 'Enter your agent’s case number exactly, including capital letters. Your account will be linked to that agent and office.')}
                   </p>
                 </div>
                 
@@ -229,7 +231,7 @@ const SignUpPage: React.FC = () => {
 
                 <div>
                   <label className="block text-sm text-slate-400 mb-2">
-                    {t('auth.country')} <span className="text-slate-500">(optional fallback)</span>
+                    {t('auth.country')} <span className="text-slate-500">{translate("(optional fallback)")}</span>
                   </label>
                   <div
                     className="relative"
@@ -248,7 +250,7 @@ const SignUpPage: React.FC = () => {
                       aria-haspopup="listbox"
                     >
                       <span className={country ? 'text-white' : 'text-slate-400'}>
-                        {country || t('auth.selectYourCountry')}
+                        {translate(country || t('auth.selectYourCountry'))}
                       </span>
                       <ChevronDown
                         size={18}
@@ -273,13 +275,13 @@ const SignUpPage: React.FC = () => {
                             role="option"
                             aria-selected={country === countryName}
                           >
-                            {countryName}
+                            {translate(countryName)}
                           </button>
                         ))}
                       </div>
                     )}
                   </div>
-                  <p className="mt-2 text-xs text-slate-500">A recognized international phone code sets your country automatically.</p>
+                  <p className="mt-2 text-xs text-slate-500">{translate("A recognized international phone code sets your country automatically.")}</p>
                 </div>
 
                 <div>

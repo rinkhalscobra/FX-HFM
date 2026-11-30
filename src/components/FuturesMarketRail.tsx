@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState } from 'react';
 import { BarChart3, BookOpen } from 'lucide-react';
 
@@ -7,6 +8,7 @@ interface FuturesMarketRailProps {
 }
 
 const FuturesMarketRail: React.FC<FuturesMarketRailProps> = ({ orderBook, markets }) => {
+  useLocale();
   const [activePanel, setActivePanel] = useState<'book' | 'markets'>('book');
 
   return (
@@ -17,19 +19,17 @@ const FuturesMarketRail: React.FC<FuturesMarketRailProps> = ({ orderBook, market
           onClick={() => setActivePanel('book')}
           className={`flex h-11 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition ${activePanel === 'book' ? 'border-violet-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}
         >
-          <BookOpen size={14} /> Order book
-        </button>
+          <BookOpen size={14} /> {translate(" Order book ")}</button>
         <button
           type="button"
           onClick={() => setActivePanel('markets')}
           className={`flex h-11 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition ${activePanel === 'markets' ? 'border-violet-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}
         >
-          <BarChart3 size={14} /> Markets
-        </button>
+          <BarChart3 size={14} /> {translate(" Markets ")}</button>
       </div>
       <div className="min-h-0 flex-1">
-        <div className={activePanel === 'book' ? 'h-full' : 'hidden'}>{orderBook}</div>
-        <div className={activePanel === 'markets' ? 'h-full' : 'hidden'}>{markets}</div>
+        <div className={activePanel === 'book' ? 'h-full' : 'hidden'}>{translate(orderBook)}</div>
+        <div className={activePanel === 'markets' ? 'h-full' : 'hidden'}>{translate(markets)}</div>
       </div>
     </aside>
   );

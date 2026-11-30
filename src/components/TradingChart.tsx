@@ -1,3 +1,4 @@
+import { translate, useLocale, getLanguage } from '../lib/localization';
 import React, { useEffect, useRef, useState } from 'react';
 import { TOP_CRYPTO_PAIRS, CFD_INSTRUMENTS } from '../constants/tradingPairs';
 
@@ -7,6 +8,7 @@ interface TradingChartProps {
 }
 
 const TradingChart: React.FC<TradingChartProps> = ({ selectedPair, backgroundVariant = 'default' }) => {
+  const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -158,7 +160,7 @@ case 'Natural Gas':
           timezone: "Etc/UTC",
           theme: "dark",
           style: "1",
-          locale: "en",
+          locale: getLanguage(),
           enable_publishing: false,
           backgroundColor: widgetBackgroundColor,
           gridColor: widgetGridColor,
@@ -247,15 +249,15 @@ case 'Natural Gas':
         widgetRef.current = null;
       }
     };
-  }, [selectedPair, backgroundVariant, widgetBackgroundColor, widgetGridColor]);
+  }, [selectedPair, backgroundVariant, widgetBackgroundColor, widgetGridColor, locale]);
 
   return (
     <div className={`relative h-full min-h-[280px] overflow-hidden ${isTerminalBackground ? 'rounded-none' : 'rounded-xl'} ${wrapperBackgroundClass} sm:min-h-[340px] lg:min-h-[420px] xl:min-h-0`}>
       {error && (
         <div className={`absolute inset-0 z-10 flex items-center justify-center ${overlayBackgroundClass}`}>
           <div className="text-slate-400 text-center">
-            <p className="mb-2">{error}</p>
-            <p className="text-sm">Please select a valid trading pair</p>
+            <p className="mb-2">{translate(error)}</p>
+            <p className="text-sm">{translate("Please select a valid trading pair")}</p>
           </div>
         </div>
       )}
@@ -263,7 +265,7 @@ case 'Natural Gas':
         <div className={`absolute inset-0 z-10 flex items-center justify-center ${overlayBackgroundClass}`}>
           <div className="text-slate-400 text-center">
             <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-            <p>Loading TradingView Chart...</p>
+            <p>{translate("Loading TradingView Chart...")}</p>
           </div>
         </div>
       )}

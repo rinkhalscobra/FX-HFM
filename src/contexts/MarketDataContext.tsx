@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { wsSymbolToAppSymbol } from '../utils/symbolMapping';
 import {
@@ -56,6 +57,7 @@ const SELECTED_QUOTE_INTERVAL_MS = 60 * 1000;
 const quoteTime = (item: MarketDataItem) => Date.parse(item.timestamp || '') || 0;
 
 export const MarketDataProvider: React.FC<MarketDataProviderProps> = ({ children }) => {
+  useLocale();
   const [marketData, setMarketData] = useState<MarketDataItem[]>([]);
   const [snapshotData, setSnapshotData] = useState<MarketDataItem[]>([]);
   const [quotesReady, setQuotesReady] = useState(false);
@@ -309,7 +311,7 @@ export const MarketDataProvider: React.FC<MarketDataProviderProps> = ({ children
 
   return (
     <MarketDataContext.Provider value={contextValue}>
-      {children}
+      {translate(children)}
     </MarketDataContext.Provider>
   );
 };

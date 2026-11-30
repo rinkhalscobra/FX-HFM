@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useState } from 'react';
 import { Copy, Users, TrendingUp, Euro, Calendar, CheckCircle, Gift, Share2, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useReferrals } from '../hooks/useReferrals';
@@ -6,6 +7,7 @@ import { formatReferralCode } from '../utils/formatReferralCode';
 import { useFiatCurrency } from '../hooks/useFiatCurrency';
 
 const ReferralTab: React.FC = () => {
+  useLocale();
   const { t } = useTranslation();
   const { formatFiat } = useFiatCurrency();
   const {
@@ -42,8 +44,8 @@ const ReferralTab: React.FC = () => {
       <div className="flex items-center justify-center py-32">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
-          <h2 className="text-xl font-bold text-white mb-2">Loading Referral Data</h2>
-          <p className="text-slate-400">Please wait while we fetch your referral information</p>
+          <h2 className="text-xl font-bold text-white mb-2">{translate("Loading Referral Data")}</h2>
+          <p className="text-slate-400">{translate("Please wait while we fetch your referral information")}</p>
         </div>
       </div>
     );
@@ -57,7 +59,7 @@ const ReferralTab: React.FC = () => {
             <Gift size={24} className="text-white" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-white">Referral Program</h2>
+            <h2 className="text-2xl font-bold text-white">{translate("Referral Program")}</h2>
             <p className="text-slate-300 text-sm">
               {(() => {
                 const count = referralStats.totalReferrals;
@@ -69,25 +71,24 @@ const ReferralTab: React.FC = () => {
                   nextTier = 'Maximum tier reached!';
                 } else if (count >= 50) {
                   rate = '4%';
-                  nextTier = `${100 - count} more to reach 5%`;
+                  nextTier = translate("{{v1}} more to reach 5%", { v1: 100 - count });
                 } else if (count >= 25) {
                   rate = '3%';
-                  nextTier = `${50 - count} more to reach 4%`;
+                  nextTier = translate("{{v1}} more to reach 4%", { v1: 50 - count });
                 } else if (count >= 10) {
                   rate = '2%';
-                  nextTier = `${25 - count} more to reach 3%`;
+                  nextTier = translate("{{v1}} more to reach 3%", { v1: 25 - count });
                 } else if (count >= 3) {
                   rate = '1.5%';
-                  nextTier = `${10 - count} more to reach 2%`;
+                  nextTier = translate("{{v1}} more to reach 2%", { v1: 10 - count });
                 } else {
                   rate = '1%';
-                  nextTier = `${3 - count} more to reach 1.5%`;
+                  nextTier = translate("{{v1}} more to reach 1.5%", { v1: 3 - count });
                 }
 
                 return (
                   <>
-                    Current tier: <span className="font-bold text-emerald-400">{rate}</span> commission
-                    {count < 100 && <span className="text-slate-400"> • {nextTier}</span>}
+                    {translate("Current tier: ")}<span className="font-bold text-emerald-400">{translate(rate)}</span> {translate(" commission ")}{count < 100 && <span className="text-slate-400"> • {translate(nextTier)}</span>}
                   </>
                 );
               })()}
@@ -96,7 +97,7 @@ const ReferralTab: React.FC = () => {
         </div>
 
         <div className="app-surface-muted rounded-xl p-6 mb-6">
-          <div className="text-slate-400 text-sm mb-2">Your Referral Code</div>
+          <div className="text-slate-400 text-sm mb-2">{translate("Your Referral Code")}</div>
           <div className="flex items-center gap-2">
             <code className="flex-1 bg-slate-800/50 text-white px-4 py-3 rounded-lg font-mono text-lg tracking-widest">
               {formatReferralCode(referralCode)}
@@ -106,23 +107,23 @@ const ReferralTab: React.FC = () => {
               className="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg transition-colors flex items-center gap-2"
             >
               {copiedCode ? <CheckCircle size={20} /> : <Copy size={20} />}
-              {copiedCode && <span className="text-sm">Copied!</span>}
+              {copiedCode && <span className="text-sm">{translate("Copied!")}</span>}
             </button>
           </div>
         </div>
 
         <div className="app-surface-muted rounded-xl p-6">
-          <div className="text-slate-400 text-sm mb-2">Your Referral Link</div>
+          <div className="text-slate-400 text-sm mb-2">{translate("Your Referral Link")}</div>
           <div className="flex items-center gap-2">
             <div className="flex-1 bg-slate-800/50 text-white px-4 py-3 rounded-lg font-mono text-sm overflow-hidden text-ellipsis whitespace-nowrap">
-              {referralLink || 'Loading...'}
+              {translate(referralLink || 'Loading...')}
             </div>
             <button
               onClick={handleCopyLink}
               className="bg-purple-600 hover:bg-purple-700 text-white p-3 rounded-lg transition-colors flex items-center gap-2"
             >
               {copiedLink ? <CheckCircle size={20} /> : <Share2 size={20} />}
-              {copiedLink && <span className="text-sm">Copied!</span>}
+              {copiedLink && <span className="text-sm">{translate("Copied!")}</span>}
             </button>
           </div>
         </div>
@@ -134,12 +135,11 @@ const ReferralTab: React.FC = () => {
             <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
               <Users size={20} className="text-blue-400" />
             </div>
-            <div className="text-slate-400 text-sm">Total Referrals</div>
+            <div className="text-slate-400 text-sm">{translate("Total Referrals")}</div>
           </div>
-          <div className="text-3xl font-bold text-white">{referralStats.totalReferrals}</div>
+          <div className="text-3xl font-bold text-white">{translate(referralStats.totalReferrals)}</div>
           <div className="text-emerald-400 text-sm mt-1">
-            {referralStats.activeReferrals} active this month
-          </div>
+            {translate(referralStats.activeReferrals)} {translate(" active this month ")}</div>
         </div>
 
         <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-6 border border-slate-700/50">
@@ -147,12 +147,12 @@ const ReferralTab: React.FC = () => {
             <div className="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center">
               <Euro size={20} className="text-emerald-400" />
             </div>
-            <div className="text-slate-400 text-sm">Total Earnings</div>
+            <div className="text-slate-400 text-sm">{translate("Total Earnings")}</div>
           </div>
           <div className="text-3xl font-bold text-white">
             {formatFiat(referralStats.totalEarnings)}
           </div>
-          <div className="text-slate-400 text-sm mt-1">Lifetime commission</div>
+          <div className="text-slate-400 text-sm mt-1">{translate("Lifetime commission")}</div>
         </div>
 
         <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-6 border border-slate-700/50">
@@ -160,12 +160,12 @@ const ReferralTab: React.FC = () => {
             <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
               <TrendingUp size={20} className="text-purple-400" />
             </div>
-            <div className="text-slate-400 text-sm">This Month</div>
+            <div className="text-slate-400 text-sm">{translate("This Month")}</div>
           </div>
           <div className="text-3xl font-bold text-white">
             {formatFiat(referralStats.earningsThisMonth)}
           </div>
-          <div className="text-slate-400 text-sm mt-1">Current month earnings</div>
+          <div className="text-slate-400 text-sm mt-1">{translate("Current month earnings")}</div>
         </div>
 
         <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-6 border border-slate-700/50">
@@ -173,38 +173,37 @@ const ReferralTab: React.FC = () => {
             <div className="w-10 h-10 bg-amber-500/20 rounded-lg flex items-center justify-center">
               <Calendar size={20} className="text-amber-400" />
             </div>
-            <div className="text-slate-400 text-sm">Today</div>
+            <div className="text-slate-400 text-sm">{translate("Today")}</div>
           </div>
           <div className="text-3xl font-bold text-white">
             {formatFiat(referralStats.earningsToday)}
           </div>
-          <div className="text-slate-400 text-sm mt-1">Today's earnings</div>
+          <div className="text-slate-400 text-sm mt-1">{translate("Today's earnings")}</div>
         </div>
       </div>
 
       <div className="app-surface-primary rounded-2xl p-6">
         <h3 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
           <Users size={20} className="text-blue-400" />
-          Your Referrals
-        </h3>
+          {translate("Your Referrals ")}</h3>
 
         {referredUsers.length === 0 ? (
           <div className="text-center py-8">
             <div className="w-16 h-16 bg-slate-700/50 rounded-full flex items-center justify-center mx-auto mb-4">
               <Users size={32} className="text-slate-500" />
             </div>
-            <p className="text-slate-400 mb-2">No referrals yet</p>
-            <p className="text-slate-500 text-sm">Share your referral link to start earning commissions</p>
+            <p className="text-slate-400 mb-2">{translate("No referrals yet")}</p>
+            <p className="text-slate-500 text-sm">{translate("Share your referral link to start earning commissions")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-slate-700">
-                  <th className="text-left text-slate-400 text-sm font-medium py-3 px-2">User</th>
-                  <th className="text-left text-slate-400 text-sm font-medium py-3 px-2">Joined</th>
-                  <th className="text-right text-slate-400 text-sm font-medium py-3 px-2">Total Earned</th>
-                  <th className="text-right text-slate-400 text-sm font-medium py-3 px-2">Last Activity</th>
+                  <th className="text-left text-slate-400 text-sm font-medium py-3 px-2">{translate("User")}</th>
+                  <th className="text-left text-slate-400 text-sm font-medium py-3 px-2">{translate("Joined")}</th>
+                  <th className="text-right text-slate-400 text-sm font-medium py-3 px-2">{translate("Total Earned")}</th>
+                  <th className="text-right text-slate-400 text-sm font-medium py-3 px-2">{translate("Last Activity")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -214,7 +213,7 @@ const ReferralTab: React.FC = () => {
                       <div className="text-white font-medium">{referredUser.email}</div>
                     </td>
                     <td className="py-3 px-2 text-slate-400 text-sm">
-                      {new Date(referredUser.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                      {new Date(referredUser.created_at).toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })}
                     </td>
                     <td className="py-3 px-2 text-right">
                       <span className="text-emerald-400 font-semibold">
@@ -223,7 +222,7 @@ const ReferralTab: React.FC = () => {
                     </td>
                     <td className="py-3 px-2 text-right text-slate-400 text-sm">
                       {referredUser.last_earning_date
-                        ? new Date(referredUser.last_earning_date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                        ? new Date(referredUser.last_earning_date).toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })
                         : 'No activity'}
                     </td>
                   </tr>
@@ -237,16 +236,15 @@ const ReferralTab: React.FC = () => {
       <div className="app-surface-primary rounded-2xl p-6">
         <h3 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
           <TrendingUp size={20} className="text-emerald-400" />
-          Recent Commission Earnings
-        </h3>
+          {translate("Recent Commission Earnings ")}</h3>
 
         {referralEarnings.length === 0 ? (
           <div className="text-center py-8">
             <div className="w-16 h-16 bg-slate-700/50 rounded-full flex items-center justify-center mx-auto mb-4">
               <Euro size={32} className="text-slate-500" />
             </div>
-            <p className="text-slate-400 mb-2">No earnings yet</p>
-            <p className="text-slate-500 text-sm">You'll earn 1% commission when your referrals close winning positions</p>
+            <p className="text-slate-400 mb-2">{translate("No earnings yet")}</p>
+            <p className="text-slate-500 text-sm">{translate("You'll earn 1% commission when your referrals close winning positions")}</p>
           </div>
         ) : (
           <>
@@ -268,21 +266,21 @@ const ReferralTab: React.FC = () => {
                             +{formatFiat(earning.commission_amount)}
                           </div>
                           <div className="text-slate-400 text-sm">
-                            {earning.referred_user_email || 'User'}
+                            {translate(earning.referred_user_email || 'User')}
                           </div>
                         </div>
                       </div>
                       <div className="text-right">
                         <div className="text-slate-300 font-medium">
-                          {earning.position_symbol} {earning.position_side}
+                          {translate(earning.position_symbol)} {translate(earning.position_side)}
                         </div>
                         <div className="text-slate-500 text-sm">
-                          PnL: {formatFiat(earning.position_pnl)}
+                          {translate("PnL: ")}{formatFiat(earning.position_pnl)}
                         </div>
                       </div>
                     </div>
                     <div className="text-slate-500 text-xs">
-                      {new Date(earning.created_at).toLocaleString('en-GB')}
+                      {new Date(earning.created_at).toLocaleString(getLocale())}
                     </div>
                   </div>
                 ))}
@@ -291,10 +289,9 @@ const ReferralTab: React.FC = () => {
             {referralEarnings.length > itemsPerPage && (
               <div className="flex items-center justify-between pt-4 border-t border-slate-700/50">
                 <div className="text-slate-400 text-sm">
-                  Showing {((currentPage - 1) * itemsPerPage) + 1} to{' '}
-                  {Math.min(currentPage * itemsPerPage, referralEarnings.length)} of{' '}
-                  {referralEarnings.length} earnings
-                </div>
+                  {translate("Showing ")}{translate(((currentPage - 1) * itemsPerPage) + 1)} {translate(" to")}{' '}
+                  {translate(Math.min(currentPage * itemsPerPage, referralEarnings.length))} {translate(" of")}{' '}
+                  {referralEarnings.length} {translate(" earnings ")}</div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
@@ -302,18 +299,16 @@ const ReferralTab: React.FC = () => {
                     className="flex items-center gap-1 px-3 py-2 bg-slate-700/50 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
                   >
                     <ChevronLeft size={16} />
-                    Previous
-                  </button>
+                    {translate("Previous ")}</button>
                   <div className="text-slate-400 text-sm px-3">
-                    Page {currentPage} of {Math.ceil(referralEarnings.length / itemsPerPage)}
+                    {translate("Page ")}{translate(currentPage)} {translate(" of ")}{translate(Math.ceil(referralEarnings.length / itemsPerPage))}
                   </div>
                   <button
                     onClick={() => setCurrentPage((prev) => Math.min(prev + 1, Math.ceil(referralEarnings.length / itemsPerPage)))}
                     disabled={currentPage === Math.ceil(referralEarnings.length / itemsPerPage)}
                     className="flex items-center gap-1 px-3 py-2 bg-slate-700/50 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
                   >
-                    Next
-                    <ChevronRight size={16} />
+                    {translate("Next ")}<ChevronRight size={16} />
                   </button>
                 </div>
               </div>
@@ -323,14 +318,14 @@ const ReferralTab: React.FC = () => {
       </div>
 
       <div className="app-surface-primary rounded-2xl p-6">
-        <h3 className="text-lg font-semibold text-white mb-4">Commission Tiers</h3>
+        <h3 className="text-lg font-semibold text-white mb-4">{translate("Commission Tiers")}</h3>
         <div className="space-y-3 mb-6">
           <div className="flex items-center justify-between app-surface-muted rounded-lg p-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-slate-600/20 rounded-lg flex items-center justify-center">
                 <span className="text-slate-400 font-bold text-sm">0-2</span>
               </div>
-              <div className="text-slate-300">0-2 referrals</div>
+              <div className="text-slate-300">{translate("0-2 referrals")}</div>
             </div>
             <div className="text-white font-bold">1%</div>
           </div>
@@ -339,7 +334,7 @@ const ReferralTab: React.FC = () => {
               <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
                 <span className="text-blue-400 font-bold text-sm">3-9</span>
               </div>
-              <div className="text-blue-300">3-9 referrals</div>
+              <div className="text-blue-300">{translate("3-9 referrals")}</div>
             </div>
             <div className="text-blue-400 font-bold">1.5%</div>
           </div>
@@ -348,7 +343,7 @@ const ReferralTab: React.FC = () => {
               <div className="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center">
                 <span className="text-cyan-400 font-bold text-sm">10-24</span>
               </div>
-              <div className="text-cyan-300">10-24 referrals</div>
+              <div className="text-cyan-300">{translate("10-24 referrals")}</div>
             </div>
             <div className="text-cyan-400 font-bold">2%</div>
           </div>
@@ -357,7 +352,7 @@ const ReferralTab: React.FC = () => {
               <div className="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center">
                 <span className="text-emerald-400 font-bold text-sm">25-49</span>
               </div>
-              <div className="text-emerald-300">25-49 referrals</div>
+              <div className="text-emerald-300">{translate("25-49 referrals")}</div>
             </div>
             <div className="text-emerald-400 font-bold">3%</div>
           </div>
@@ -366,7 +361,7 @@ const ReferralTab: React.FC = () => {
               <div className="w-10 h-10 bg-amber-500/20 rounded-lg flex items-center justify-center">
                 <span className="text-amber-400 font-bold text-sm">50-99</span>
               </div>
-              <div className="text-amber-300">50-99 referrals</div>
+              <div className="text-amber-300">{translate("50-99 referrals")}</div>
             </div>
             <div className="text-amber-400 font-bold">4%</div>
           </div>
@@ -375,7 +370,7 @@ const ReferralTab: React.FC = () => {
               <div className="w-10 h-10 bg-purple-500/30 rounded-lg flex items-center justify-center">
                 <span className="text-purple-300 font-bold text-sm">100+</span>
               </div>
-              <div className="text-purple-300 font-semibold">100+ referrals</div>
+              <div className="text-purple-300 font-semibold">{translate("100+ referrals")}</div>
             </div>
             <div className="text-purple-400 font-bold text-lg">5%</div>
           </div>
@@ -384,24 +379,22 @@ const ReferralTab: React.FC = () => {
           <div className="flex items-start gap-3">
             <TrendingUp size={20} className="text-blue-400 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-blue-200">
-              <span className="font-semibold">Unlock higher earnings!</span> Your commission rate automatically increases as you refer more friends. Start at 1% and work your way up to 5% by building a strong referral network.
-            </div>
+              <span className="font-semibold">{translate("Unlock higher earnings!")}</span> {translate(" Your commission rate automatically increases as you refer more friends. Start at 1% and work your way up to 5% by building a strong referral network. ")}</div>
           </div>
         </div>
       </div>
 
       <div className="app-surface-primary rounded-2xl p-6">
-        <h3 className="text-lg font-semibold text-white mb-4">How It Works</h3>
+        <h3 className="text-lg font-semibold text-white mb-4">{translate("How It Works")}</h3>
         <div className="space-y-3">
           <div className="flex items-start gap-3">
             <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
               <span className="text-blue-400 font-bold">1</span>
             </div>
             <div>
-              <div className="text-white font-medium">Share Your Link</div>
+              <div className="text-white font-medium">{translate("Share Your Link")}</div>
               <div className="text-slate-400 text-sm">
-                Copy your unique referral link and share it with friends
-              </div>
+                {translate("Copy your unique referral link and share it with friends ")}</div>
             </div>
           </div>
           <div className="flex items-start gap-3">
@@ -409,10 +402,9 @@ const ReferralTab: React.FC = () => {
               <span className="text-purple-400 font-bold">2</span>
             </div>
             <div>
-              <div className="text-white font-medium">They Sign Up & Trade</div>
+              <div className="text-white font-medium">{translate("They Sign Up & Trade")}</div>
               <div className="text-slate-400 text-sm">
-                When they join using your link and start trading, you're connected
-              </div>
+                {translate("When they join using your link and start trading, you're connected ")}</div>
             </div>
           </div>
           <div className="flex items-start gap-3">
@@ -420,10 +412,9 @@ const ReferralTab: React.FC = () => {
               <span className="text-emerald-400 font-bold">3</span>
             </div>
             <div>
-              <div className="text-white font-medium">Earn Commission</div>
+              <div className="text-white font-medium">{translate("Earn Commission")}</div>
               <div className="text-slate-400 text-sm">
-                Every time they close a winning position, you automatically earn commission on their profit
-              </div>
+                {translate("Every time they close a winning position, you automatically earn commission on their profit ")}</div>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import { Children, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
@@ -31,6 +32,7 @@ function readChoices(children: ReactNode, group?: string): Choice[] {
 }
 
 export default function AppSelect({ value, onChange, children, className = '', disabled, id, name, required, 'aria-label': ariaLabel }: AppSelectProps) {
+  useLocale();
   const choices = useMemo(() => readChoices(children), [children]);
   const selected = String(value ?? '');
   const selectedIndex = choices.findIndex(choice => choice.value === selected);
@@ -142,7 +144,7 @@ export default function AppSelect({ value, onChange, children, className = '', d
       id={id}
       type="button"
       role="combobox"
-      aria-label={ariaLabel}
+      aria-label={translate(ariaLabel)}
       aria-controls={open ? listId : undefined}
       aria-expanded={open}
       aria-haspopup="listbox"
@@ -154,7 +156,7 @@ export default function AppSelect({ value, onChange, children, className = '', d
       className={`inline-flex min-w-0 items-center justify-between gap-3 text-left ${className.replace(/\bcustom-select\b/g, '')}`}
       style={{ backgroundImage: 'none' }}
     >
-      <span className="min-w-0 truncate">{choices[selectedIndex]?.label ?? 'Select'}</span>
+      <span className="min-w-0 truncate">{translate(choices[selectedIndex]?.label ?? 'Select')}</span>
       <ChevronDown aria-hidden="true" size={15} className={`shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180 text-violet-300' : ''}`} />
     </button>
     {name && <input type="hidden" name={name} value={selected} />}
@@ -163,13 +165,13 @@ export default function AppSelect({ value, onChange, children, className = '', d
         ref={menuRef}
         id={listId}
         role="listbox"
-        aria-label={ariaLabel}
+        aria-label={translate(ariaLabel)}
         className="fixed z-[10000] overflow-y-auto rounded-xl border border-white/[0.14] bg-[#171d29] p-1.5 text-sm text-slate-200 shadow-[0_18px_55px_rgba(0,0,0,0.55)] ring-1 ring-black/20"
         style={position}
       >
         {choices.map((choice, index) => <div key={`${choice.value}-${index}`}>
           {choice.group && (index === 0 || choice.group !== choices[index - 1].group) &&
-            <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">{choice.group}</div>}
+            <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">{translate(choice.group)}</div>}
           <div
             id={`${listId}-${index}`}
             role="option"
@@ -180,7 +182,7 @@ export default function AppSelect({ value, onChange, children, className = '', d
             onClick={() => select(choice)}
             className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 transition-colors ${choice.disabled ? 'cursor-not-allowed opacity-40' : activeIndex === index ? 'bg-violet-500/20 text-white' : 'hover:bg-white/[0.07]'} ${selected === choice.value ? 'text-violet-200' : ''}`}
           >
-            <span className="min-w-0 truncate">{choice.label}</span>
+            <span className="min-w-0 truncate">{translate(choice.label)}</span>
             {selected === choice.value && <Check aria-hidden="true" size={15} className="shrink-0 text-violet-300" />}
           </div>
         </div>)}

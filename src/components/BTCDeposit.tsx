@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import { useState, useEffect } from 'react';
 import { Bitcoin, Copy, Check, Loader2, RefreshCw, ExternalLink } from 'lucide-react';
 import QRCode from 'qrcode';
@@ -20,6 +21,7 @@ interface Deposit {
 }
 
 export default function BTCDeposit({ userId, onSuccess }: BTCDepositProps) {
+  useLocale();
   const [address, setAddress] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -158,7 +160,7 @@ export default function BTCDeposit({ userId, onSuccess }: BTCDepositProps) {
     if (deposit.credited) return 'Credited';
     if (deposit.confirmations >= deposit.required_confirmations) return 'Confirming...';
     if (deposit.confirmations > 0) {
-      return `${deposit.confirmations}/${deposit.required_confirmations} confirmations`;
+      return translate("{{v1}}/{{v2}} confirmations", { v1: deposit.confirmations, v2: deposit.required_confirmations });
     }
     return 'Waiting for confirmations...';
   };
@@ -171,14 +173,14 @@ export default function BTCDeposit({ userId, onSuccess }: BTCDepositProps) {
             <Bitcoin className="w-5 h-5 text-orange-500" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white">Bitcoin Deposit</h3>
-            <p className="text-sm text-gray-400">Send BTC to your personal address</p>
+            <h3 className="text-lg font-semibold text-white">{translate("Bitcoin Deposit")}</h3>
+            <p className="text-sm text-gray-400">{translate("Send BTC to your personal address")}</p>
           </div>
         </div>
 
         {error && (
           <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 mb-4">
-            <p className="text-red-400 text-sm">{error}</p>
+            <p className="text-red-400 text-sm">{translate(error)}</p>
           </div>
         )}
 
@@ -191,13 +193,11 @@ export default function BTCDeposit({ userId, onSuccess }: BTCDepositProps) {
             {loading ? (
               <>
                 <Loader2 className="w-5 h-5 animate-spin" />
-                Generating Address...
-              </>
+                {translate("Generating Address... ")}</>
             ) : (
               <>
                 <Bitcoin className="w-5 h-5" />
-                Get BTC Deposit Address
-              </>
+                {translate("Get BTC Deposit Address ")}</>
             )}
           </button>
         ) : (
@@ -205,13 +205,13 @@ export default function BTCDeposit({ userId, onSuccess }: BTCDepositProps) {
             {qrCodeUrl && (
               <div className="flex justify-center">
                 <div className="bg-white p-3 rounded-xl shadow-xl shadow-black/30">
-                  <img src={qrCodeUrl} alt="BTC Address QR Code" className="w-48 h-48" />
+                  <img src={qrCodeUrl} alt={translate("BTC Address QR Code")} className="w-48 h-48" />
                 </div>
               </div>
             )}
 
             <div className="app-surface-muted rounded-lg p-4">
-              <p className="text-xs text-gray-500 mb-2">Your BTC Address</p>
+              <p className="text-xs text-gray-500 mb-2">{translate("Your BTC Address")}</p>
               <div className="flex items-center gap-2">
                 <code className="flex-1 text-sm text-orange-400 break-all font-mono">
                   {address}
@@ -219,7 +219,7 @@ export default function BTCDeposit({ userId, onSuccess }: BTCDepositProps) {
                 <button
                   onClick={copyAddress}
                   className="p-2 app-action-soft rounded-lg transition-colors"
-                  title="Copy address"
+                  title={translate("Copy address")}
                 >
                   {copied ? (
                     <Check className="w-4 h-4 text-green-400" />
@@ -232,9 +232,7 @@ export default function BTCDeposit({ userId, onSuccess }: BTCDepositProps) {
 
             <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-3">
               <p className="text-yellow-400 text-sm">
-                Only send BTC to this address. Sending other assets may result in permanent loss.
-                Minimum deposit: 0.0001 BTC. Requires 3 confirmations.
-              </p>
+                {translate("Only send BTC to this address. Sending other assets may result in permanent loss. Minimum deposit: 0.0001 BTC. Requires 3 confirmations. ")}</p>
             </div>
 
             <button
@@ -242,15 +240,14 @@ export default function BTCDeposit({ userId, onSuccess }: BTCDepositProps) {
               className="w-full py-2 app-action-soft text-gray-300 rounded-lg text-sm flex items-center justify-center gap-2 transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
-              Refresh Status
-            </button>
+              {translate("Refresh Status ")}</button>
           </div>
         )}
       </div>
 
       {deposits.length > 0 && (
         <div className="app-surface-primary rounded-xl p-6">
-          <h4 className="text-white font-medium mb-4">Recent Deposits</h4>
+          <h4 className="text-white font-medium mb-4">{translate("Recent Deposits")}</h4>
           <div className="space-y-3">
             {deposits.map((deposit) => (
               <div
@@ -260,10 +257,9 @@ export default function BTCDeposit({ userId, onSuccess }: BTCDepositProps) {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-white font-medium">
-                      {deposit.amount_display.toFixed(8)} BTC
-                    </span>
+                      {deposit.amount_display.toFixed(8)} {translate(" BTC ")}</span>
                     <span className={`text-xs ${getStatusColor(deposit)}`}>
-                      {getStatusText(deposit)}
+                      {translate(getStatusText(deposit))}
                     </span>
                   </div>
                   <a
@@ -272,7 +268,7 @@ export default function BTCDeposit({ userId, onSuccess }: BTCDepositProps) {
                     rel="noopener noreferrer"
                     className="text-xs text-gray-500 hover:text-gray-400 flex items-center gap-1"
                   >
-                    {deposit.txid.slice(0, 16)}...{deposit.txid.slice(-8)}
+                    {translate(deposit.txid.slice(0, 16))}...{translate(deposit.txid.slice(-8))}
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
@@ -291,8 +287,8 @@ export default function BTCDeposit({ userId, onSuccess }: BTCDepositProps) {
                     />
                   </div>
                   <p className="text-xs text-gray-500 text-center mt-1">
-                    {Math.min(deposit.confirmations, deposit.required_confirmations)}/
-                    {deposit.required_confirmations}
+                    {translate(Math.min(deposit.confirmations, deposit.required_confirmations))}/
+                    {translate(deposit.required_confirmations)}
                   </p>
                 </div>
               </div>

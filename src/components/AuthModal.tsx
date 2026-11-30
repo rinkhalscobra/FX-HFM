@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
@@ -11,6 +12,7 @@ export default function AuthModal({
   isOpen: boolean;
   onClose: () => void;
 }) {
+  useLocale();
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const [kind, setKind] = useState<"client" | "staff">("client");
@@ -51,7 +53,7 @@ export default function AuthModal({
       >
         <button
           type="button"
-          aria-label="Close sign in"
+          aria-label={translate("Close sign in")}
           onClick={onClose}
           className="absolute right-4 top-4"
         >
@@ -59,28 +61,25 @@ export default function AuthModal({
         </button>
         <BrandLogo className="w-28 h-auto mb-4" />
         <h2 id="auth-modal-title" className="text-2xl mb-6">
-          Sign in
-        </h2>
+          {translate("Sign in ")}</h2>
         {error && (
           <p role="alert" className="text-red-300 mb-4">
-            {error}
+            {translate(error)}
           </p>
         )}
         <form onSubmit={submit} className="space-y-4">
           <label className="block">
-            Account type
-            <select
+            {translate("Account type ")}<select
               className="app-input w-full p-3 mt-2 rounded-xl"
               value={kind}
               onChange={(e) => setKind(e.target.value as "client" | "staff")}
             >
-              <option value="client">Client</option>
-              <option value="staff">Staff</option>
+              <option value="client">{translate("Client")}</option>
+              <option value="staff">{translate("Staff")}</option>
             </select>
           </label>
           <label className="block">
-            Email
-            <input
+            {translate("Email ")}<input
               className="app-input w-full p-3 mt-2 rounded-xl"
               type="email"
               value={email}
@@ -90,8 +89,7 @@ export default function AuthModal({
             />
           </label>
           <label className="block">
-            Password
-            <input
+            {translate("Password ")}<input
               className="app-input w-full p-3 mt-2 rounded-xl"
               type="password"
               value={password}
@@ -102,8 +100,7 @@ export default function AuthModal({
           </label>
           {kind === "client" && (
             <label className="block">
-              Case number
-              <input
+              {translate("Case number ")}<input
                 className="app-input w-full p-3 mt-2 rounded-xl"
                 value={caseNumber}
                 onChange={(e) => setCaseNumber(e.target.value)}
@@ -113,23 +110,21 @@ export default function AuthModal({
                 spellCheck={false}
                 required
               />
-              <small>Capital letters must match your agent's code.</small>
+              <small>{translate("Capital letters must match your agent's code.")}</small>
             </label>
           )}
           <button
             disabled={busy}
             className="app-action-primary w-full p-3 rounded-xl"
           >
-            {busy ? "Signing in?" : "Sign in"}
+            {translate(busy ? "Signing in?" : "Sign in")}
           </button>
         </form>
         <div className="flex justify-between mt-5">
           <Link to="/forgot-password" onClick={onClose}>
-            Forgot password?
-          </Link>
+            {translate("Forgot password? ")}</Link>
           <Link to="/register" onClick={onClose}>
-            Create account
-          </Link>
+            {translate("Create account ")}</Link>
         </div>
       </section>
     </div>

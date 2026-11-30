@@ -38,7 +38,9 @@
     "margin": "Margine",
     "pnl": "P&P",
     "roi": "ROI",
-    "optional": "Opzionale"
+    "optional": "Opzionale",
+    "showing": "In mostra",
+    "of": "Di"
   },
   "spinWheel": {
     "title": "Gira la Ruota",
@@ -120,7 +122,9 @@
     "returnToSignIn": "Torna al Login",
     "didntReceiveEmail": "Non hai ricevuto l'email?",
     "tryAgain": "Riprova",
-    "backToSignIn": "Torna al Login"
+    "backToSignIn": "Torna al Login",
+    "newPassword": "Nuova password",
+    "confirmNewPassword": "Conferma la nuova password"
   },
   "home": {
     "welcomeTitle": "Benvenuto nella tua Dashboard di Trading",
@@ -210,7 +214,8 @@
     "closePosition": "Chiudi Posizione",
     "cancelOrder": "Annulla Ordine",
     "closeAllPositions": "Chiudi Tutte le Posizioni",
-    "cancelAllOrders": "Annulla Tutti gli Ordini"
+    "cancelAllOrders": "Annulla Tutti gli Ordini",
+    "amount": "Importo"
   },
   "wallet": {
     "totalBalance": "Saldo Totale",
@@ -450,7 +455,9 @@
     "possibleOpportunities": "Possibili Opportunità di Arbitraggio",
     "tradingLogs": "Log di Trading",
     "noActivity": "Nessuna attività di trading ancora",
-    "activateRobot": "Attiva il robot per iniziare a fare trading"
+    "activateRobot": "Attiva il robot per iniziare a fare trading",
+    "processing": "Elaborazione...",
+    "tradingPair": "Coppia di trading"
   },
   "languages": {
     "english": "English",
@@ -605,7 +612,9 @@
     "available": "Disponibile",
     "unrealized": "Non Realizzato",
     "burning": "Bruciando",
-    "orders": "Ordini"
+    "orders": "Ordini",
+    "noOpenOrders": "Nessun ordine aperto",
+    "exitPrice": "Prezzo di uscita"
   },
   "cfd": {
     "title": "Trading CFD",
@@ -703,17 +712,19 @@
   },
   "workspace": {
     "navigation": {
-      "home": "Dashboard",
+      "home": "Panoramica",
       "cfd": "CFD",
       "futures": "Futures",
-      "history": "Cronologia operazioni",
+      "history": "Cronologia delle operazioni",
       "wallet": "Portafoglio",
-      "swap": "Scambio",
-      "robot": "Trading IA",
+      "swap": "Scambia",
+      "robot": "Trading con IA",
       "staking": "Staking",
       "wheel": "Ruota della fortuna",
       "profile": "Profilo",
       "support": "Assistenza"
-    }
+    },
+    "pendingTransactions_one": "{{count}} transazione in sospeso",
+    "pendingTransactions_other": "{{count}} transazioni in sospeso"
   }
 }

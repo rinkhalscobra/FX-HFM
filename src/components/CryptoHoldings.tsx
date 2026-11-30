@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bitcoin, Eye, EyeOff, TrendingUp, TrendingDown, Info, Search, Euro, DollarSign } from 'lucide-react';
@@ -28,6 +29,7 @@ const CryptoHoldings: React.FC<CryptoHoldingsProps> = ({
   btcBalance,
   userAssets = []
 }) => {
+  useLocale();
   const { t } = useTranslation();
   const { code, convertUsdToEur, formatFiat } = useFiatCurrency();
   const { getCryptoDataBySymbol } = useBybitData();
@@ -126,7 +128,7 @@ const CryptoHoldings: React.FC<CryptoHoldingsProps> = ({
             symbol: asset.asset_symbol,
             name: asset.asset_symbol, // We could improve this with a name lookup
             icon: <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-500/20 text-xs font-bold text-blue-400">
-              {asset.asset_symbol.substring(0, 2)}
+              {translate(asset.asset_symbol.substring(0, 2))}
             </div>,
             balance: asset.balance,
             usdValue,
@@ -174,9 +176,9 @@ const CryptoHoldings: React.FC<CryptoHoldingsProps> = ({
           </button>
         </div>
         <div className="text-3xl font-bold text-white mb-2">
-          {showBalances 
+          {translate(showBalances
             ? formatFiat(totalValue)
-            : '••••••'}
+            : '••••••')}
         </div>
         <div className={`text-sm flex items-center gap-1 ${totalChange >= 0 ? 'text-green-400' : 'text-red-400'}`}>
           {totalChange >= 0 ? (
@@ -184,7 +186,7 @@ const CryptoHoldings: React.FC<CryptoHoldingsProps> = ({
           ) : (
             <TrendingDown size={14} />
           )}
-          {totalChange >= 0 ? '+' : ''}{totalChange.toFixed(2)}% ({t('wallet.24h')})
+          {translate(totalChange >= 0 ? '+' : '')}{totalChange.toFixed(2)}% ({t('wallet.24h')})
         </div>
       </div>
 
@@ -217,7 +219,7 @@ const CryptoHoldings: React.FC<CryptoHoldingsProps> = ({
             >
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-700/50">
-                  {asset.icon}
+                  {translate(asset.icon)}
                 </div>
                 <div>
                   <div className="font-medium text-white">{asset.name}</div>
@@ -230,7 +232,7 @@ const CryptoHoldings: React.FC<CryptoHoldingsProps> = ({
                 </div>
                 <div className="flex items-center justify-end gap-1 text-sm">
                   <span className="text-slate-400">
-                    {showBalances ? formatFiat(asset.usdValue) : '••••••'}
+                    {translate(showBalances ? formatFiat(asset.usdValue) : '••••••')}
                   </span>
                   {asset.change24h !== undefined && asset.change24h !== 0 && (
                     <span className={`flex items-center ${asset.change24h >= 0 ? 'text-green-400' : 'text-red-400'}`}>
@@ -239,7 +241,7 @@ const CryptoHoldings: React.FC<CryptoHoldingsProps> = ({
                       ) : (
                         <TrendingDown size={12} className="mr-1" />
                       )}
-                      {asset.change24h >= 0 ? '+' : ''}{asset.change24h.toFixed(2)}%
+                      {translate(asset.change24h >= 0 ? '+' : '')}{asset.change24h.toFixed(2)}%
                     </span>
                   )}
                 </div>

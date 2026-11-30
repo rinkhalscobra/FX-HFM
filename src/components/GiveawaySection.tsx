@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useState, useEffect } from 'react';
 import { Gift, Ticket, Trophy, Calendar, Users, Euro, ChevronDown, ChevronUp } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
@@ -45,6 +46,7 @@ interface GiveawayWinner {
 }
 
 export default function GiveawaySection() {
+  useLocale();
   const { formatFiatWhole: formatCurrency } = useFiatCurrency();
   const [activeCampaign, setActiveCampaign] = useState<GiveawayCampaign | null>(null);
   const [prizes, setPrizes] = useState<GiveawayPrize[]>([]);
@@ -245,7 +247,7 @@ export default function GiveawaySection() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-GB', {
+    return new Date(dateString).toLocaleDateString(getLocale(), {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -294,31 +296,29 @@ export default function GiveawaySection() {
               <Trophy className="w-8 h-8 text-yellow-400" />
             </div>
             <div className="flex-1">
-              <h3 className="text-xl font-bold text-white mb-2">Congratulations! You Won!</h3>
+              <h3 className="text-xl font-bold text-white mb-2">{translate("Congratulations! You Won!")}</h3>
               {unclaimedWins.map((win) => (
                 <div key={win.id} className="mb-4">
                   <p className="text-gray-300 mb-2">
-                    You won <span className="text-yellow-400 font-bold">{formatCurrency(Number(win.prize_amount))}</span> (Rank {win.rank} - {win.prize_tier})!
+                    {translate("You won ")}<span className="text-yellow-400 font-bold">{formatCurrency(Number(win.prize_amount))}</span> {translate(" (Rank ")}{translate(win.rank)} - {translate(win.prize_tier)})!
                   </p>
                   {win.paid_out ? (
                     <div className="flex items-center gap-3">
-                      <p className="text-green-400 font-medium">✓ Prize has been credited to your account!</p>
+                      <p className="text-green-400 font-medium">{translate("✓ Prize has been credited to your account!")}</p>
                       <button
                         onClick={() => handleClaimWinner(win.id)}
                         className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white font-semibold py-2 px-6 rounded-xl transition-all"
                       >
-                        Acknowledge
-                      </button>
+                        {translate("Acknowledge ")}</button>
                     </div>
                   ) : (
                     <div className="flex items-center gap-3">
-                      <p className="text-yellow-400 font-medium">⏳ Prize payment is being processed...</p>
+                      <p className="text-yellow-400 font-medium">{translate("⏳ Prize payment is being processed...")}</p>
                       <button
                         onClick={() => handleClaimWinner(win.id)}
                         className="app-action-soft text-white font-semibold py-2 px-6 rounded-xl transition-all"
                       >
-                        Acknowledge
-                      </button>
+                        {translate("Acknowledge ")}</button>
                     </div>
                   )}
                 </div>
@@ -331,8 +331,8 @@ export default function GiveawaySection() {
       {!activeCampaign ? (
         <div className="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-8 text-center">
           <Gift className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-white mb-2">No Active Giveaway</h3>
-          <p className="text-gray-400">Check back soon for our next amazing giveaway!</p>
+          <h3 className="text-xl font-semibold text-white mb-2">{translate("No Active Giveaway")}</h3>
+          <p className="text-gray-400">{translate("Check back soon for our next amazing giveaway!")}</p>
         </div>
       ) : (
         <>
@@ -340,7 +340,7 @@ export default function GiveawaySection() {
             <div className="flex items-start justify-between mb-6">
               <div>
                 <h2 className="text-2xl font-bold text-white mb-2">{activeCampaign.name}</h2>
-                <p className="text-gray-300">{activeCampaign.description}</p>
+                <p className="text-gray-300">{translate(activeCampaign.description)}</p>
               </div>
               <div className="bg-blue-500/20 p-3 rounded-xl">
                 <Gift className="w-8 h-8 text-blue-400" />
@@ -351,7 +351,7 @@ export default function GiveawaySection() {
               <div className="bg-slate-800/50 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Euro className="w-5 h-5 text-green-400" />
-                  <span className="text-sm text-gray-400">Total Prize Pool</span>
+                  <span className="text-sm text-gray-400">{translate("Total Prize Pool")}</span>
                 </div>
                 <p className="text-2xl font-bold text-white">{formatCurrency(activeCampaign.total_prize_pool)}</p>
               </div>
@@ -359,32 +359,32 @@ export default function GiveawaySection() {
               <div className="bg-slate-800/50 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Ticket className="w-5 h-5 text-blue-400" />
-                  <span className="text-sm text-gray-400">Your Tickets</span>
+                  <span className="text-sm text-gray-400">{translate("Your Tickets")}</span>
                 </div>
-                <p className="text-2xl font-bold text-white">{totalTickets.toLocaleString()}</p>
-                <p className="text-xs text-gray-500 mt-1">Updates every deposit</p>
+                <p className="text-2xl font-bold text-white">{totalTickets.toLocaleString(getLocale())}</p>
+                <p className="text-xs text-gray-500 mt-1">{translate("Updates every deposit")}</p>
               </div>
 
               <div className="bg-slate-800/50 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Users className="w-5 h-5 text-purple-400" />
-                  <span className="text-sm text-gray-400">Participants</span>
+                  <span className="text-sm text-gray-400">{translate("Participants")}</span>
                 </div>
-                <p className="text-2xl font-bold text-white">{animatedParticipants.toLocaleString()}</p>
-                <p className="text-xs text-gray-500 mt-1">Live count</p>
+                <p className="text-2xl font-bold text-white">{animatedParticipants.toLocaleString(getLocale())}</p>
+                <p className="text-xs text-gray-500 mt-1">{translate("Live count")}</p>
               </div>
 
               <div className="bg-slate-800/50 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Calendar className="w-5 h-5 text-orange-400" />
-                  <span className="text-sm text-gray-400">Days Remaining</span>
+                  <span className="text-sm text-gray-400">{translate("Days Remaining")}</span>
                 </div>
-                <p className="text-2xl font-bold text-white">{getDaysRemaining(activeCampaign.end_date)}</p>
+                <p className="text-2xl font-bold text-white">{translate(getDaysRemaining(activeCampaign.end_date))}</p>
               </div>
             </div>
 
             <div className="bg-slate-800/50 rounded-xl p-4">
-              <p className="text-sm text-gray-400 mb-2">Campaign Period</p>
+              <p className="text-sm text-gray-400 mb-2">{translate("Campaign Period")}</p>
               <p className="text-white">
                 {formatDate(activeCampaign.start_date)} - {formatDate(activeCampaign.end_date)}
               </p>
@@ -398,8 +398,7 @@ export default function GiveawaySection() {
             >
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
                 <Trophy className="w-6 h-6 text-yellow-400" />
-                Prize Structure
-              </h3>
+                {translate("Prize Structure ")}</h3>
               {showPrizeStructure ? (
                 <ChevronUp className="w-5 h-5 text-gray-400" />
               ) : (
@@ -416,17 +415,17 @@ export default function GiveawaySection() {
                         <Trophy className="w-5 h-5 text-yellow-400" />
                       </div>
                       <div>
-                        <p className="text-white font-semibold">{prize.tier_name}</p>
+                        <p className="text-white font-semibold">{translate(prize.tier_name)}</p>
                         <p className="text-sm text-gray-400">
-                          Rank {prize.rank_start}
-                          {prize.rank_end !== prize.rank_start && ` - ${prize.rank_end}`}
+                          {translate("Rank ")}{translate(prize.rank_start)}
+                          {translate(prize.rank_end !== prize.rank_start && ` - ${prize.rank_end}`)}
                         </p>
                       </div>
                     </div>
                     <div className="text-right">
                       <p className="text-xl font-bold text-green-400">{formatCurrency(Number(prize.prize_amount))}</p>
                       {prize.rank_end !== prize.rank_start && (
-                        <p className="text-xs text-gray-400">per winner</p>
+                        <p className="text-xs text-gray-400">{translate("per winner")}</p>
                       )}
                     </div>
                   </div>
@@ -439,19 +438,17 @@ export default function GiveawaySection() {
             <div className="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6">
               <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                 <Ticket className="w-6 h-6 text-blue-400" />
-                Your Ticket History
-              </h3>
+                {translate("Your Ticket History ")}</h3>
               <div className="space-y-3">
                 {userTickets.map((ticket) => (
                   <div key={ticket.id} className="flex items-center justify-between bg-slate-700/30 rounded-xl p-4">
                     <div>
-                      <p className="text-white font-semibold">{ticket.ticket_count} Tickets Earned</p>
+                      <p className="text-white font-semibold">{translate(ticket.ticket_count)} {translate(" Tickets Earned")}</p>
                       <p className="text-sm text-gray-400">{formatDate(ticket.created_at)}</p>
                     </div>
                     <div className="bg-blue-500/20 px-3 py-1 rounded-lg">
                       <p className="text-blue-400 text-sm font-medium">
-                        {formatCurrency(ticket.ticket_count * activeCampaign.ticket_rate)} deposited
-                      </p>
+                        {formatCurrency(ticket.ticket_count * activeCampaign.ticket_rate)} {translate(" deposited ")}</p>
                     </div>
                   </div>
                 ))}
@@ -460,23 +457,23 @@ export default function GiveawaySection() {
           )}
 
           <div className="bg-gradient-to-r from-blue-600/20 to-purple-600/20 border border-blue-500/30 rounded-2xl p-6">
-            <h3 className="text-lg font-bold text-white mb-3">How to Participate</h3>
+            <h3 className="text-lg font-bold text-white mb-3">{translate("How to Participate")}</h3>
             <ul className="space-y-2 text-gray-300">
               <li className="flex items-start gap-2">
                 <span className="text-blue-400 font-bold">1.</span>
-                <span>Deposit USDT to your wallet</span>
+                <span>{translate("Deposit USDT to your wallet")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-blue-400 font-bold">2.</span>
-                <span>Earn 1 ticket for every ${activeCampaign.ticket_rate} USDT deposited during the campaign period</span>
+                <span>{translate("Earn 1 ticket for every $")}{translate(activeCampaign.ticket_rate)} {translate(" USDT deposited during the campaign period")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-blue-400 font-bold">3.</span>
-                <span>Winners will be randomly selected based on ticket weight after campaign ends</span>
+                <span>{translate("Winners will be randomly selected based on ticket weight after campaign ends")}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-blue-400 font-bold">4.</span>
-                <span>Prizes will be automatically credited to winners' accounts</span>
+                <span>{translate("Prizes will be automatically credited to winners' accounts")}</span>
               </li>
             </ul>
           </div>
@@ -487,19 +484,18 @@ export default function GiveawaySection() {
         <div className="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6">
           <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
             <Trophy className="w-6 h-6 text-yellow-400" />
-            Your Winnings History
-          </h3>
+            {translate("Your Winnings History ")}</h3>
           <div className="space-y-3">
             {userWins.map((win) => (
               <div key={win.id} className="flex items-center justify-between bg-slate-700/30 rounded-xl p-4">
                 <div>
-                  <p className="text-white font-semibold">Rank {win.rank} - {win.prize_tier}</p>
+                  <p className="text-white font-semibold">{translate("Rank ")}{translate(win.rank)} - {translate(win.prize_tier)}</p>
                   <p className="text-sm text-gray-400">{formatDate(win.created_at)}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-xl font-bold text-green-400">{formatCurrency(Number(win.prize_amount))}</p>
                   <p className="text-xs text-gray-400">
-                    {win.paid_out ? 'Paid Out' : 'Pending Payment'}
+                    {translate(win.paid_out ? 'Paid Out' : 'Pending Payment')}
                   </p>
                 </div>
               </div>

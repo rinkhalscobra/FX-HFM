@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import {
   useCallback,
   useEffect,
@@ -10,6 +11,7 @@ import {
 import { Link, useParams } from "react-router-dom";
 import { RefreshCw, ShieldCheck, Users, ArrowLeft } from "lucide-react";
 import BrandLogo from "./BrandLogo";
+import LanguageSwitcher from './LanguageSwitcher';
 import { useAccountAccess } from "../hooks/useAccountAccess";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabaseClient";
@@ -55,14 +57,15 @@ type FundingTransaction = {
 const isFunding = (tx: FundingTransaction) =>
   ["deposit", "nowpayments_deposit", "withdrawal"].includes(tx.type) &&
   tx.balance_effect?.source !== "sandbox";
-const Field = ({ label, children }: { label: string; children: ReactNode }) => (
+const Field = ({ label, children }: { label: string; children: ReactNode }) => { useLocale(); return (
   <label className="hfm-field">
-    <span>{label}</span>
-    {children}
+    <span>{translate(label)}</span>
+    {translate(children)}
   </label>
-);
+); };
 
 export default function HierarchyWorkspace() {
+  useLocale();
   const {
     access,
     loading: accessLoading,
@@ -269,12 +272,12 @@ export default function HierarchyWorkspace() {
         : (["client"] as AccountRole[]);
 
   if (accessLoading)
-    return <div className="hfm-workspace">Verifying account access…</div>;
+    return <div className="hfm-workspace">{translate("Verifying account access…")}</div>;
   if (!access || access.role === "client")
     return (
       <div className="hfm-workspace" role="alert">
-        <p>{accessError || "Staff access is required."}</p>
-        <Link to="/dashboard">Return to dashboard</Link>
+        <p>{translate(accessError || "Staff access is required.")}</p>
+        <Link to="/dashboard">{translate("Return to dashboard")}</Link>
       </div>
     );
   return (
@@ -282,44 +285,41 @@ export default function HierarchyWorkspace() {
       <header className="hfm-workspace-header">
         <BrandLogo className="w-24 h-auto" />
         <div>
-          <h1>Account management</h1>
+          <h1>{translate("Account management")}</h1>
           <p>
-            {roleLabels[access.role]} ·{" "}
+            {translate(roleLabels[access.role])} ·{" "}
             {offices.find((o) => o.id === access.office_id)?.name ||
-              "All offices"}
+              translate("All offices")}
           </p>
         </div>
+        <LanguageSwitcher compact />
         <Link to="/dashboard">
           <ArrowLeft size={16} />
-          Dashboard
-        </Link>
-        <button onClick={() => void signOut()}>Sign out</button>
+          {translate("Dashboard ")}</Link>
+        <button onClick={() => void signOut()}>{translate("Sign out")}</button>
       </header>
       <main>
         <div className="hfm-toolbar">
           <h2>
-            <Users size={20} /> Offices and assignments
-          </h2>
+            <Users size={20} /> {translate(" Offices and assignments ")}</h2>
           <button
             disabled={busy}
             onClick={() => void run(refresh, "Workspace refreshed")}
           >
             <RefreshCw size={16} />
-            Refresh
-          </button>
+            {translate("Refresh ")}</button>
           <button onClick={() => setShowCreate(!showCreate)}>
-            {showCreate ? "Close form" : "Create account"}
+            {translate(showCreate ? "Close form" : "Create account")}
           </button>
         </div>
         <p className="hfm-hierarchy">
-          Superior Admin → Office Admin → Supervisor → Agent → Client
-        </p>
+          {translate("Superior Admin → Office Admin → Supervisor → Agent → Client ")}</p>
         {(error || notice) && (
           <p
             className={error ? "hfm-error" : "hfm-success"}
             role={error ? "alert" : "status"}
           >
-            {error || notice}
+            {translate(error || notice)}
           </p>
         )}
         {showCreate && (
@@ -336,11 +336,11 @@ export default function HierarchyWorkspace() {
               }, "Account created");
             }}
           >
-            <h3 className="hfm-wide">Create an account</h3>
-            <Field label="Email">
+            <h3 className="hfm-wide">{translate("Create an account")}</h3>
+            <Field label={translate("Email")}>
               <input name="email" type="email" required autoComplete="off" />
             </Field>
-            <Field label="Initial password">
+            <Field label={translate("Initial password")}>
               <input
                 name="password"
                 type="password"
@@ -350,24 +350,24 @@ export default function HierarchyWorkspace() {
                 autoComplete="new-password"
               />
             </Field>
-            <Field label="First name">
+            <Field label={translate("First name")}>
               <input name="first_name" required />
             </Field>
-            <Field label="Last name">
+            <Field label={translate("Last name")}>
               <input name="last_name" required />
             </Field>
-            <Field label="Role">
+            <Field label={translate("Role")}>
               <select name="role">
                 {allowedRoles.map((role) => (
                   <option key={role} value={role}>
-                    {roleLabels[role]}
+                    {translate(roleLabels[role])}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="Office">
+            <Field label={translate("Office")}>
               <select name="office_id" required>
-                <option value="">Choose office</option>
+                <option value="">{translate("Choose office")}</option>
                 {offices
                   .filter((o) => o.status === "active")
                   .map((o) => (
@@ -377,11 +377,10 @@ export default function HierarchyWorkspace() {
                   ))}
               </select>
             </Field>
-            <Field label="Supervisor for an agent; agent for a client">
+            <Field label={translate("Supervisor for an agent; agent for a client")}>
               <select name="parent_id">
                 <option value="">
-                  No parent (administrators / supervisors)
-                </option>
+                  {translate("No parent (administrators / supervisors) ")}</option>
                 {accounts
                   .filter(
                     (a) =>
@@ -389,30 +388,27 @@ export default function HierarchyWorkspace() {
                   )
                   .map((a) => (
                     <option key={a.id} value={a.id}>
-                      {roleLabels[a.role]} · {a.email}
+                      {translate(roleLabels[a.role])} · {a.email}
                     </option>
                   ))}
               </select>
             </Field>
             <p>
-              New staff use email and password. New clients use their assigned
-              agent’s case number as well.
-            </p>
-            <button disabled={busy}>Create account</button>
+              {translate("New staff use email and password. New clients use their assigned agent’s case number as well. ")}</p>
+            <button disabled={busy}>{translate("Create account")}</button>
           </form>
         )}
         {access.role === "superior_admin" && (
           <details className="hfm-panel">
             <summary>
-              Offices and migration review ({issues.length} unresolved)
-            </summary>
+              {translate("Offices and migration review (")}{issues.length} {translate(" unresolved) ")}</summary>
             <div className="hfm-office-list">
               {offices.map((o) => (
                 <p key={o.id}>
                   {o.name} ·{" "}
                   {accounts.find(
                     (a) => a.office_id === o.id && a.role === "office_admin",
-                  )?.email || "Office Admin appointment required"}
+                  )?.email || translate("Office Admin appointment required")}
                 </p>
               ))}
             </div>
@@ -434,15 +430,15 @@ export default function HierarchyWorkspace() {
                 }, "Office created");
               }}
             >
-              <Field label="Office name">
+              <Field label={translate("Office name")}>
                 <input name="name" required />
               </Field>
-              <Field label="Office code">
+              <Field label={translate("Office code")}>
                 <input name="code" required />
               </Field>
-              <Field label="Company">
+              <Field label={translate("Company")}>
                 <select name="company" required>
-                  <option value="">Choose company</option>
+                  <option value="">{translate("Choose company")}</option>
                   {companies.map((c) => (
                     <option value={c.id} key={c.id}>
                       {c.name}
@@ -450,10 +446,10 @@ export default function HierarchyWorkspace() {
                   ))}
                 </select>
               </Field>
-              <Field label="Audit reason">
+              <Field label={translate("Audit reason")}>
                 <input name="reason" required minLength={3} />
               </Field>
-              <button disabled={busy}>Add office</button>
+              <button disabled={busy}>{translate("Add office")}</button>
             </form>
             {issues.map((issue) => (
               <div className="hfm-review-row" key={issue.id}>
@@ -461,7 +457,7 @@ export default function HierarchyWorkspace() {
                   {accounts.find((a) => a.id === issue.user_id)?.email ||
                     issue.user_id}
                 </button>
-                <span>{issue.issue.replace(/_/g, " ")}</span>
+                <span>{translate(issue.issue.replace(/_/g, " "))}</span>
                 <button
                   disabled={busy}
                   onClick={() =>
@@ -474,27 +470,26 @@ export default function HierarchyWorkspace() {
                     }, "Review recorded")
                   }
                 >
-                  Mark reviewed
-                </button>
+                  {translate("Mark reviewed ")}</button>
               </div>
             ))}
           </details>
         )}
         <div className="hfm-layout">
-          <section className="hfm-panel hfm-account-list" aria-label="Accounts">
-            <Field label="Search accounts">
+          <section className="hfm-panel hfm-account-list" aria-label={translate("Accounts")}>
+            <Field label={translate("Search accounts")}>
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Email, name or case number"
+                placeholder={translate("Email, name or case number")}
               />
             </Field>
-            <Field label="Office">
+            <Field label={translate("Office")}>
               <select
                 value={officeFilter}
                 onChange={(e) => setOfficeFilter(e.target.value)}
               >
-                <option value="">All permitted offices</option>
+                <option value="">{translate("All permitted offices")}</option>
                 {offices.map((o) => (
                   <option value={o.id} key={o.id}>
                     {o.name}
@@ -502,7 +497,7 @@ export default function HierarchyWorkspace() {
                 ))}
               </select>
             </Field>
-            <p>{visible.length} accounts in your scope</p>
+            <p>{visible.length} {translate(" accounts in your scope")}</p>
             {visible.map((a) => (
               <button
                 className={
@@ -518,21 +513,21 @@ export default function HierarchyWorkspace() {
                 </strong>
                 {a.first_name && <span>{a.email}</span>}
                 <small>
-                  {roleLabels[a.role]} ·{" "}
+                  {translate(roleLabels[a.role])} ·{" "}
                   {offices.find((o) => o.id === a.office_id)?.name ||
-                    "Office unassigned"}
-                  {!a.is_active ? " · Inactive" : ""}
+                    translate("Office unassigned")}
+                  {translate(!a.is_active ? " · Inactive" : "")}
                 </small>
               </button>
             ))}
           </section>
-          <section className="hfm-panel" aria-label="Selected account">
+          <section className="hfm-panel" aria-label={translate("Selected account")}>
             {selected ? (
               <>
                 <h2>{selected.email}</h2>
                 <p className="hfm-id">{selected.id}</p>
                 <form onSubmit={save} className="hfm-grid">
-                  <Field label="Role">
+                  <Field label={translate("Role")}>
                     <select
                       disabled={!editable || !manager}
                       value={draft.role || selected.role}
@@ -556,13 +551,13 @@ export default function HierarchyWorkspace() {
                       {[...new Set([selected.role, ...allowedRoles])].map(
                         (role) => (
                           <option value={role} key={role}>
-                            {roleLabels[role]}
+                            {translate(roleLabels[role])}
                           </option>
                         ),
                       )}
                     </select>
                   </Field>
-                  <Field label="Office">
+                  <Field label={translate("Office")}>
                     <select
                       disabled={!editable || access.role !== "superior_admin"}
                       value={draft.office_id || ""}
@@ -575,7 +570,7 @@ export default function HierarchyWorkspace() {
                         })
                       }
                     >
-                      <option value="">Office unassigned</option>
+                      <option value="">{translate("Office unassigned")}</option>
                       {offices.map((o) => (
                         <option key={o.id} value={o.id}>
                           {o.name}
@@ -585,7 +580,7 @@ export default function HierarchyWorkspace() {
                   </Field>
                   {draft.role === "agent" && (
                     <>
-                      <Field label="Supervisor">
+                      <Field label={translate("Supervisor")}>
                         <select
                           disabled={!editable || !manager}
                           value={draft.supervisor_id || ""}
@@ -596,7 +591,7 @@ export default function HierarchyWorkspace() {
                             })
                           }
                         >
-                          <option value="">Unassigned</option>
+                          <option value="">{translate("Unassigned")}</option>
                           {accounts
                             .filter(
                               (a) =>
@@ -611,7 +606,7 @@ export default function HierarchyWorkspace() {
                             ))}
                         </select>
                       </Field>
-                      <Field label="Case code (capitalization is preserved)">
+                      <Field label={translate("Case code (capitalization is preserved)")}>
                         <input
                           disabled={!editable}
                           value={draft.agent_case_code || ""}
@@ -629,7 +624,7 @@ export default function HierarchyWorkspace() {
                   )}
                   {draft.role === "client" && (
                     <>
-                      <Field label="Assigned agent">
+                      <Field label={translate("Assigned agent")}>
                         <select
                           disabled={
                             !editable ||
@@ -647,7 +642,7 @@ export default function HierarchyWorkspace() {
                             })
                           }
                         >
-                          <option value="">Unassigned</option>
+                          <option value="">{translate("Unassigned")}</option>
                           {accounts
                             .filter(
                               (a) =>
@@ -664,7 +659,7 @@ export default function HierarchyWorkspace() {
                             ))}
                         </select>
                       </Field>
-                      <Field label="Current case number">
+                      <Field label={translate("Current case number")}>
                         <input
                           readOnly
                           value={selected.case_number || "Unassigned"}
@@ -672,7 +667,7 @@ export default function HierarchyWorkspace() {
                       </Field>
                     </>
                   )}
-                  <Field label="Account status">
+                  <Field label={translate("Account status")}>
                     <select
                       disabled={!editable}
                       value={draft.is_active ? "active" : "inactive"}
@@ -683,13 +678,13 @@ export default function HierarchyWorkspace() {
                         })
                       }
                     >
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
+                      <option value="active">{translate("Active")}</option>
+                      <option value="inactive">{translate("Inactive")}</option>
                     </select>
                   </Field>
                   {selected.role !== "client" && (
                     <>
-                      <Field label="Credential-change mode">
+                      <Field label={translate("Credential-change mode")}>
                         <select
                           disabled={!editable || !manager}
                           value={draft.password_reset_mode}
@@ -700,12 +695,12 @@ export default function HierarchyWorkspace() {
                             })
                           }
                         >
-                          <option value="direct">Direct</option>
-                          <option value="approval">Requires approval</option>
-                          <option value="denied">Denied</option>
+                          <option value="direct">{translate("Direct")}</option>
+                          <option value="approval">{translate("Requires approval")}</option>
+                          <option value="denied">{translate("Denied")}</option>
                         </select>
                       </Field>
-                      <Field label="Transaction management">
+                      <Field label={translate("Transaction management")}>
                         <select
                           disabled={!editable || !manager}
                           value={draft.can_manage_transactions ? "yes" : "no"}
@@ -716,17 +711,16 @@ export default function HierarchyWorkspace() {
                             })
                           }
                         >
-                          <option value="no">Denied</option>
+                          <option value="no">{translate("Denied")}</option>
                           <option value="yes">
-                            Allowed within assignments
-                          </option>
+                            {translate("Allowed within assignments ")}</option>
                         </select>
                       </Field>
                     </>
                   )}
                   {editable && (
                     <>
-                      <Field label="Audit reason">
+                      <Field label={translate("Audit reason")}>
                         <input
                           value={reason}
                           onChange={(e) => setReason(e.target.value)}
@@ -734,7 +728,7 @@ export default function HierarchyWorkspace() {
                           minLength={3}
                         />
                       </Field>
-                      <button disabled={busy}>Save account</button>
+                      <button disabled={busy}>{translate("Save account")}</button>
                     </>
                   )}
                 </form>
@@ -748,8 +742,7 @@ export default function HierarchyWorkspace() {
                       )
                     }
                   >
-                    Open client dashboard
-                  </button>
+                    {translate("Open client dashboard ")}</button>
                 )}
                 {editable && access.password_reset_mode !== "denied" && (
                   <form
@@ -775,46 +768,42 @@ export default function HierarchyWorkspace() {
                     }}
                   >
                     <h3 className="hfm-wide">
-                      <ShieldCheck size={18} /> Credentials ·{" "}
-                      {access.password_reset_mode}
+                      <ShieldCheck size={18} /> {translate(" Credentials ·")}{" "}
+                      {translate(access.password_reset_mode)}
                     </h3>
-                    <Field label="Change">
+                    <Field label={translate("Change")}>
                       <select name="kind">
-                        <option value="password">Password</option>
-                        <option value="email">Email</option>
+                        <option value="password">{translate("Password")}</option>
+                        <option value="email">{translate("Email")}</option>
                       </select>
                     </Field>
-                    <Field label="New email (email changes only)">
+                    <Field label={translate("New email (email changes only)")}>
                       <input name="email" type="email" />
                     </Field>
-                    <Field label="Reason">
+                    <Field label={translate("Reason")}>
                       <input name="reason" required minLength={3} />
                     </Field>
-                    <button disabled={busy}>Request credential change</button>
+                    <button disabled={busy}>{translate("Request credential change")}</button>
                     <p>
-                      No password is stored in an approval request. Enter it
-                      after authorization.
-                    </p>
+                      {translate("No password is stored in an approval request. Enter it after authorization. ")}</p>
                   </form>
                 )}
                 {balance && (
                   <div className="hfm-section">
-                    <h3>Wallet ledgers</h3>
+                    <h3>{translate("Wallet ledgers")}</h3>
                     <p>
-                      Trading ledger: {Number(balance.usdt_balance).toFixed(2)}{" "}
-                      USD equivalent · USD cash:{" "}
-                      {Number(balance.usd_balance).toFixed(2)} · BTC:{" "}
+                      {translate("Trading ledger: ")}{Number(balance.usdt_balance).toFixed(2)}{" "}
+                      {translate("USD equivalent · USD cash:")}{" "}
+                      {Number(balance.usd_balance).toFixed(2)} {translate(" · BTC:")}{" "}
                       {Number(balance.btc_balance)}
                     </p>
                   </div>
                 )}
                 {selected.role === "client" && (
                   <div className="hfm-section">
-                    <h3>Transactions</h3>
+                    <h3>{translate("Transactions")}</h3>
                     <p>
-                      Funding statuses can be corrected after approval. Each
-                      change records its balance effect.
-                    </p>
+                      {translate("Funding statuses can be corrected after approval. Each change records its balance effect. ")}</p>
                     <div className="hfm-transactions">
                       {transactions.map((tx) => (
                         <form
@@ -835,14 +824,14 @@ export default function HierarchyWorkspace() {
                           }}
                         >
                           <strong>
-                            {tx.type.replace(/_/g, " ")} · {tx.amount}{" "}
-                            {tx.currency}
+                            {translate(tx.type.replace(/_/g, " "))} · {tx.amount}{" "}
+                            {translate(tx.currency)}
                           </strong>
                           <small>
-                            {new Date(tx.created_at).toLocaleString()}
+                            {new Date(tx.created_at).toLocaleString(getLocale())}
                           </small>
                           <select
-                            aria-label={`Status for transaction ${tx.id}`}
+                            aria-label={translate("Status for transaction {{v1}}", { v1: tx.id })}
                             name="status"
                             defaultValue={tx.workflow_status}
                             key={`${tx.id}-${tx.workflow_status}`}
@@ -860,7 +849,7 @@ export default function HierarchyWorkspace() {
                               "rejected",
                             ].map((s) => (
                               <option key={s} value={s}>
-                                {s[0].toUpperCase() + s.slice(1)}
+                                {translate(s[0].toUpperCase() + s.slice(1))}
                               </option>
                             ))}
                           </select>
@@ -870,18 +859,18 @@ export default function HierarchyWorkspace() {
                             !tx.ledger_reconciliation_required && (
                               <>
                                 <input
-                                  aria-label="Transaction change reason"
+                                  aria-label={translate("Transaction change reason")}
                                   name="reason"
                                   required
                                   minLength={3}
-                                  placeholder="Reason for change"
+                                  placeholder={translate("Reason for change")}
                                 />
-                                <button disabled={busy}>Update status</button>
+                                <button disabled={busy}>{translate("Update status")}</button>
                               </>
                             )}
                         </form>
                       ))}
-                      {!transactions.length && <p>No transactions.</p>}
+                      {!transactions.length && <p>{translate("No transactions.")}</p>}
                     </div>
                     {access.role === "superior_admin" &&
                       transactions
@@ -892,12 +881,10 @@ export default function HierarchyWorkspace() {
                         .map((tx) => (
                           <details key={tx.id} className="hfm-section">
                             <summary>
-                              Reconcile historical ledger: {tx.id}
+                              {translate("Reconcile historical ledger: ")}{tx.id}
                             </summary>
                             <p>
-                              Use the original settlement evidence. Recording a
-                              snapshot keeps the current balance unchanged.
-                            </p>
+                              {translate("Use the original settlement evidence. Recording a snapshot keeps the current balance unchanged. ")}</p>
                             <form
                               className="hfm-grid"
                               onSubmit={(event) => {
@@ -916,16 +903,15 @@ export default function HierarchyWorkspace() {
                                 }, "Original ledger snapshot recorded");
                               }}
                             >
-                              <Field label="Original ledger">
+                              <Field label={translate("Original ledger")}>
                                 <select name="asset">
                                   <option value="USDT">
-                                    Trading USD equivalent
-                                  </option>
-                                  <option value="USD">USD cash</option>
-                                  <option value="BTC">BTC</option>
+                                    {translate("Trading USD equivalent ")}</option>
+                                  <option value="USD">{translate("USD cash")}</option>
+                                  <option value="BTC">{translate("BTC")}</option>
                                 </select>
                               </Field>
-                              <Field label="Original ledger units">
+                              <Field label={translate("Original ledger units")}>
                                 <input
                                   name="units"
                                   type="number"
@@ -934,25 +920,21 @@ export default function HierarchyWorkspace() {
                                   required
                                 />
                               </Field>
-                              <Field label="Supporting evidence and reason">
+                              <Field label={translate("Supporting evidence and reason")}>
                                 <input name="reason" required minLength={10} />
                               </Field>
-                              <Field label="Does the current wallet include this effect?">
+                              <Field label={translate("Does the current wallet include this effect?")}>
                                 <select name="applied" required defaultValue="">
                                   <option value="">
-                                    Confirm from settlement evidence
-                                  </option>
+                                    {translate("Confirm from settlement evidence ")}</option>
                                   <option value="yes">
-                                    Yes, the credit or debit is reflected
-                                  </option>
+                                    {translate("Yes, the credit or debit is reflected ")}</option>
                                   <option value="no">
-                                    No, it is not currently reflected
-                                  </option>
+                                    {translate("No, it is not currently reflected ")}</option>
                                 </select>
                               </Field>
                               <button disabled={busy}>
-                                Record original snapshot
-                              </button>
+                                {translate("Record original snapshot ")}</button>
                             </form>
                           </details>
                         ))}
@@ -961,13 +943,12 @@ export default function HierarchyWorkspace() {
               </>
             ) : (
               <p>
-                Select an account to view its records and permitted actions.
-              </p>
+                {translate("Select an account to view its records and permitted actions. ")}</p>
             )}
           </section>
         </div>
         <section className="hfm-panel hfm-section">
-          <h2>Credential requests</h2>
+          <h2>{translate("Credential requests")}</h2>
           {requests.map((r) => (
             <div className="hfm-review-row" key={r.id}>
               <div>
@@ -976,10 +957,10 @@ export default function HierarchyWorkspace() {
                     r.target_id}
                 </strong>
                 <p>
-                  {r.kind} · {r.status}
-                  {r.new_email ? ` · ${r.new_email}` : ""}
+                  {translate(r.kind)} · {translate(r.status)}
+                  {translate(r.new_email ? ` · ${r.new_email}` : "")}
                 </p>
-                <small>{r.reason}</small>
+                <small>{translate(r.reason)}</small>
               </div>
               {r.status === "pending" &&
                 r.requester_id !== access.id &&
@@ -997,8 +978,7 @@ export default function HierarchyWorkspace() {
                         }, "Request approved")
                       }
                     >
-                      Approve
-                    </button>
+                      {translate("Approve ")}</button>
                     <button
                       disabled={busy}
                       onClick={() =>
@@ -1011,8 +991,7 @@ export default function HierarchyWorkspace() {
                         }, "Request rejected")
                       }
                     >
-                      Reject
-                    </button>
+                      {translate("Reject ")}</button>
                   </>
                 )}
               {r.status === "approved" &&
@@ -1034,7 +1013,7 @@ export default function HierarchyWorkspace() {
                   >
                     {r.kind === "password" && (
                       <input
-                        aria-label="New password"
+                        aria-label={translate("New password")}
                         type="password"
                         autoComplete="new-password"
                         minLength={12}
@@ -1046,12 +1025,12 @@ export default function HierarchyWorkspace() {
                         }
                       />
                     )}
-                    <button disabled={busy}>Apply {r.kind} change</button>
+                    <button disabled={busy}>{translate("Apply ")}{translate(r.kind)} {translate(" change")}</button>
                   </form>
                 )}
             </div>
           ))}
-          {!requests.length && <p>No credential requests in your scope.</p>}
+          {!requests.length && <p>{translate("No credential requests in your scope.")}</p>}
         </section>
       </main>
     </div>

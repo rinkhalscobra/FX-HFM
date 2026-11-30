@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../../lib/localization';
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
@@ -10,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import BrandLogo from "../BrandLogo";
+import LanguageSwitcher from '../LanguageSwitcher';
 
 const navigation = [
   { label: "Products", to: "/products" },
@@ -69,6 +71,7 @@ const footerGroups = [
 ];
 
 export const MarketingHeader = () => {
+  useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
@@ -86,14 +89,14 @@ export const MarketingHeader = () => {
           <Link
             to="/"
             className="flex shrink-0 items-center"
-            aria-label="HFM home"
+            aria-label={translate("HFM home")}
           >
             <BrandLogo cropPadding className="h-[52px] w-16 sm:h-14 sm:w-[70px]" />
           </Link>
 
           <nav
             className="hidden items-center gap-1 lg:flex"
-            aria-label="Main navigation"
+            aria-label={translate("Main navigation")}
           >
             {navigation.map((item) => (
               <NavLink
@@ -103,24 +106,23 @@ export const MarketingHeader = () => {
                   `rounded-lg px-4 py-2.5 text-[13px] font-medium transition ${isActive ? "bg-[var(--ref-hover)] text-white" : "text-slate-400 hover:bg-[var(--ref-hover)] hover:text-white"}`
                 }
               >
-                {item.label}
+                {translate(item.label)}
               </NavLink>
             ))}
           </nav>
 
+          <LanguageSwitcher compact />
           <div className="hidden items-center gap-2 lg:flex">
             <Link
               to="/auth"
               className="rounded-lg px-4 py-2.5 text-[13px] font-semibold text-slate-300 transition hover:text-white"
             >
-              Sign in
-            </Link>
+              {translate("Sign in ")}</Link>
             <Link
               to="/auth/register"
               className="marketing-chrome-cta group flex items-center gap-2 rounded-lg px-5 py-2.5 text-[13px] font-bold transition"
             >
-              Open account
-              <ArrowRight
+              {translate("Open account ")}<ArrowRight
                 size={15}
                 className="transition-transform group-hover:translate-x-0.5"
               />
@@ -131,7 +133,7 @@ export const MarketingHeader = () => {
             type="button"
             onClick={() => setMenuOpen((value) => !value)}
             className="grid h-10 w-10 place-items-center rounded-lg border border-white/10 bg-[var(--ref-soft)] text-slate-200 lg:hidden"
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-label={translate(menuOpen ? "Close navigation" : "Open navigation")}
             aria-expanded={menuOpen}
           >
             {menuOpen ? <X size={19} /> : <Menu size={19} />}
@@ -142,7 +144,7 @@ export const MarketingHeader = () => {
           <div className="border-t border-white/[0.07] bg-[var(--ref-sidebar)] px-5 pb-6 pt-4 lg:hidden">
             <nav
               className="mx-auto flex max-w-[1380px] flex-col"
-              aria-label="Mobile navigation"
+              aria-label={translate("Mobile navigation")}
             >
               {navigation.map((item) => (
                 <NavLink
@@ -150,7 +152,7 @@ export const MarketingHeader = () => {
                   to={item.to}
                   className="flex items-center justify-between border-b border-white/[0.06] py-3.5 text-sm font-medium text-slate-200"
                 >
-                  {item.label}
+                  {translate(item.label)}
                   <ChevronDown
                     size={15}
                     className="-rotate-90 text-slate-600"
@@ -162,14 +164,12 @@ export const MarketingHeader = () => {
                   to="/auth"
                   className="rounded-lg border border-white/10 px-4 py-3 text-center text-sm font-semibold text-white"
                 >
-                  Sign in
-                </Link>
+                  {translate("Sign in ")}</Link>
                 <Link
                   to="/auth/register"
                   className="marketing-chrome-cta rounded-lg px-4 py-3 text-center text-sm font-bold transition"
                 >
-                  Open account
-                </Link>
+                  {translate("Open account ")}</Link>
               </div>
             </nav>
           </div>
@@ -179,16 +179,14 @@ export const MarketingHeader = () => {
   );
 };
 
-export const MarketingFooter = () => (
+export const MarketingFooter = () => { useLocale(); return (
   <footer className="marketing-chrome border-t border-white/[0.07]">
     <div className="mx-auto max-w-[1380px] px-5 pb-8 pt-16 sm:px-8 lg:pt-20">
       <div className="grid gap-12 border-b border-white/[0.08] pb-14 lg:grid-cols-[1.25fr_2fr]">
         <div className="max-w-sm">
           <BrandLogo cropPadding className="h-[72px] w-[90px] sm:h-20 sm:w-[100px]" />
           <p className="mt-6 text-sm leading-6 text-slate-500">
-            A multi-market trading workspace designed for clear decisions,
-            precise execution, and complete portfolio visibility.
-          </p>
+            {translate("A multi-market trading workspace designed for clear decisions, precise execution, and complete portfolio visibility. ")}</p>
           <div className="mt-6 grid grid-cols-3 divide-x divide-white/[0.07] border-y border-white/[0.07] py-4">
             {[
               ["Coverage", "Multi-asset"],
@@ -197,10 +195,10 @@ export const MarketingFooter = () => (
             ].map(([label, value]) => (
               <div key={label} className="px-3 first:pl-0">
                 <p className="text-[8px] uppercase tracking-widest text-slate-700">
-                  {label}
+                  {translate(label)}
                 </p>
                 <p className="mt-1.5 text-[10px] font-semibold text-slate-300">
-                  {value}
+                  {translate(value)}
                 </p>
               </div>
             ))}
@@ -209,15 +207,13 @@ export const MarketingFooter = () => (
             to="/support"
             className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-slate-300 transition hover:text-white"
           >
-            <Headphones size={16} className="text-violet-300" /> Visit support
-            centre
-          </Link>
+            <Headphones size={16} className="text-violet-300" /> {translate(" Visit support centre ")}</Link>
         </div>
         <div className="grid grid-cols-2 gap-x-7 gap-y-10 sm:grid-cols-5">
           {footerGroups.map((group) => (
             <div key={group.title}>
               <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">
-                {group.title}
+                {translate(group.title)}
               </h3>
               <ul className="mt-5 space-y-3.5">
                 {group.links.map((link) => (
@@ -226,7 +222,7 @@ export const MarketingFooter = () => (
                       to={link.to}
                       className="text-[13px] text-slate-500 transition hover:text-slate-200"
                     >
-                      {link.label}
+                      {translate(link.label)}
                     </Link>
                   </li>
                 ))}
@@ -238,58 +234,42 @@ export const MarketingFooter = () => (
       <div className="py-8 text-[11px] leading-5 text-slate-600">
         <p>
           <strong className="font-semibold text-slate-500">
-            Risk warning:
-          </strong>{" "}
-          Trading digital assets, derivatives, and leveraged products involves a
-          high degree of risk and may result in losses exceeding the amount
-          committed to a position. These products may not be suitable for every
-          investor. Consider your objectives, experience, and risk tolerance
-          before trading.
-        </p>
+            {translate("Risk warning: ")}</strong>{" "}
+          {translate("Trading digital assets, derivatives, and leveraged products involves a high degree of risk and may result in losses exceeding the amount committed to a position. These products may not be suitable for every investor. Consider your objectives, experience, and risk tolerance before trading. ")}</p>
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <p className="rounded-lg border border-white/[0.06] bg-[var(--ref-soft)] p-3">
             <strong className="block text-[9px] uppercase tracking-widest text-slate-500">
-              Availability
-            </strong>
+              {translate("Availability ")}</strong>
             <span className="mt-1 block">
-              Products and instruments depend on eligibility, account status,
-              and jurisdiction.
-            </span>
+              {translate("Products and instruments depend on eligibility, account status, and jurisdiction. ")}</span>
           </p>
           <p className="rounded-lg border border-white/[0.06] bg-[var(--ref-soft)] p-3">
             <strong className="block text-[9px] uppercase tracking-widest text-slate-500">
-              Execution
-            </strong>
+              {translate("Execution ")}</strong>
             <span className="mt-1 block">
-              Market conditions can affect spreads, liquidity, order fills, and
-              displayed estimates.
-            </span>
+              {translate("Market conditions can affect spreads, liquidity, order fills, and displayed estimates. ")}</span>
           </p>
           <p className="rounded-lg border border-white/[0.06] bg-[var(--ref-soft)] p-3">
             <strong className="block text-[9px] uppercase tracking-widest text-slate-500">
-              Education
-            </strong>
+              {translate("Education ")}</strong>
             <span className="mt-1 block">
-              Public guides explain mechanics and do not provide personalised
-              investment advice.
-            </span>
+              {translate("Public guides explain mechanics and do not provide personalised investment advice. ")}</span>
           </p>
         </div>
         <div className="mt-7 flex flex-col gap-3 border-t border-white/[0.06] pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} HFM. All rights reserved.</p>
+          <p>© {translate(new Date().getFullYear())} {translate(" HFM. All rights reserved.")}</p>
           <p>
-            Market data shown on public pages may be delayed or illustrative.
-          </p>
+            {translate("Market data shown on public pages may be delayed or illustrative. ")}</p>
         </div>
       </div>
     </div>
   </footer>
-);
+); };
 
-export const MarketingLayout = ({ children }: { children: ReactNode }) => (
+export const MarketingLayout = ({ children }: { children: ReactNode }) => { useLocale(); return (
   <div className="landing-page min-h-screen bg-[#090a12] text-white">
     <MarketingHeader />
-    {children}
+    {translate(children)}
     <MarketingFooter />
   </div>
-);
+); };

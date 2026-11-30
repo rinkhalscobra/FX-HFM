@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useMemo, useState } from 'react';
 import { TradingMode } from '../App';
 import { getCfdInstrument } from '../constants/tradingPairs';
@@ -19,6 +20,7 @@ interface OrderBookProps {
 }
 
 const OrderBook: React.FC<OrderBookProps> = ({ selectedPair, orderBook, tradingMode, compact = false }) => {
+  useLocale();
   const { getPriceBySymbol: getCryptoPrice, getCryptoDataBySymbol } = useBybitData();
   const { getPriceBySymbol: getCfdPrice } = useMarketData();
   const { code, formatFiatNumber } = useFiatCurrency();
@@ -62,12 +64,12 @@ const OrderBook: React.FC<OrderBookProps> = ({ selectedPair, orderBook, tradingM
   return (
     <div className={`flex h-full ${compact ? 'min-h-0' : 'min-h-[320px]'} flex-col bg-[#0b0e11]`} translate="no">
       <div className={`flex shrink-0 items-center justify-between border-b border-white/[0.07] ${compact ? 'h-11 px-3' : 'p-4'}`}>
-        {!compact && <h3 className="text-sm font-semibold text-white">{displayBook ? 'Order book' : 'Market reference'}</h3>}
+        {!compact && <h3 className="text-sm font-semibold text-white">{translate(displayBook ? 'Order book' : 'Market reference')}</h3>}
         {displayBook && <div className="flex items-center gap-1">
           {(['both', 'bids', 'asks'] as const).map((mode) => (
             <button key={mode} type="button" onClick={() => setDisplayMode(mode)}
               className={`rounded px-2 py-1 text-[11px] capitalize ${displayMode === mode ? 'bg-violet-500/20 text-violet-200' : 'text-slate-500 hover:text-slate-200'}`}>
-              {mode}
+              {translate(mode)}
             </button>
           ))}
         </div>}
@@ -75,36 +77,36 @@ const OrderBook: React.FC<OrderBookProps> = ({ selectedPair, orderBook, tradingM
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-color:#475569_transparent] [scrollbar-width:thin]">
         {displayBook && <div className="sticky top-0 z-10 grid grid-cols-3 border-b border-white/[0.07] bg-[#0b0e11] p-2 text-[11px] text-slate-500">
-          <div>Price ({usesNativeForexRate ? 'Rate' : code})</div>
-          <div className="text-right">Amount ({baseAsset})</div>
-          <div className="text-right">Total ({baseAsset})</div>
+          <div>Price ({translate(usesNativeForexRate ? 'Rate' : code)})</div>
+          <div className="text-right">Amount ({translate(baseAsset)})</div>
+          <div className="text-right">Total ({translate(baseAsset)})</div>
         </div>}
 
         {!displayBook && (
           <div className="space-y-4 px-4 py-5 text-xs text-slate-400">
             <div className="text-[10px] uppercase tracking-widest text-slate-500">Market reference quote</div>
-            <div className="font-mono text-2xl font-semibold text-white">{currentPrice > 0 ? formatPrice(currentPrice) : '--'}</div>
+            <div className="font-mono text-2xl font-semibold text-white">{translate(currentPrice > 0 ? formatPrice(currentPrice) : '--')}</div>
             {cryptoQuote && <div className="grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-4">
               <div><div className="text-slate-500">24h change</div><div className={cryptoQuote.change_24h >= 0 ? 'text-emerald-400' : 'text-rose-400'}>{cryptoQuote.change_24h.toFixed(2)}%</div></div>
-              <div><div className="text-slate-500">Source time</div><div className="text-slate-200">{new Date(cryptoQuote.timestamp).toLocaleTimeString()}</div></div>
-              <div><div className="text-slate-500">24h high</div><div className="text-slate-200">{cryptoQuote.high_price_24h > 0 ? formatPrice(cryptoQuote.high_price_24h) : '--'}</div></div>
-              <div><div className="text-slate-500">24h low</div><div className="text-slate-200">{cryptoQuote.low_price_24h > 0 ? formatPrice(cryptoQuote.low_price_24h) : '--'}</div></div>
+              <div><div className="text-slate-500">Source time</div><div className="text-slate-200">{new Date(cryptoQuote.timestamp).toLocaleTimeString(getLocale())}</div></div>
+              <div><div className="text-slate-500">24h high</div><div className="text-slate-200">{translate(cryptoQuote.high_price_24h > 0 ? formatPrice(cryptoQuote.high_price_24h) : '--')}</div></div>
+              <div><div className="text-slate-500">24h low</div><div className="text-slate-200">{translate(cryptoQuote.low_price_24h > 0 ? formatPrice(cryptoQuote.low_price_24h) : '--')}</div></div>
             </div>}
             <div className="border-t border-white/[0.07] pt-3 text-slate-500">Order book depth is unavailable for this market.</div>
           </div>
         )}
 
         {displayBook && (displayMode === 'both' || displayMode === 'asks') && (
-          <div className="border-b border-white/[0.07]">{asks.slice().reverse().map((entry, index) => renderLevel(entry, 'ask', index))}</div>
+          <div className="border-b border-white/[0.07]">{translate(asks.slice().reverse().map((entry, index) => renderLevel(entry, 'ask', index)))}</div>
         )}
         {displayBook && displayMode === 'both' && (
           <div className="grid grid-cols-3 border-b border-white/[0.07] bg-white/[0.025] p-2 text-xs">
-            <div className="font-mono font-semibold text-cyan-400">{currentPrice > 0 ? formatPrice(currentPrice) : '—'}</div>
+            <div className="font-mono font-semibold text-cyan-400">{translate(currentPrice > 0 ? formatPrice(currentPrice) : '—')}</div>
             <div className="text-right text-slate-500">Mark price</div><div />
           </div>
         )}
         {displayBook && (displayMode === 'both' || displayMode === 'bids') && (
-          <div>{bids.map((entry, index) => renderLevel(entry, 'bid', index))}</div>
+          <div>{translate(bids.map((entry, index) => renderLevel(entry, 'bid', index)))}</div>
         )}
       </div>
     </div>

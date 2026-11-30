@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Activity, Wifi, WifiOff, Play, Square, RefreshCw, Database } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
@@ -12,6 +13,7 @@ interface CommodityData {
 }
 
 const FinnhubWebSocketTest: React.FC = () => {
+  useLocale();
   const { marketData, isConnected: realtimeConnected } = useMarketData();
   const [isDataLoading, setIsDataLoading] = useState(false);
   const [messages, setMessages] = useState<string[]>([]);
@@ -35,7 +37,7 @@ const FinnhubWebSocketTest: React.FC = () => {
   ], []);
 
   const addMessage = (message: string) => {
-    const timestamp = new Date().toLocaleTimeString();
+    const timestamp = new Date().toLocaleTimeString(getLocale());
     setMessages(prev => [`[${timestamp}] ${message}`, ...prev.slice(0, 49)]);
   };
 
@@ -67,12 +69,12 @@ const FinnhubWebSocketTest: React.FC = () => {
     }
 
     addMessage("🚀 Starting commodity data monitoring from Supabase market_data table...");
-    addMessage(`📊 Found ${Object.keys(commodityData).length} commodities with current data`);
+    addMessage(translate("📊 Found {{v1}} commodities with current data", { v1: Object.keys(commodityData).length }));
     
     // Set up interval to log updates every 30 seconds
     intervalRef.current = window.setInterval(() => {
       const currentData = Object.keys(commodityData).length;
-      addMessage(`🔄 Monitoring ${currentData} commodities from market_data table`);
+      addMessage(translate("🔄 Monitoring {{v1}} commodities from market_data table", { v1: currentData }));
     }, 30000);
   };
 
@@ -117,9 +119,8 @@ const FinnhubWebSocketTest: React.FC = () => {
             </div>
             <div>
               <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-400 via-cyan-400 to-emerald-400 bg-clip-text text-transparent">
-                Commodity Data from Supabase
-              </h1>
-              <p className="text-slate-400">Real-time commodity data from Supabase market_data table</p>
+                {translate("Commodity Data from Supabase ")}</h1>
+              <p className="text-slate-400">{translate("Real-time commodity data from Supabase market_data table")}</p>
             </div>
           </div>
 
@@ -129,7 +130,7 @@ const FinnhubWebSocketTest: React.FC = () => {
             }`}>
               {realtimeConnected ? <Database size={16} /> : <WifiOff size={16} />}
               <span className="text-sm font-medium">
-                {realtimeConnected ? 'Supabase Connected' : 'Supabase Disconnected'}
+                {translate(realtimeConnected ? 'Supabase Connected' : 'Supabase Disconnected')}
               </span>
             </div>
 
@@ -142,13 +143,11 @@ const FinnhubWebSocketTest: React.FC = () => {
                 {isDataLoading ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Loading...
-                  </>
+                    {translate("Loading... ")}</>
                 ) : (
                   <>
                     <Play size={18} />
-                    Start Fetching
-                  </>
+                    {translate("Start Fetching ")}</>
                 )}
               </button>
             ) : (
@@ -157,8 +156,7 @@ const FinnhubWebSocketTest: React.FC = () => {
                 className="bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-red-500/25 flex items-center gap-2"
               >
                 <Square size={18} />
-                Stop Fetching
-              </button>
+                {translate("Stop Fetching ")}</button>
             )}
           </div>
         </div>
@@ -167,7 +165,7 @@ const FinnhubWebSocketTest: React.FC = () => {
         {error && (
           <div className="mb-6 bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-center gap-3">
             <Database size={20} className="text-red-400 flex-shrink-0" />
-            <span className="text-red-400">{error}</span>
+            <span className="text-red-400">{translate(error)}</span>
           </div>
         )}
 
@@ -177,11 +175,9 @@ const FinnhubWebSocketTest: React.FC = () => {
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-semibold text-white flex items-center gap-2">
                 <Database size={20} className="text-blue-400" />
-                Commodity Prices from Supabase
-              </h2>
+                {translate("Commodity Prices from Supabase ")}</h2>
               <div className="text-xs text-slate-400 bg-slate-700/50 px-3 py-1 rounded-full">
-                {Object.keys(commodityData).length} active
-              </div>
+                {Object.keys(commodityData).length} {translate(" active ")}</div>
             </div>
 
             <div className="space-y-4">
@@ -202,7 +198,7 @@ const FinnhubWebSocketTest: React.FC = () => {
                           hasData ? 'bg-emerald-400' : 'bg-slate-600'
                         }`}></div>
                         <div>
-                          <div className="font-medium text-white">{commodity.display}</div>
+                          <div className="font-medium text-white">{translate(commodity.display)}</div>
                           <div className="text-xs text-slate-400">{commodity.name}</div>
                         </div>
                       </div>
@@ -216,14 +212,14 @@ const FinnhubWebSocketTest: React.FC = () => {
                             <div className={`text-sm flex items-center gap-1 ${
                               data.change >= 0 ? 'text-emerald-400' : 'text-red-400'
                             }`}>
-                              {data.change >= 0 ? '+' : ''}{data.change.toFixed(2)}%
+                              {translate(data.change >= 0 ? '+' : '')}{data.change.toFixed(2)}%
                             </div>
                             <div className="text-xs text-slate-500">
-                              {new Date(data.timestamp).toLocaleTimeString()}
+                              {new Date(data.timestamp).toLocaleTimeString(getLocale())}
                             </div>
                           </>
                         ) : (
-                          <div className="text-slate-500 text-sm">No data</div>
+                          <div className="text-slate-500 text-sm">{translate("No data")}</div>
                         )}
                       </div>
                     </div>
@@ -235,10 +231,9 @@ const FinnhubWebSocketTest: React.FC = () => {
             {Object.keys(commodityData).length === 0 && intervalRef.current && (
               <div className="text-center py-8 text-slate-500">
                 <Database size={48} className="mx-auto mb-4 opacity-50" />
-                <p>Waiting for commodity data from Supabase...</p>
+                <p>{translate("Waiting for commodity data from Supabase...")}</p>
                 <p className="text-sm text-slate-600 mt-2">
-                  Tracking {testCommodities.length} commodity symbols
-                </p>
+                  {translate("Tracking ")}{testCommodities.length} {translate(" commodity symbols ")}</p>
               </div>
             )}
           </div>
@@ -246,7 +241,7 @@ const FinnhubWebSocketTest: React.FC = () => {
           {/* Data Fetching Messages Log */}
           <div className="app-surface-primary rounded-2xl p-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold text-white">Data Fetching Log</h2>
+              <h2 className="text-xl font-semibold text-white">{translate("Data Fetching Log")}</h2>
               <button
                 onClick={clearMessages}
                 className="text-slate-400 hover:text-white transition-colors p-2 rounded-lg hover:bg-slate-700/50"
@@ -270,13 +265,12 @@ const FinnhubWebSocketTest: React.FC = () => {
                         'text-slate-300'
                       }`}
                     >
-                      {message}
+                      {translate(message)}
                     </div>
                   ))
                 ) : (
                   <div className="text-slate-500 text-center py-8">
-                    No messages yet. Start fetching to see data updates.
-                  </div>
+                    {translate("No messages yet. Start fetching to see data updates. ")}</div>
                 )}
               </div>
             </div>
@@ -285,38 +279,37 @@ const FinnhubWebSocketTest: React.FC = () => {
 
         {/* Data Source Info */}
         <div className="mt-8 app-surface-primary rounded-2xl p-6">
-          <h3 className="text-lg font-semibold text-white mb-4">Data Source Details</h3>
+          <h3 className="text-lg font-semibold text-white mb-4">{translate("Data Source Details")}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <div className="text-sm text-slate-400 mb-2">Data Source</div>
+              <div className="text-sm text-slate-400 mb-2">{translate("Data Source")}</div>
               <div className="app-surface-muted rounded-lg p-3 border border-slate-700/50">
                 <code className="text-cyan-400 text-xs break-all">
-                  Supabase market_data table (realtime updates)
-                </code>
+                  {"Supabase market_data table (realtime updates) "}</code>
               </div>
             </div>
             
             <div>
-              <div className="text-sm text-slate-400 mb-2">Status</div>
+              <div className="text-sm text-slate-400 mb-2">{translate("Status")}</div>
               <div className="app-surface-muted rounded-lg p-3 border border-slate-700/50">
                 <div className="space-y-1 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Realtime:</span>
+                    <span className="text-slate-400">{translate("Realtime:")}</span>
                     <span className={realtimeConnected ? 'text-emerald-400' : 'text-red-400'}>
-                      {realtimeConnected ? 'Yes' : 'No'}
+                      {translate(realtimeConnected ? 'Yes' : 'No')}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Symbols:</span>
+                    <span className="text-slate-400">{translate("Symbols:")}</span>
                     <span className="text-white">{testCommodities.length}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Data Available:</span>
+                    <span className="text-slate-400">{translate("Data Available:")}</span>
                     <span className="text-white">{Object.keys(commodityData).length}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Fetch Interval:</span>
-                    <span className="text-white">{intervalRef.current ? '30s' : 'Stopped'}</span>
+                    <span className="text-slate-400">{translate("Fetch Interval:")}</span>
+                    <span className="text-white">{translate(intervalRef.current ? '30s' : 'Stopped')}</span>
                   </div>
                 </div>
               </div>
@@ -326,7 +319,7 @@ const FinnhubWebSocketTest: React.FC = () => {
 
         {/* Supabase Data Format */}
         <div className="mt-8 app-surface-primary rounded-2xl p-6">
-          <h3 className="text-lg font-semibold text-white mb-4">Supabase Data Format</h3>
+          <h3 className="text-lg font-semibold text-white mb-4">{translate("Supabase Data Format")}</h3>
           <div className="app-surface-muted rounded-lg p-4 border border-slate-700/50">
             <pre className="text-cyan-400 text-sm overflow-x-auto">
 {`{
@@ -346,16 +339,16 @@ const FinnhubWebSocketTest: React.FC = () => {
 
         {/* Tracked Symbols */}
         <div className="mt-8 app-surface-primary rounded-2xl p-6">
-          <h3 className="text-lg font-semibold text-white mb-4">Tracked Commodity Symbols</h3>
+          <h3 className="text-lg font-semibold text-white mb-4">{translate("Tracked Commodity Symbols")}</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {testCommodities.map((commodity) => (
               <div key={commodity.symbol} className="app-surface-muted rounded-lg p-3 border border-slate-700/50">
-                <div className="font-medium text-white text-sm">{commodity.display}</div>
+                <div className="font-medium text-white text-sm">{translate(commodity.display)}</div>
                 <div className="text-xs text-slate-400">{commodity.symbol}</div>
                 <div className={`text-xs mt-1 ${
                   commodityData[commodity.display] ? 'text-emerald-400' : 'text-slate-500'
                 }`}>
-                  {commodityData[commodity.display] ? '✅ Data Available' : '⏳ No Data'}
+                  {translate(commodityData[commodity.display] ? '✅ Data Available' : '⏳ No Data')}
                 </div>
               </div>
             ))}
@@ -364,11 +357,9 @@ const FinnhubWebSocketTest: React.FC = () => {
           <div className="mt-4 bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 flex items-start gap-3">
             <Database size={18} className="text-blue-400 mt-0.5 flex-shrink-0" />
             <div>
-              <p className="text-blue-400 text-sm font-medium">Data Source Information</p>
+              <p className="text-blue-400 text-sm font-medium">{translate("Data Source Information")}</p>
               <p className="text-slate-300 text-xs mt-1">
-                All market data (crypto, forex, commodities, stocks) comes exclusively from the market_data table in Supabase. 
-                Live updates are received through Supabase realtime subscriptions. No external APIs are used for price display.
-              </p>
+                {translate("All market data (crypto, forex, commodities, stocks) comes exclusively from the market_data table in Supabase. Live updates are received through Supabase realtime subscriptions. No external APIs are used for price display. ")}</p>
             </div>
           </div>
         </div>

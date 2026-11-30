@@ -92,6 +92,10 @@ Trade, staking and robot settlements remain controlled by their originating work
 
 ## Verification
 
+The public site, account workspace, authentication forms and CRM share the same English, German, French, Spanish and Italian selector. Language preference is stored under `i18nextLng`; regional language codes resolve to their supported base language. Switching languages preserves forms and account selection. Interface copy is translated at render time, while IDs, case numbers, user content, financial values and API enum values retain their original meaning.
+
+The bundled catalogs live in `src/locales/<language>/translation.json` (existing named keys) and `interface.json` (English source phrases). Use `translate()` from `src/lib/localization.ts` for interface text and `useLocale()` in components that render it. Dates and numbers use the selected locale independently of the account currency. Run `npm run test:localization` to check catalog coverage and interpolation; the browser suite also verifies language switching, persistence and translated routes.
+
 ```sh
 npm run test:permissions
 deno test --no-lock --node-modules-dir=none tests/hfm-edge.test.ts

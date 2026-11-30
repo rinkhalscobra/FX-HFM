@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, Check, ChevronDown, Search } from 'lucide-react';
 import { CFD_INSTRUMENTS, getCfdInstrument } from '../constants/tradingPairs';
@@ -12,6 +13,7 @@ interface CfdMarketHeaderProps {
 }
 
 export default function CfdMarketHeader({ selectedPair, currentPrice, onSelectPair }: CfdMarketHeaderProps) {
+  useLocale();
   const { getMarketDataBySymbol, getPriceBySymbol, quotesReady } = useMarketData();
   const { code, formatFiatPrice, formatFiatCompact } = useFiatCurrency();
   const [isOpen, setIsOpen] = useState(false);
@@ -72,13 +74,13 @@ export default function CfdMarketHeader({ selectedPair, currentPrice, onSelectPa
           {selectedPair} <ChevronDown size={14} className="text-slate-500" />
         </button>
         <div className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">
-          {instrument?.name || 'CFD instrument'} <span className="ml-1 rounded bg-violet-400/10 px-1.5 py-0.5 text-violet-300">CFD</span>
+          {instrument?.name || translate('CFD instrument')} <span className="ml-1 rounded bg-violet-400/10 px-1.5 py-0.5 text-violet-300">CFD</span>
         </div>
         {isOpen && (
           <div className="absolute left-0 top-[calc(100%+12px)] z-50 w-[370px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-[#2b3139] bg-[#11151b] shadow-2xl shadow-black/60">
             <div className="relative border-b border-[#2b3139] p-3">
               <Search size={15} className="pointer-events-none absolute left-6 top-1/2 -translate-y-1/2 text-slate-500" />
-              <input autoFocus type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search instruments"
+              <input autoFocus type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={translate("Search instruments")}
                 className="h-9 w-full rounded-md border border-[#2b3139] bg-[#0b0e11] pl-9 pr-3 text-xs text-white outline-none placeholder:text-slate-600 focus:border-violet-400/60" />
             </div>
             <div role="listbox" className="max-h-[360px] overflow-y-auto overscroll-contain [scrollbar-width:thin]">
@@ -104,14 +106,14 @@ export default function CfdMarketHeader({ selectedPair, currentPrice, onSelectPa
         )}
       </div>
       <div className="min-w-[140px]">
-        <div className="font-mono text-lg font-semibold tabular-nums text-emerald-400">{price > 0 ? formatPrice(price) : '--'}</div>
+        <div className="font-mono text-lg font-semibold tabular-nums text-emerald-400">{translate(price > 0 ? formatPrice(price) : '--')}</div>
         <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500">
           <span className={`h-1.5 w-1.5 rounded-full ${quoteIsFresh ? 'bg-emerald-400' : quoteUnavailable ? 'bg-slate-500' : 'animate-pulse bg-sky-400'}`} />
-          {quoteIsFresh ? 'Market price' : quoteUnavailable ? 'Price unavailable' : 'Loading market'} {isForex ? '· rate' : `· ${code}`}
+          {translate(quoteIsFresh ? 'Market price' : quoteUnavailable ? 'Price unavailable' : 'Loading market')} {translate(isForex ? '· rate' : `· ${code}`)}
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-8 gap-y-2">
-        {metrics.map((metric) => <div key={metric.label} className="min-w-[90px]"><div className="text-[11px] text-slate-500">{metric.label}</div><div className={`mt-1 font-mono text-xs tabular-nums text-slate-200 ${metric.accent || ''}`}>{metric.value}</div></div>)}
+        {metrics.map((metric) => <div key={metric.label} className="min-w-[90px]"><div className="text-[11px] text-slate-500">{translate(metric.label)}</div><div className={`mt-1 font-mono text-xs tabular-nums text-slate-200 ${metric.accent || ''}`}>{translate(metric.value)}</div></div>)}
       </div>
       {quoteIsFresh && (
         <div className="hidden items-center gap-2 rounded-md border border-emerald-400/15 bg-emerald-400/[0.06] px-2.5 py-1.5 text-[11px] text-emerald-300 2xl:flex">

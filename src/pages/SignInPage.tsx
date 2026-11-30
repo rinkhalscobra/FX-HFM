@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ChevronRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
@@ -7,6 +8,7 @@ import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../hooks/useAuth';
 
 const SignInPage: React.FC = () => {
+  useLocale();
   const { t } = useTranslation();
   const { signIn } = useAuth();
   const navigate = useNavigate();
@@ -53,19 +55,17 @@ const SignInPage: React.FC = () => {
           {error && (
             <div className="mb-6 flex items-center gap-3 rounded-xl border-2 border-red-600 bg-red-600/30 p-4 shadow-lg shadow-red-500/20">
               <AlertCircle size={20} className="shrink-0 text-red-400" />
-              <span className="text-red-400">{error}</span>
+              <span className="text-red-400">{translate(error)}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            <label className="block text-sm text-slate-200">Account type
-              <select className="app-input w-full mt-2 rounded-xl p-3" value={loginKind} onChange={event => setLoginKind(event.target.value as 'client' | 'staff')}>
-                <option value="client">Client</option><option value="staff">Staff</option>
+            <label className="block text-sm text-slate-200">{translate("Account type ")}<select className="app-input w-full mt-2 rounded-xl p-3" value={loginKind} onChange={event => setLoginKind(event.target.value as 'client' | 'staff')}>
+                <option value="client">{translate("Client")}</option><option value="staff">{translate("Staff")}</option>
               </select>
             </label>
-            {loginKind === 'client' && <label className="block text-sm text-slate-200">Case number
-              <input className="app-input w-full mt-2 rounded-xl p-3" value={caseNumber} onChange={event => setCaseNumber(event.target.value)} autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} maxLength={64} required />
-              <span className="block mt-2 text-xs">Enter your agent’s case number exactly, including capital letters.</span>
+            {loginKind === 'client' && <label className="block text-sm text-slate-200">{translate("Case number ")}<input className="app-input w-full mt-2 rounded-xl p-3" value={caseNumber} onChange={event => setCaseNumber(event.target.value)} autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} maxLength={64} required />
+              <span className="block mt-2 text-xs">{translate("Enter your agent’s case number exactly, including capital letters.")}</span>
             </label>}
             <div>
               <label className="mb-2 block text-sm text-slate-400">{t('auth.email')}</label>
@@ -103,7 +103,7 @@ const SignInPage: React.FC = () => {
                   type="button"
                   onClick={() => setShowPassword((visible) => !visible)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-white"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={translate(showPassword ? 'Hide password' : 'Show password')}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>

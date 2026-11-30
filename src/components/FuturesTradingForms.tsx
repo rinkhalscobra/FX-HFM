@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 ﻿import AppSelect from './AppSelect';
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { AlertTriangle, CheckCircle, Plus, CreditCard as Edit2, X } from 'lucide-react';
@@ -47,6 +48,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
   calculateLiquidationPrice,
   onFuturesTrade
 }) => {
+  useLocale();
   const { t } = useTranslation();
   const { code, convertUsdToDisplay, convertDisplayToUsd, formatFiat, formatFiatPrice } = useFiatCurrency();
   const { getCryptoDataBySymbol, getPriceDirection, quotesReady } = useBybitData();
@@ -117,7 +119,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
 
   const getConnectionIndicator = () => {
     return <div className={`h-2 w-2 rounded-full ${livePairPrice > 0 ? 'bg-emerald-400' : quotesReady ? 'bg-slate-500' : 'animate-pulse bg-sky-400'}`}
-      title={livePairPrice > 0 ? 'Market current' : quotesReady ? 'Market unavailable' : 'Loading market'} />;
+      title={translate(livePairPrice > 0 ? 'Market current' : quotesReady ? 'Market unavailable' : 'Loading market')} />;
   };
 
   const priceDirection = getPriceDirection(selectedPair);
@@ -289,8 +291,8 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
       const opened = await Promise.resolve(onFuturesTrade(selectedPair, 'long', amount, leverage, marginType, longStopLoss || undefined, longTakeProfit || undefined, orderType, entryPrice));
       if (!opened) throw new Error('The position was not accepted');
       setSuccessMessage(orderType === 'limit'
-        ? `Long limit order placed for ${amount} ${selectedPair.replace('USDT', '')}`
-        : `Long position opened for ${amount} ${selectedPair.replace('USDT', '')}`);
+        ? translate("Long limit order placed for {{v1}} {{v2}}", { v1: amount, v2: selectedPair.replace('USDT', '') })
+        : translate("Long position opened for {{v1}} {{v2}}", { v1: amount, v2: selectedPair.replace('USDT', '') }));
       setLongAmount('');
       setLongPercentage(0);
       setLongStopLoss(null);
@@ -329,8 +331,8 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
       const opened = await Promise.resolve(onFuturesTrade(selectedPair, 'short', amount, leverage, marginType, shortStopLoss || undefined, shortTakeProfit || undefined, orderType, entryPrice));
       if (!opened) throw new Error('The position was not accepted');
       setSuccessMessage(orderType === 'limit'
-        ? `Short limit order placed for ${amount} ${selectedPair.replace('USDT', '')}`
-        : `Short position opened for ${amount} ${selectedPair.replace('USDT', '')}`);
+        ? translate("Short limit order placed for {{v1}} {{v2}}", { v1: amount, v2: selectedPair.replace('USDT', '') })
+        : translate("Short position opened for {{v1}} {{v2}}", { v1: amount, v2: selectedPair.replace('USDT', '') }));
       setShortAmount('');
       setShortPercentage(0);
       setShortStopLoss(null);
@@ -418,7 +420,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
           <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/[0.07] px-4">
             <h2 className="text-sm font-semibold text-white">Place order</h2>
             <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500">
-              {getConnectionIndicator()} {livePairPrice > 0 ? 'Market current' : quotesReady ? 'Unavailable' : 'Loading'}
+              {translate(getConnectionIndicator())} {translate(livePairPrice > 0 ? 'Market current' : quotesReady ? 'Unavailable' : 'Loading')}
             </div>
           </div>
 
@@ -426,7 +428,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
             {(errorMessage || successMessage) && (
               <div className={`mb-3 flex items-start gap-2 rounded-md border px-3 py-2.5 text-xs ${errorMessage ? 'border-rose-400/25 bg-rose-400/[0.08] text-rose-300' : 'border-emerald-400/25 bg-emerald-400/[0.08] text-emerald-300'}`}>
                 {errorMessage ? <AlertTriangle size={15} className="mt-0.5 shrink-0" /> : <CheckCircle size={15} className="mt-0.5 shrink-0" />}
-                <span>{errorMessage || successMessage}</span>
+                <span>{translate(errorMessage || successMessage)}</span>
               </div>
             )}
 
@@ -489,7 +491,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
                     disabled={isLeverageLocked}
                     className="h-[38px] w-full appearance-none rounded-md border border-white/[0.08] bg-[#161a1e] px-3 font-mono text-xs font-semibold text-white outline-none transition focus:border-violet-400/50 disabled:cursor-not-allowed"
                   >
-                    {leverageOptions.map((option) => <option key={option} value={option}>{option}x</option>)}
+                    {leverageOptions.map((option) => <option key={option} value={option}>{translate(option)}x</option>)}
                   </AppSelect>
                 </div>
               </div>
@@ -501,8 +503,8 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
             </div>
 
             <label className={`mb-1.5 flex items-center justify-between text-[11px] text-slate-500 ${orderType === 'market' ? 'hidden' : ''}`}>
-              <span>{orderType === 'market' ? 'Mark price' : 'Limit price'}</span>
-              <span className="text-slate-600">{code}</span>
+              <span>{translate(orderType === 'market' ? 'Mark price' : 'Limit price')}</span>
+              <span className="text-slate-600">{translate(code)}</span>
             </label>
             {orderType === 'market' ? (
               <div className={`hidden mb-3 flex h-11 items-center justify-between rounded-md border border-white/[0.09] bg-[#161a1e] px-3 font-mono text-sm tabular-nums ${priceColorClass} ${priceFlashClass}`}>
@@ -512,7 +514,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
             ) : (
               <div className="relative mb-3">
                 <input
-                  aria-label="Limit price"
+                  aria-label={translate("Limit price")}
                   type="text"
                   inputMode="decimal"
                   value={limitPrice}
@@ -520,17 +522,17 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
                   placeholder={convertUsdToDisplay(livePairPrice).toFixed(4)}
                   className="h-11 w-full rounded-md border border-white/[0.09] bg-[#161a1e] px-3 pr-14 font-mono text-sm text-white outline-none transition placeholder:text-slate-700 hover:border-white/[0.16] focus:border-violet-400/50 focus:ring-1 focus:ring-violet-400/20"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-500">{code}</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-500">{translate(code)}</span>
               </div>
             )}
 
             <label className="mb-1.5 flex items-center justify-between text-[11px] text-slate-500">
-              <span>{selectedPair} / {t('futures.amount')} ({baseAsset})</span>
+              <span>{selectedPair} / {t('futures.amount')} ({translate(baseAsset)})</span>
               <span>Price: {convertUsdToDisplay(livePairPrice).toFixed(4)}</span>
             </label>
             <div className="relative mb-2">
               <input
-                aria-label="Order amount"
+                aria-label={translate("Order amount")}
                 type="text"
                 inputMode="decimal"
                 placeholder="0.0000"
@@ -538,7 +540,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
                 onChange={(event) => updateAmount(event.target.value)}
                 className="h-11 w-full rounded-md border border-white/[0.09] bg-[#161a1e] px-3 pr-14 font-mono text-sm text-white outline-none transition placeholder:text-slate-700 hover:border-white/[0.16] focus:border-violet-400/50 focus:ring-1 focus:ring-violet-400/20"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-500">{baseAsset}</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-500">{translate(baseAsset)}</span>
             </div>
 
             <div className="relative mb-5 pt-3">
@@ -552,7 +554,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
                     className="group flex flex-col items-center gap-1.5 text-[10px] text-slate-500 transition hover:text-slate-300"
                   >
                     <span className={`h-3 w-3 rotate-45 border transition ${activePercentage >= percentage ? (isLong ? 'border-emerald-400 bg-emerald-400' : 'border-rose-400 bg-rose-400') : 'border-slate-600 bg-[#0b0e11] group-hover:border-slate-400'}`} />
-                    {percentage}%
+                    {translate(percentage)}%
                   </button>
                 ))}
               </div>
@@ -578,7 +580,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
             <dl className="mb-4 space-y-2 border-t border-white/[0.07] pt-3 text-[11px]">
               <div className="flex justify-between gap-3"><dt className="text-slate-500">{t('trading.requiredMargin')}</dt><dd className="font-mono tabular-nums text-slate-300">{formatFiat(requiredMargin)}</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-slate-500">Est. liquidation</dt><dd className="font-mono tabular-nums text-rose-300">{formatFiatPrice(liquidationPrice)}</dd></div>
-              {activeSpreadInfo && <div className="flex justify-between gap-3"><dt className="text-slate-500">Spread ({activeSpreadInfo.percentage})</dt><dd className="font-mono tabular-nums text-amber-300">{formatFiat(parseFloat(activeSpreadInfo.cost))}</dd></div>}
+              {activeSpreadInfo && <div className="flex justify-between gap-3"><dt className="text-slate-500">Spread ({translate(activeSpreadInfo.percentage)})</dt><dd className="font-mono tabular-nums text-amber-300">{formatFiat(parseFloat(activeSpreadInfo.cost))}</dd></div>}
             </dl>
 
             <button
@@ -587,7 +589,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
               disabled={canSubmit}
               className={`h-12 w-full rounded-md text-sm font-bold text-white shadow-lg transition enabled:hover:brightness-110 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-500 ${isLong ? 'bg-emerald-500 shadow-emerald-500/15' : 'bg-rose-500 shadow-rose-500/15'}`}
             >
-              {isSubmitting ? 'Placing order...' : isLong ? t('futures.buyLong') : t('futures.sellShort')}
+              {translate(isSubmitting ? 'Placing order...' : isLong ? t('futures.buyLong') : t('futures.sellShort'))}
             </button>
           </div>
         </div>
@@ -606,14 +608,14 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
       {errorMessage && (
         <div className="mb-4 md:mb-6 bg-red-500/10 border border-red-500/30 rounded-xl p-3 md:p-4 flex items-center gap-2 md:gap-3">
           <AlertTriangle size={20} className="text-red-400 flex-shrink-0" />
-          <span className="text-red-400">{errorMessage}</span>
+          <span className="text-red-400">{translate(errorMessage)}</span>
         </div>
       )}
       
       {successMessage && (
         <div className="mb-4 md:mb-6 bg-green-500/10 border border-green-500/30 rounded-xl p-3 md:p-4 flex items-center gap-2 md:gap-3">
           <CheckCircle size={20} className="text-green-400 flex-shrink-0" />
-          <span className="text-green-400">{successMessage}</span>
+          <span className="text-green-400">{translate(successMessage)}</span>
         </div>
       )}
 
@@ -644,7 +646,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
           </div>
           
           <div className="bg-gradient-to-r from-indigo-400 via-purple-400 to-fuchsia-400 bg-clip-text text-xl font-bold text-transparent sm:text-2xl">
-            {leverage}x
+            {translate(leverage)}x
           </div>
         </div>
 
@@ -654,9 +656,9 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
           {isLeverageLocked ? (
             <div className="flex items-center gap-2">
               <div className="px-3 py-2 text-xs rounded-lg font-medium bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-lg shadow-purple-500/20">
-                {minAllowedLeverage}x
+                {translate(minAllowedLeverage)}x
               </div>
-              <span className="text-slate-500 text-xs">(Fixed)</span>
+              <span className="text-slate-500 text-xs">{translate("(Fixed)")}</span>
             </div>
           ) : (
             <div className="flex gap-2 overflow-x-auto pb-1 hide-scrollbar xl:grid xl:w-full xl:max-w-[520px] xl:grid-cols-6 xl:overflow-visible xl:pb-0">
@@ -670,7 +672,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
                       : `${optionSurfaceClass} border border-slate-600/30 text-slate-400 hover:text-white ${optionHoverSurfaceClass}`
                   }`}
                 >
-                  {lev}x
+                  {translate(lev)}x
                 </button>
               ))}
             </div>
@@ -719,8 +721,8 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
             {/* Price Input */}
             <div className="mb-3">
               <label className="flex items-center gap-2 text-sm text-slate-400 mb-1 md:mb-3">
-                {getConnectionIndicator()}
-                {t('common.price')} ({code})
+                {translate(getConnectionIndicator())}
+                {t('common.price')} ({translate(code)})
               </label>
               <input
                 type="text"
@@ -733,12 +735,12 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
             {/* Amount Input */}
             <div className="mb-3">
               <label className="block text-sm text-slate-400 mb-1 md:mb-3">
-                {t('trading.amount')} ({selectedPair.replace('USDT', '')})
+                {t('trading.amount')} ({translate(selectedPair.replace('USDT', ''))})
               </label>
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Minimum 0.0001"
+                  placeholder={translate("Minimum 0.0001")}
                   value={longAmount}
                   onChange={(e) => {
                     setLongAmount(e.target.value);
@@ -748,7 +750,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
                   translate="no"
                 />
                 <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 text-sm font-medium" translate="no">
-                  {selectedPair.replace('USDT', '')}
+                  {translate(selectedPair.replace('USDT', ''))}
                 </span>
               </div>
             </div>
@@ -765,7 +767,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
                       : `${softOptionSurfaceClass} border border-slate-600/30 text-slate-400 hover:text-white ${softOptionHoverSurfaceClass}`
                   }`}
                 >
-                  {percentage}%
+                  {translate(percentage)}%
                 </button>
               ))}
             </div>
@@ -828,7 +830,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
                 </div>
                 {longSpreadInfo && (
                   <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-500">
-                    <span>Spread Cost ({longSpreadInfo.percentage})</span>
+                    <span>{translate("Spread Cost (")}{translate(longSpreadInfo.percentage)})</span>
                     <span className="text-orange-400 font-mono" translate="no">{formatFiat(parseFloat(longSpreadInfo.cost))}</span>
                   </div>
                 )}
@@ -865,8 +867,8 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
             {/* Price Input */}
             <div className="mb-3">
               <label className="flex items-center gap-2 text-sm text-slate-400 mb-1 md:mb-3">
-                {getConnectionIndicator()}
-                {t('common.price')} ({code})
+                {translate(getConnectionIndicator())}
+                {t('common.price')} ({translate(code)})
               </label>
               <input
                 id="short-price-input"
@@ -880,12 +882,12 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
             {/* Amount Input */}
             <div className="mb-3">
               <label className="block text-sm text-slate-400 mb-1 md:mb-3">
-                {t('trading.amount')} ({selectedPair.replace('USDT', '')})
+                {t('trading.amount')} ({translate(selectedPair.replace('USDT', ''))})
               </label>
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Minimum 0.0001"
+                  placeholder={translate("Minimum 0.0001")}
                   value={shortAmount}
                   onChange={(e) => {
                     setShortAmount(e.target.value);
@@ -895,7 +897,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
                   translate="no"
                 />
                 <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 text-sm font-medium" translate="no">
-                  {selectedPair.replace('USDT', '')}
+                  {translate(selectedPair.replace('USDT', ''))}
                 </span>
               </div>
             </div>
@@ -912,7 +914,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
                       : `${softOptionSurfaceClass} border border-slate-600/30 text-slate-400 hover:text-white ${softOptionHoverSurfaceClass}`
                   }`}
                 >
-                  {percentage}%
+                  {translate(percentage)}%
                 </button>
               ))}
             </div>
@@ -975,7 +977,7 @@ const FuturesTradingForms: React.FC<FuturesTradingFormsProps> = ({
                 </div>
                 {shortSpreadInfo && (
                   <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-500">
-                    <span>Spread Cost ({shortSpreadInfo.percentage})</span>
+                    <span>{translate("Spread Cost (")}{translate(shortSpreadInfo.percentage)})</span>
                     <span className="text-orange-400 font-mono" translate="no">{formatFiat(parseFloat(shortSpreadInfo.cost))}</span>
                   </div>
                 )}

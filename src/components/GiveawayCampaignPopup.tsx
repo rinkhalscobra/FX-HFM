@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useEffect, useState } from 'react';
 import { Gift, X, Calendar, Euro, Ticket } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
@@ -19,6 +20,7 @@ interface GiveawayCampaignPopupProps {
 }
 
 export default function GiveawayCampaignPopup({ forceShow = false }: GiveawayCampaignPopupProps) {
+  useLocale();
   const { formatFiatWhole: formatCurrency } = useFiatCurrency();
   const [campaign, setCampaign] = useState<GiveawayCampaign | null>(null);
   const [showPopup, setShowPopup] = useState(false);
@@ -94,7 +96,7 @@ export default function GiveawayCampaignPopup({ forceShow = false }: GiveawayCam
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-GB', {
+    return new Date(dateString).toLocaleDateString(getLocale(), {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -120,25 +122,24 @@ export default function GiveawayCampaignPopup({ forceShow = false }: GiveawayCam
             </div>
 
             <h2 className="text-3xl font-bold text-white mb-2">
-              New Giveaway Live!
-            </h2>
+              {translate("New Giveaway Live! ")}</h2>
 
             <div className="inline-block bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-xl px-4 py-2 mb-4">
               <p className="text-2xl font-bold text-yellow-400">
                 {formatCurrency(campaign.total_prize_pool)}
               </p>
-              <p className="text-sm text-yellow-300">Total Prize Pool</p>
+              <p className="text-sm text-yellow-300">{translate("Total Prize Pool")}</p>
             </div>
 
             <h3 className="text-xl font-semibold text-white mb-2">{campaign.name}</h3>
-            <p className="text-slate-300 mb-6">{campaign.description}</p>
+            <p className="text-slate-300 mb-6">{translate(campaign.description)}</p>
           </div>
 
           <div className="space-y-3 mb-6">
             <div className="flex items-center gap-3 bg-slate-700/50 rounded-xl p-3">
               <Calendar className="w-5 h-5 text-blue-400 flex-shrink-0" />
               <div className="text-left flex-1">
-                <p className="text-xs text-slate-400">Campaign Period</p>
+                <p className="text-xs text-slate-400">{translate("Campaign Period")}</p>
                 <p className="text-sm text-white font-medium">
                   {formatDate(campaign.start_date)} - {formatDate(campaign.end_date)}
                 </p>
@@ -148,20 +149,18 @@ export default function GiveawayCampaignPopup({ forceShow = false }: GiveawayCam
             <div className="flex items-center gap-3 bg-slate-700/50 rounded-xl p-3">
               <Ticket className="w-5 h-5 text-purple-400 flex-shrink-0" />
               <div className="text-left flex-1">
-                <p className="text-xs text-slate-400">How to Enter</p>
+                <p className="text-xs text-slate-400">{translate("How to Enter")}</p>
                 <p className="text-sm text-white font-medium">
-                  Earn 1 ticket per ${campaign.ticket_rate} USDT deposited
-                </p>
+                  {translate("Earn 1 ticket per $")}{translate(campaign.ticket_rate)} {translate(" USDT deposited ")}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-3 bg-slate-700/50 rounded-xl p-3">
               <Euro className="w-5 h-5 text-green-400 flex-shrink-0" />
               <div className="text-left flex-1">
-                <p className="text-xs text-slate-400">Winner Selection</p>
+                <p className="text-xs text-slate-400">{translate("Winner Selection")}</p>
                 <p className="text-sm text-white font-medium">
-                  Random draw weighted by tickets after campaign ends
-                </p>
+                  {translate("Random draw weighted by tickets after campaign ends ")}</p>
               </div>
             </div>
           </div>
@@ -170,8 +169,7 @@ export default function GiveawayCampaignPopup({ forceShow = false }: GiveawayCam
             onClick={handleClose}
             className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 rounded-xl transition-all shadow-lg shadow-blue-500/20"
           >
-            Start Earning Tickets!
-          </button>
+            {translate("Start Earning Tickets! ")}</button>
         </div>
       </div>
 

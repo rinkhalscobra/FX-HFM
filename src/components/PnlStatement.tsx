@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -105,7 +106,7 @@ function buildHtmlDocument(
 ): string {
   const typeLabel = tradeType === 'all' ? 'All Trades' : tradeType === 'futures' ? 'Futures' : 'CFD';
   const dateRange = dateFrom || dateTo
-    ? `${isoDateToDisplay(dateFrom) || 'Start'} to ${isoDateToDisplay(dateTo) || 'Present'}`
+    ? translate("{{v1}} to {{v2}}", { v1: isoDateToDisplay(dateFrom) || 'Start', v2: isoDateToDisplay(dateTo) || 'Present' })
     : 'All Time';
 
   const thCells = [
@@ -179,7 +180,7 @@ function buildHtmlDocument(
   <h1>HFM Trade Statement</h1>
   <div class="subtitle">${typeLabel} | ${dateRange}</div>
   <div class="meta">
-    <span>Generated: ${new Date().toLocaleString('en-GB')}</span>
+    <span>Generated: ${new Date().toLocaleString(getLocale())}</span>
     <span>Total Trades: ${filteredHistory.length}</span>
   </div>
   <table>
@@ -201,6 +202,7 @@ function buildHtmlDocument(
 }
 
 const PnlStatement: React.FC = () => {
+  useLocale();
   const { t } = useTranslation();
   const { code, convertUsdToDisplay, formatFiat } = useFiatCurrency();
   const [tradeType, setTradeType] = useState<TradeType>('all');
@@ -353,13 +355,14 @@ const PnlStatement: React.FC = () => {
     if (columns.commission) headers.push('Commission');
     headers.push('Profit');
 
-    const csvRows = [headers.join(',')];
+    const csvCell = (value: string) => `"${value.replace(/"/g, '""')}"`;
+    const csvRows = [headers.map(header => csvCell(translate(header, header === 'Swap' ? { context: 'financing' } : undefined))).join(',')];
 
     for (const row of displayHistory) {
       const cells: string[] = [
         row.id.slice(0, 8),
         row.symbol,
-        row.side === 'long' ? 'BUY' : 'SELL',
+        translate(row.side === 'long' ? 'BUY' : 'SELL'),
         row.amount.toFixed(4),
         row.margin.toFixed(2),
         getCurrencyForSymbol(row.symbol, code),
@@ -373,14 +376,14 @@ const PnlStatement: React.FC = () => {
       if (columns.swap) cells.push((row.accumulated_swap_cost || 0).toFixed(2));
       if (columns.commission) cells.push((row.spread_cost || 0).toFixed(2));
       cells.push(row.pnl.toFixed(2));
-      csvRows.push(cells.join(','));
+      csvRows.push(cells.map(csvCell).join(','));
     }
 
     csvRows.push('');
     const emptyCount = headers.length - 2;
-    csvRows.push(`Total Profit:${','.repeat(emptyCount)}${totalProfitDisplay.toFixed(2)}`);
+    csvRows.push([translate('Total Profit:'), ...Array<string>(emptyCount).fill(''), totalProfitDisplay.toFixed(2)].map(csvCell).join(','));
 
-    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+    const blob = new Blob(['\uFEFF', csvRows.join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     const typeLabel = tradeType === 'all' ? 'all' : tradeType;
@@ -395,7 +398,7 @@ const PnlStatement: React.FC = () => {
   const columnToggles: { key: keyof ColumnVisibility; label: string }[] = [
     { key: 'sl', label: 'S/L' },
     { key: 'tp', label: 'T/P' },
-    { key: 'swap', label: 'Swap' },
+    { key: 'swap', label: translate('Swap', { context: 'financing' }) },
     { key: 'commission', label: 'Commission' }
   ];
 
@@ -408,8 +411,8 @@ const PnlStatement: React.FC = () => {
               <BarChart3 size={20} className="text-white" />
             </div>
             <div>
-              <h3 className="text-xl font-semibold text-white">PnL Statement</h3>
-              <p className="text-slate-400 text-sm">Download your trading history</p>
+              <h3 className="text-xl font-semibold text-white">{translate("PnL Statement")}</h3>
+              <p className="text-slate-400 text-sm">{translate("Download your trading history")}</p>
             </div>
           </div>
 
@@ -420,7 +423,7 @@ const PnlStatement: React.FC = () => {
               className="flex items-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 px-4 py-2 rounded-xl transition-colors border border-emerald-500/30 text-emerald-400 hover:text-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Download size={16} />
-              <span className="text-sm">CSV</span>
+              <span className="text-sm">{translate("CSV")}</span>
             </button>
             <button
               onClick={handleDownloadHtml}
@@ -428,7 +431,7 @@ const PnlStatement: React.FC = () => {
               className="flex items-center gap-2 bg-blue-500/10 hover:bg-blue-500/20 px-4 py-2 rounded-xl transition-colors border border-blue-500/30 text-blue-400 hover:text-blue-300 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <FileText size={16} />
-              <span className="text-sm">HTML</span>
+              <span className="text-sm">{translate("HTML")}</span>
             </button>
             <button
               onClick={handleDownloadPdf}
@@ -436,7 +439,7 @@ const PnlStatement: React.FC = () => {
               className="flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 px-4 py-2 rounded-xl transition-colors border border-red-500/30 text-red-400 hover:text-red-300 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Download size={16} />
-              <span className="text-sm">PDF</span>
+              <span className="text-sm">{translate("PDF")}</span>
             </button>
           </div>
         </div>
@@ -456,7 +459,7 @@ const PnlStatement: React.FC = () => {
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    {type === 'all' ? 'All' : type === 'futures' ? 'Futures' : 'CFD'}
+                    {translate(type === 'all' ? 'All' : type === 'futures' ? 'Futures' : 'CFD')}
                   </button>
                 ))}
               </div>
@@ -469,22 +472,22 @@ const PnlStatement: React.FC = () => {
                 onChange={setDateFrom}
                 max={dateTo || undefined}
                 className="app-input text-sm px-3 py-1.5 rounded-lg border border-slate-700/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
-                aria-label="Statement from date"
+                aria-label={translate("Statement from date")}
               />
-              <span className="text-slate-500 text-sm">to</span>
+              <span className="text-slate-500 text-sm">{translate("to")}</span>
               <AppDateInput
                 value={dateTo}
                 onChange={setDateTo}
                 min={dateFrom || undefined}
                 className="app-input text-sm px-3 py-1.5 rounded-lg border border-slate-700/50 focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
-                aria-label="Statement through date"
+                aria-label={translate("Statement through date")}
               />
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             <Settings2 size={16} className="text-slate-400" />
-            <span className="text-slate-400 text-sm">Columns:</span>
+            <span className="text-slate-400 text-sm">{translate("Columns:")}</span>
             <div className="flex flex-wrap gap-2">
               {columnToggles.map(({ key, label }) => (
                 <button
@@ -507,7 +510,7 @@ const PnlStatement: React.FC = () => {
                       </svg>
                     )}
                   </div>
-                  {label}
+                  {translate(label)}
                 </button>
               ))}
             </div>
@@ -516,22 +519,22 @@ const PnlStatement: React.FC = () => {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <div className="app-surface-muted rounded-xl p-4">
-            <div className="text-slate-400 text-xs mb-1">Total Trades</div>
+            <div className="text-slate-400 text-xs mb-1">{translate("Total Trades")}</div>
             <div className="text-xl font-bold text-white">{filteredHistory.length}</div>
           </div>
           <div className="app-surface-muted rounded-xl p-4">
-            <div className="text-slate-400 text-xs mb-1">Total Profit</div>
+            <div className="text-slate-400 text-xs mb-1">{translate("Total Profit")}</div>
             <div className={`text-xl font-bold flex items-center gap-1 ${totalProfit >= 0 ? 'text-green-400' : 'text-red-400'}`}>
               {totalProfit >= 0 ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
-              {totalProfit >= 0 ? '+' : ''}{formatFiat(totalProfit)}
+              {translate(totalProfit >= 0 ? '+' : '')}{formatFiat(totalProfit)}
             </div>
           </div>
           <div className="app-surface-muted rounded-xl p-4">
-            <div className="text-slate-400 text-xs mb-1">Total Swap</div>
+            <div className="text-slate-400 text-xs mb-1">{translate("Total Swap")}</div>
             <div className="text-xl font-bold text-amber-400">{formatFiat(totalSwap)}</div>
           </div>
           <div className="app-surface-muted rounded-xl p-4">
-            <div className="text-slate-400 text-xs mb-1">Total Commission</div>
+            <div className="text-slate-400 text-xs mb-1">{translate("Total Commission")}</div>
             <div className="text-xl font-bold text-slate-300">{formatFiat(totalSpread)}</div>
           </div>
         </div>
@@ -543,8 +546,8 @@ const PnlStatement: React.FC = () => {
         ) : filteredHistory.length === 0 ? (
           <div className="text-center py-16 text-slate-500">
             <BarChart3 size={48} className="mx-auto mb-4 opacity-50" />
-            <p className="text-lg font-medium mb-1">No closed trades found</p>
-            <p className="text-sm">Closed positions will appear here</p>
+            <p className="text-lg font-medium mb-1">{translate("No closed trades found")}</p>
+            <p className="text-sm">{translate("Closed positions will appear here")}</p>
           </div>
         ) : (
           <>
@@ -552,21 +555,21 @@ const PnlStatement: React.FC = () => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-700/50">
-                    <th className="text-left text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Order ID</th>
-                    <th className="text-left text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Symbol</th>
-                    <th className="text-left text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Type</th>
-                    <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Size</th>
-                    <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Margin</th>
-                    <th className="text-left text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Currency</th>
-                    <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Open Price</th>
-                    <th className="text-left text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Open Time</th>
-                    <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Close Price</th>
-                    <th className="text-left text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Close Time</th>
+                    <th className="text-left text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate("Order ID")}</th>
+                    <th className="text-left text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate("Symbol")}</th>
+                    <th className="text-left text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate("Type")}</th>
+                    <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate("Size")}</th>
+                    <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate("Margin")}</th>
+                    <th className="text-left text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate("Currency")}</th>
+                    <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate("Open Price")}</th>
+                    <th className="text-left text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate("Open Time")}</th>
+                    <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate("Close Price")}</th>
+                    <th className="text-left text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate("Close Time")}</th>
                     {columns.sl && <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">S/L</th>}
                     {columns.tp && <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">T/P</th>}
-                    {columns.swap && <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Swap</th>}
-                    {columns.commission && <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Commission</th>}
-                    <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">Profit</th>
+                    {columns.swap && <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate('Swap', { context: 'financing' })}</th>}
+                    {columns.commission && <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate("Commission")}</th>}
+                    <th className="text-right text-slate-400 font-semibold py-3 px-2 whitespace-nowrap">{translate("Profit")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -585,12 +588,12 @@ const PnlStatement: React.FC = () => {
                             ? 'bg-green-500/10 text-green-400 border border-green-500/20'
                             : 'bg-red-500/10 text-red-400 border border-red-500/20'
                         }`}>
-                          {row.side === 'long' ? 'BUY' : 'SELL'}
+                          {translate(row.side === 'long' ? 'BUY' : 'SELL')}
                         </span>
                       </td>
                       <td className="py-2.5 px-2 text-right text-slate-300">{row.amount.toFixed(4)}</td>
                       <td className="py-2.5 px-2 text-right text-slate-300">{formatFiat(row.margin)}</td>
-                      <td className="py-2.5 px-2 text-slate-300">{code}</td>
+                      <td className="py-2.5 px-2 text-slate-300">{translate(code)}</td>
                       <td className="py-2.5 px-2 text-right text-slate-300 font-mono text-xs">{formatDisplayPrice(row.entry_price, row.symbol)}</td>
                       <td className="py-2.5 px-2 text-slate-400 text-xs whitespace-nowrap">{formatDateTime(row.open_time)}</td>
                       <td className="py-2.5 px-2 text-right text-slate-300 font-mono text-xs">{formatDisplayPrice(row.exit_price, row.symbol)}</td>
@@ -600,7 +603,7 @@ const PnlStatement: React.FC = () => {
                       {columns.swap && <td className="py-2.5 px-2 text-right text-amber-400">{formatFiat(row.accumulated_swap_cost || 0)}</td>}
                       {columns.commission && <td className="py-2.5 px-2 text-right text-slate-300">{formatFiat(row.spread_cost || 0)}</td>}
                       <td className={`py-2.5 px-2 text-right font-bold ${row.pnl >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                        {row.pnl >= 0 ? '+' : ''}{formatFiat(row.pnl)}
+                        {translate(row.pnl >= 0 ? '+' : '')}{formatFiat(row.pnl)}
                       </td>
                     </tr>
                   ))}
@@ -610,7 +613,7 @@ const PnlStatement: React.FC = () => {
 
             <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-700/50">
               <div className="text-slate-400 text-sm">
-                Showing {(currentPage - 1) * ROWS_PER_PAGE + 1}-{Math.min(currentPage * ROWS_PER_PAGE, filteredHistory.length)} of {filteredHistory.length}
+                {translate("Showing ")}{translate((currentPage - 1) * ROWS_PER_PAGE + 1)}-{translate(Math.min(currentPage * ROWS_PER_PAGE, filteredHistory.length))} {translate(" of ")}{filteredHistory.length}
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -621,7 +624,7 @@ const PnlStatement: React.FC = () => {
                   <ChevronLeft size={16} />
                 </button>
                 <span className="text-slate-300 text-sm px-2">
-                  {currentPage} / {totalPages}
+                  {translate(currentPage)} / {translate(totalPages)}
                 </span>
                 <button
                   onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}

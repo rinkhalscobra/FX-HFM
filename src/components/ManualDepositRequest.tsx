@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle, Clock, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
@@ -17,6 +18,7 @@ interface PendingRequest {
 }
 
 export default function ManualDepositRequest({ onSubmitted, defaultCurrency = 'EUR' }: ManualDepositRequestProps) {
+  useLocale();
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState<'EUR' | 'USD'>(defaultCurrency);
   const [request, setRequest] = useState<PendingRequest | null>(null);
@@ -55,7 +57,7 @@ export default function ManualDepositRequest({ onSubmitted, defaultCurrency = 'E
   const submitRequest = async () => {
     const numericAmount = Number(amount);
     if (!Number.isFinite(numericAmount) || numericAmount < 10) {
-      setError(`The minimum deposit is ${currency === 'EUR' ? '€' : '$'}10`);
+      setError(translate("The minimum deposit is {{v1}}10", { v1: currency === 'EUR' ? '€' : '$' }));
       return;
     }
 
@@ -94,16 +96,16 @@ export default function ManualDepositRequest({ onSubmitted, defaultCurrency = 'E
       {!request ? (
         <>
           <div>
-            <label className="mb-2 block text-sm text-slate-400">Deposit currency</label>
+            <label className="mb-2 block text-sm text-slate-400">{translate("Deposit currency")}</label>
             <AppSelect value={currency} onChange={event => setCurrency(event.target.value as 'EUR' | 'USD')} className="w-full">
-              <option value="EUR">Euro (EUR)</option>
-              <option value="USD">US Dollar (USD)</option>
+              <option value="EUR">{translate("Euro (EUR)")}</option>
+              <option value="USD">{translate("US Dollar (USD)")}</option>
             </AppSelect>
           </div>
           <div>
-            <label className="block text-sm text-slate-400 mb-2">Requested deposit amount</label>
+            <label className="block text-sm text-slate-400 mb-2">{translate("Requested deposit amount")}</label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">{currency === 'EUR' ? '€' : '$'}</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">{translate(currency === 'EUR' ? '€' : '$')}</span>
               <input
                 type="number"
                 min="10"
@@ -111,10 +113,10 @@ export default function ManualDepositRequest({ onSubmitted, defaultCurrency = 'E
                 step="1"
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
-                placeholder="Enter amount"
+                placeholder={translate("Enter amount")}
                 className="w-full app-input pl-8 pr-20 py-3 rounded-xl"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">{currency}</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">{translate(currency)}</span>
             </div>
           </div>
 
@@ -124,7 +126,7 @@ export default function ManualDepositRequest({ onSubmitted, defaultCurrency = 'E
             className="w-full app-action-primary disabled:opacity-60 text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2"
           >
             {loading ? <RefreshCw size={18} className="animate-spin" /> : <Clock size={18} />}
-            {loading ? 'Submitting...' : 'Submit Deposit Request'}
+            {translate(loading ? 'Submitting...' : 'Submit Deposit Request')}
           </button>
         </>
       ) : (
@@ -145,12 +147,12 @@ export default function ManualDepositRequest({ onSubmitted, defaultCurrency = 'E
             )}
             <div>
               <p className="text-white font-semibold">
-                {new Intl.NumberFormat('en-IE', { style: 'currency', currency: request.currency }).format(request.amount)}
+                {translate(new Intl.NumberFormat(getLocale(), { style: 'currency', currency: request.currency }).format(request.amount))}
               </p>
-              <p className="text-sm text-slate-400 capitalize">Status: {request.status}</p>
+              <p className="text-sm text-slate-400 capitalize">{translate("Status: ")}{translate(request.status)}</p>
             </div>
           </div>
-          <p className="text-xs text-slate-500 break-all">Reference: {request.id}</p>
+          <p className="text-xs text-slate-500 break-all">{translate("Reference: ")}{request.id}</p>
           <button
             onClick={() => {
               setRequest(null);
@@ -159,21 +161,19 @@ export default function ManualDepositRequest({ onSubmitted, defaultCurrency = 'E
             }}
             className="w-full mt-4 app-action-soft text-white py-2 rounded-xl"
           >
-            Submit another request
-          </button>
+            {translate("Submit another request ")}</button>
         </div>
       )}
 
       {error && (
         <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-center gap-3 text-red-400">
           <AlertTriangle size={20} className="flex-shrink-0" />
-          <span>{error}</span>
+          <span>{translate(error)}</span>
         </div>
       )}
 
       <p className="text-xs text-slate-500 text-center">
-        Submit this after arranging your {currency} bank transfer. Your balance is credited only after CRM review.
-      </p>
+        {translate("Submit this after arranging your ")}{translate(currency)} {translate(" bank transfer. Your balance is credited only after CRM review. ")}</p>
     </div>
   );
 }

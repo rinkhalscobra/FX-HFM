@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lock, Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
@@ -8,6 +9,7 @@ import LanguageSwitcher from '../components/LanguageSwitcher';
 import BrandLogo from '../components/BrandLogo';
 
 const ResetPasswordPage: React.FC = () => {
+  useLocale();
   const { t } = useTranslation();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -120,10 +122,10 @@ const ResetPasswordPage: React.FC = () => {
           </div>
           <BrandLogo className="mx-auto mb-5 h-auto w-64 sm:w-72" />
           <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-2">
-            {isInvite ? 'Set your account password' : t('auth.resetYourPassword')}
+            {translate(isInvite ? 'Set your account password' : t('auth.resetYourPassword'))}
           </h1>
           <p className="text-slate-300 mt-2 text-lg">
-            {isInvite ? 'Choose a password to activate your client account.' : t('auth.enterYourNewPasswordBelow')}
+            {translate(isInvite ? 'Choose a password to activate your client account.' : t('auth.enterYourNewPasswordBelow'))}
           </p>
         </div>
 
@@ -132,7 +134,7 @@ const ResetPasswordPage: React.FC = () => {
           {error && (
             <div className="bg-red-600/30 border-2 border-red-600 rounded-xl p-4 flex items-center gap-3 mb-6 shadow-lg shadow-red-500/20">
               <AlertCircle size={20} className="text-red-400 flex-shrink-0" />
-              <span className="text-red-400">{error}</span>
+              <span className="text-red-400">{translate(error)}</span>
             </div>
           )}
 

@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -167,12 +168,12 @@ const faqs = [
   },
 ];
 
-const MarketSparkline = ({ row }: { row: MarketRow }) => (
+const MarketSparkline = ({ row }: { row: MarketRow }) => { useLocale(); return (
   <svg
     viewBox="0 0 130 38"
     className="h-9 w-28 overflow-visible"
     role="img"
-    aria-label={`${row.symbol} seven-day illustrative trend`}
+    aria-label={translate("{{v1}} seven-day illustrative trend", { v1: row.symbol })}
   >
     <defs>
       <linearGradient id={`fill-${row.symbol}`} x1="0" y1="0" x2="0" y2="1">
@@ -194,9 +195,9 @@ const MarketSparkline = ({ row }: { row: MarketRow }) => (
       strokeLinejoin="round"
     />
   </svg>
-);
+); };
 
-const TradingTerminal = () => (
+const TradingTerminal = () => { useLocale(); return (
   <div className="landing-terminal relative overflow-hidden rounded border border-white/[0.09] bg-[#0c0e16] shadow-[0_40px_100px_rgba(0,0,0,0.5)]">
     <div className="flex h-11 items-center justify-between border-b border-white/[0.07] px-4 sm:px-5">
       <div className="flex items-center gap-3">
@@ -204,8 +205,8 @@ const TradingTerminal = () => (
           ₿
         </span>
         <div>
-          <p className="text-[11px] font-semibold text-white">BTC / USDT</p>
-          <p className="text-[8px] text-slate-600">Bitcoin perpetual</p>
+          <p className="text-[11px] font-semibold text-white">{translate("BTC / USDT")}</p>
+          <p className="text-[8px] text-slate-600">{translate("Bitcoin perpetual")}</p>
         </div>
       </div>
       <div className="text-right">
@@ -216,9 +217,9 @@ const TradingTerminal = () => (
     <div className="grid sm:grid-cols-[1fr_150px]">
       <div className="relative min-h-[330px] overflow-hidden border-white/[0.07] p-4 sm:border-r sm:p-5">
         <div className="mb-5 flex items-center gap-4 text-[8px] font-medium uppercase tracking-[0.12em] text-slate-600">
-          <span className="text-slate-300">Chart</span>
-          <span>Depth</span>
-          <span>Orders</span>
+          <span className="text-slate-300">{translate("Chart")}</span>
+          <span>{translate("Depth")}</span>
+          <span>{translate("Orders")}</span>
           <span className="ml-auto rounded bg-white/[0.04] px-2 py-1">1H</span>
         </div>
         <div className="absolute bottom-5 left-5 top-16 w-7 text-[7px] text-slate-700">
@@ -291,11 +292,10 @@ const TradingTerminal = () => (
       </div>
       <div className="hidden p-4 sm:block">
         <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-          Order book
-        </p>
+          {translate("Order book ")}</p>
         <div className="mt-4 grid grid-cols-2 text-[7px] text-slate-700">
-          <span>Price</span>
-          <span className="text-right">Size</span>
+          <span>{translate("Price")}</span>
+          <span className="text-right">{translate("Size")}</span>
         </div>
         {[
           ["67,881.2", "0.142"],
@@ -307,8 +307,8 @@ const TradingTerminal = () => (
             key={item[0]}
             className="relative mt-2.5 grid grid-cols-2 text-[8px]"
           >
-            <span className="text-rose-400">{item[0]}</span>
-            <span className="text-right text-slate-500">{item[1]}</span>
+            <span className="text-rose-400">{translate(item[0])}</span>
+            <span className="text-right text-slate-500">{translate(item[1])}</span>
             <span
               className="absolute right-0 top-0 -z-0 h-full bg-rose-400/[0.06]"
               style={{ width: `${25 + index * 14}%` }}
@@ -331,8 +331,8 @@ const TradingTerminal = () => (
             key={item[0]}
             className="relative mt-2.5 grid grid-cols-2 text-[8px]"
           >
-            <span className="text-emerald-400">{item[0]}</span>
-            <span className="text-right text-slate-500">{item[1]}</span>
+            <span className="text-emerald-400">{translate(item[0])}</span>
+            <span className="text-right text-slate-500">{translate(item[1])}</span>
             <span
               className="absolute right-0 top-0 -z-0 h-full bg-emerald-400/[0.06]"
               style={{ width: `${63 - index * 10}%` }}
@@ -343,15 +343,15 @@ const TradingTerminal = () => (
     </div>
     <div className="grid grid-cols-3 border-t border-white/[0.07] bg-[#0a0c13] px-4 py-3 text-[8px] sm:px-5">
       <div>
-        <p className="text-slate-600">24h volume</p>
+        <p className="text-slate-600">{translate("24h volume")}</p>
         <p className="mt-1 font-semibold text-slate-300">$1.24B</p>
       </div>
       <div>
-        <p className="text-slate-600">Open interest</p>
+        <p className="text-slate-600">{translate("Open interest")}</p>
         <p className="mt-1 font-semibold text-slate-300">$428.6M</p>
       </div>
       <div>
-        <p className="text-slate-600">Funding rate</p>
+        <p className="text-slate-600">{translate("Funding rate")}</p>
         <p className="mt-1 font-semibold text-slate-300">0.0100%</p>
       </div>
     </div>
@@ -361,17 +361,16 @@ const TradingTerminal = () => (
           <Check size={14} />
         </span>
         <div>
-          <p className="text-[8px] text-slate-500">Risk control</p>
+          <p className="text-[8px] text-slate-500">{translate("Risk control")}</p>
           <p className="text-[9px] font-semibold text-white">
-            Stop-loss attached
-          </p>
+            {translate("Stop-loss attached ")}</p>
         </div>
       </div>
     </div>
   </div>
-);
+); };
 
-const HeroPhoto = () => (
+const HeroPhoto = () => { useLocale(); return (
   <figure className="group relative flex flex-col gap-3 overflow-hidden rounded border border-white/[0.1] bg-[#0c0e16] p-3 shadow-[0_42px_110px_rgba(0,0,0,.52)]">
     <div className="relative aspect-[3/2] overflow-hidden rounded">
       <MarketingImage
@@ -381,24 +380,22 @@ const HeroPhoto = () => (
       />
       <div className="absolute left-4 top-4 flex items-center gap-2 rounded-md border border-white/15 bg-[#090a12]/75 px-3 py-2 text-xs font-medium tracking-wide text-white backdrop-blur-md sm:left-6 sm:top-6">
         <Globe2 size={14} aria-hidden="true" />
-        Global market access
-      </div>
+        {translate("Global market access ")}</div>
     </div>
     <figcaption className="flex items-center justify-between gap-4 rounded border border-[var(--ref-line)] bg-[var(--ref-surface)] px-4 py-4 sm:px-5">
       <div>
         <p className="text-base font-semibold tracking-tight text-white sm:text-lg">
-          Professional tools. A considered experience.
-        </p>
+          {translate("Professional tools. A considered experience. ")}</p>
         <p className="mt-1.5 text-xs text-slate-300">
-          Research · Execute · Monitor
-        </p>
+          {translate("Research · Execute · Monitor ")}</p>
       </div>
       <ShieldCheck size={22} className="shrink-0 text-emerald-300" aria-hidden="true" />
     </figcaption>
   </figure>
-);
+); };
 
 const LandingPage = () => {
+  useLocale();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   return (
     <MarketingLayout>
@@ -409,25 +406,19 @@ const LandingPage = () => {
           <div className="mx-auto grid max-w-[1380px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
             <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
               <div className="mb-7 inline-flex items-center gap-2 rounded-md border border-violet-400/20 bg-violet-400/[0.08] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.17em] text-violet-200">
-                <Zap size={12} /> One account. Multiple markets.
-              </div>
+                <Zap size={12} /> {translate(" One account. Multiple markets. ")}</div>
               <h1 className="text-balance text-5xl font-medium leading-[1.02] tracking-[-0.055em] text-white sm:text-6xl lg:text-[72px]">
-                Markets in motion.
-                <span className="mt-1 block bg-gradient-to-r from-[#c4a7ff] via-[#9382ff] to-[#6cb8ff] bg-clip-text text-transparent">
-                  Trade with control.
-                </span>
+                {translate("Markets in motion. ")}<span className="mt-1 block bg-gradient-to-r from-[#c4a7ff] via-[#9382ff] to-[#6cb8ff] bg-clip-text text-transparent">
+                  {translate("Trade with control. ")}</span>
               </h1>
               <p className="mx-auto mt-7 max-w-xl text-base leading-7 text-slate-400 sm:text-[17px] lg:mx-0">
-                Access digital assets and global markets through a focused
-                trading environment built for research, execution, and portfolio
-                oversight.
-              </p>
+                {translate("Access digital assets and global markets through a focused trading environment built for research, execution, and portfolio oversight. ")}</p>
               <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
                 <Link
                   to="/auth/register"
                   className="group inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-bold text-[#090a12] transition hover:bg-violet-100"
                 >
-                  Open an account{" "}
+                  {translate("Open an account")}{" "}
                   <ArrowRight
                     size={16}
                     className="transition-transform group-hover:translate-x-0.5"
@@ -437,29 +428,22 @@ const LandingPage = () => {
                   to="/platform"
                   className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.035] px-6 py-3.5 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.07]"
                 >
-                  Explore the platform <ArrowUpRight size={15} />
+                  {translate("Explore the platform ")}<ArrowUpRight size={15} />
                 </Link>
               </div>
               <div className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-3 text-[11px] text-slate-500 lg:justify-start">
                 <span className="flex items-center gap-2">
-                  <Check size={13} className="text-emerald-400" /> Multi-market
-                  access
-                </span>
+                  <Check size={13} className="text-emerald-400" /> {translate(" Multi-market access ")}</span>
                 <span className="flex items-center gap-2">
-                  <Check size={13} className="text-emerald-400" /> Integrated
-                  risk tools
-                </span>
+                  <Check size={13} className="text-emerald-400" /> {translate(" Integrated risk tools ")}</span>
                 <span className="flex items-center gap-2">
-                  <Check size={13} className="text-emerald-400" /> Portfolio
-                  visibility
-                </span>
+                  <Check size={13} className="text-emerald-400" /> {translate(" Portfolio visibility ")}</span>
               </div>
             </div>
             <div className="relative mx-auto w-full max-w-[720px] lg:translate-x-3">
               <HeroPhoto />
               <p className="mt-4 text-center text-[9px] uppercase tracking-[0.13em] text-slate-700">
-                Professional multi-market access
-              </p>
+                {translate("Professional multi-market access ")}</p>
             </div>
           </div>
         </section>
@@ -495,10 +479,10 @@ const LandingPage = () => {
                 <Icon size={17} className="mt-0.5 shrink-0 text-violet-300" />
                 <div>
                   <p className="text-xs font-semibold text-slate-200">
-                    {title}
+                    {translate(title)}
                   </p>
                   <p className="mt-1 hidden text-[10px] text-slate-600 sm:block">
-                    {text}
+                    {translate(text)}
                   </p>
                 </div>
               </div>
@@ -511,20 +495,15 @@ const LandingPage = () => {
             <div>
               <TradingTerminal />
               <p className="mt-4 text-center text-[9px] uppercase tracking-[0.13em] text-slate-700">
-                Platform preview · values shown for illustration
-              </p>
+                {translate("Platform preview · values shown for illustration ")}</p>
             </div>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-                From analysis to action
-              </p>
+                {translate("From analysis to action ")}</p>
               <h2 className="mt-4 text-3xl font-medium tracking-[-0.04em] sm:text-5xl">
-                A workspace designed around the trade.
-              </h2>
+                {translate("A workspace designed around the trade. ")}</h2>
               <p className="mt-5 text-sm leading-7 text-slate-500">
-                Move from price discovery to order entry while keeping market
-                depth, position context, and risk controls within reach.
-              </p>
+                {translate("Move from price discovery to order entry while keeping market depth, position context, and risk controls within reach. ")}</p>
               <div className="mt-8 space-y-3">
                 {[
                   "Focused charts and instrument context",
@@ -538,7 +517,7 @@ const LandingPage = () => {
                     <span className="grid h-6 w-6 place-items-center rounded-md bg-emerald-400/[0.08] text-emerald-400">
                       <Check size={12} />
                     </span>
-                    {item}
+                    {translate(item)}
                   </div>
                 ))}
               </div>
@@ -546,7 +525,7 @@ const LandingPage = () => {
                 to="/platform"
                 className="group mt-8 inline-flex items-center gap-2 text-sm font-semibold text-violet-300 hover:text-violet-200"
               >
-                Explore the full platform{" "}
+                {translate("Explore the full platform")}{" "}
                 <ArrowRight
                   size={15}
                   className="transition group-hover:translate-x-1"
@@ -561,21 +540,17 @@ const LandingPage = () => {
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-                  Market overview
-                </p>
+                  {translate("Market overview ")}</p>
                 <h2 className="mt-4 text-3xl font-medium tracking-[-0.04em] sm:text-5xl">
-                  Follow what moves markets.
-                </h2>
+                  {translate("Follow what moves markets. ")}</h2>
                 <p className="mt-4 max-w-xl text-sm leading-6 text-slate-500">
-                  Scan major asset classes, compare momentum, and move from
-                  discovery to analysis without changing platforms.
-                </p>
+                  {translate("Scan major asset classes, compare momentum, and move from discovery to analysis without changing platforms. ")}</p>
               </div>
               <Link
                 to="/markets"
                 className="group inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-white"
               >
-                View all markets{" "}
+                {translate("View all markets")}{" "}
                 <ArrowRight
                   size={15}
                   className="transition-transform group-hover:translate-x-1"
@@ -584,12 +559,12 @@ const LandingPage = () => {
             </div>
             <div className="mt-12 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0c0e16]">
               <div className="hidden grid-cols-[1.3fr_.85fr_.7fr_1fr_1fr_70px] border-b border-white/[0.07] bg-white/[0.018] px-6 py-3 text-[9px] font-semibold uppercase tracking-[0.13em] text-slate-600 sm:grid">
-                <span>Instrument</span>
-                <span>Last price</span>
+                <span>{translate("Instrument")}</span>
+                <span>{translate("Last price")}</span>
                 <span>24h</span>
-                <span>Day range</span>
-                <span>7d trend</span>
-                <span className="text-right">Access</span>
+                <span>{translate("Day range")}</span>
+                <span>{translate("7d trend")}</span>
+                <span className="text-right">{translate("Access")}</span>
               </div>
               {markets.map((row, index) => (
                 <div
@@ -606,7 +581,7 @@ const LandingPage = () => {
                       </p>
                       <p className="mt-0.5 text-[9px] text-slate-600">
                         {row.symbol}
-                        {row.symbol === "EUR" ? "" : " / USD"} · {row.session}
+                        {row.symbol === "EUR" ? "" : " / USD"} · {translate(row.session)}
                       </p>
                     </div>
                   </div>
@@ -616,10 +591,10 @@ const LandingPage = () => {
                   <p
                     className={`hidden text-xs font-semibold sm:block ${row.positive ? "text-emerald-400" : "text-rose-400"}`}
                   >
-                    {row.change}
+                    {translate(row.change)}
                   </p>
                   <p className="hidden text-[10px] tabular-nums text-slate-500 sm:block">
-                    {row.range}
+                    {translate(row.range)}
                   </p>
                   <div className="hidden sm:block">
                     <MarketSparkline row={row} />
@@ -628,14 +603,12 @@ const LandingPage = () => {
                     to="/auth/register"
                     className="text-right text-[10px] font-semibold text-violet-300 hover:text-violet-200"
                   >
-                    Trade <ArrowUpRight size={11} className="ml-1 inline" />
+                    {translate("Trade ")}<ArrowUpRight size={11} className="ml-1 inline" />
                   </Link>
                 </div>
               ))}
               <p className="border-t border-white/[0.06] px-6 py-3 text-[9px] text-slate-700">
-                Illustrative market data. Ranges and prices are examples, not
-                live quotes or recommendations.
-              </p>
+                {translate("Illustrative market data. Ranges and prices are examples, not live quotes or recommendations. ")}</p>
             </div>
           </div>
         </section>
@@ -644,16 +617,11 @@ const LandingPage = () => {
           <div className="mx-auto max-w-[1380px] px-5 sm:px-8">
             <div className="max-w-2xl">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-                Markets, connected
-              </p>
+                {translate("Markets, connected ")}</p>
               <h2 className="mt-4 text-3xl font-medium tracking-[-0.04em] sm:text-5xl">
-                Build a portfolio beyond one asset class.
-              </h2>
+                {translate("Build a portfolio beyond one asset class. ")}</h2>
               <p className="mt-5 max-w-xl text-sm leading-6 text-slate-500">
-                Compare how ownership, leverage, trading schedules, and
-                liquidity differ before selecting the product that matches the
-                intended exposure.
-              </p>
+                {translate("Compare how ownership, leverage, trading schedules, and liquidity differ before selecting the product that matches the intended exposure. ")}</p>
             </div>
             <div className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {products.map(
@@ -689,13 +657,13 @@ const LandingPage = () => {
                     </div>
                     <div className="flex flex-1 flex-col p-6">
                       <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-600">
-                        {eyebrow}
+                        {translate(eyebrow)}
                       </p>
                       <h3 className="mt-2 text-xl font-semibold text-white">
-                        {title}
+                        {translate(title)}
                       </h3>
                       <p className="mt-3 text-xs leading-6 text-slate-500">
-                        {description}
+                        {translate(description)}
                       </p>
                       <div className="mt-5 space-y-2 border-t border-white/[0.06] pt-4">
                         {facts.map((fact) => (
@@ -704,7 +672,7 @@ const LandingPage = () => {
                             className="flex items-center gap-2 text-[9px] text-slate-500"
                           >
                             <Check size={11} className="text-emerald-400" />
-                            {fact}
+                            {translate(fact)}
                           </p>
                         ))}
                       </div>
@@ -720,16 +688,11 @@ const LandingPage = () => {
           <div className="mx-auto grid max-w-[1380px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-24">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-                One intelligent workspace
-              </p>
+                {translate("One intelligent workspace ")}</p>
               <h2 className="mt-4 text-3xl font-medium tracking-[-0.04em] sm:text-5xl">
-                Every decision in context.
-              </h2>
+                {translate("Every decision in context. ")}</h2>
               <p className="mt-5 max-w-xl text-sm leading-7 text-slate-500">
-                HFM keeps research, order entry, exposure, and account history
-                within reach, so you can act without losing sight of the wider
-                portfolio.
-              </p>
+                {translate("HFM keeps research, order entry, exposure, and account history within reach, so you can act without losing sight of the wider portfolio. ")}</p>
               <div className="mt-9 space-y-6">
                 {[
                   {
@@ -754,10 +717,10 @@ const LandingPage = () => {
                     </span>
                     <div>
                       <h3 className="text-sm font-semibold text-slate-100">
-                        {title}
+                        {translate(title)}
                       </h3>
                       <p className="mt-1.5 max-w-md text-xs leading-5 text-slate-500">
-                        {text}
+                        {translate(text)}
                       </p>
                     </div>
                   </div>
@@ -767,7 +730,7 @@ const LandingPage = () => {
                 to="/platform"
                 className="group mt-9 inline-flex items-center gap-2 text-sm font-semibold text-violet-300 hover:text-violet-200"
               >
-                See how the platform works{" "}
+                {translate("See how the platform works")}{" "}
                 <ArrowRight
                   size={15}
                   className="transition-transform group-hover:translate-x-1"
@@ -779,18 +742,15 @@ const LandingPage = () => {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-[9px] uppercase tracking-[0.14em] text-slate-600">
-                      Portfolio value
-                    </p>
+                      {translate("Portfolio value ")}</p>
                     <p className="mt-2 text-2xl font-semibold tracking-tight text-white">
                       $124,860.42
                     </p>
                     <p className="mt-1 text-[10px] font-semibold text-emerald-400">
-                      +$2,418.16 today
-                    </p>
+                      {translate("+$2,418.16 today ")}</p>
                   </div>
                   <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1.5 text-[9px] text-slate-500">
-                    30 days
-                  </span>
+                    {translate("30 days ")}</span>
                 </div>
                 <svg
                   viewBox="0 0 600 160"
@@ -827,9 +787,9 @@ const LandingPage = () => {
                     ["Earn products", "6,238.10"],
                   ].map(([label, value]) => (
                     <div key={label}>
-                      <p className="text-[8px] text-slate-600">{label}</p>
+                      <p className="text-[8px] text-slate-600">{translate(label)}</p>
                       <p className="mt-1 text-[10px] font-semibold text-slate-300">
-                        ${value}
+                        ${translate(value)}
                       </p>
                     </div>
                   ))}
@@ -839,9 +799,8 @@ const LandingPage = () => {
                 <div className="rounded-xl border border-white/[0.07] bg-[#090b12] p-4">
                   <div className="flex items-center justify-between">
                     <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-                      Open positions
-                    </p>
-                    <span className="text-[8px] text-slate-700">4 active</span>
+                      {translate("Open positions ")}</p>
+                    <span className="text-[8px] text-slate-700">{translate("4 active")}</span>
                   </div>
                   {[
                     ["BTCUSDT", "Long · 5x", "+$1,242.40"],
@@ -853,36 +812,34 @@ const LandingPage = () => {
                       className="mt-3 grid grid-cols-[1fr_1fr_auto] border-t border-white/[0.05] pt-3 text-[9px]"
                     >
                       <span className="font-semibold text-slate-300">
-                        {item[0]}
+                        {translate(item[0])}
                       </span>
-                      <span className="text-slate-600">{item[1]}</span>
+                      <span className="text-slate-600">{translate(item[1])}</span>
                       <span
                         className={
                           index === 2 ? "text-rose-400" : "text-emerald-400"
                         }
                       >
-                        {item[2]}
+                        {translate(item[2])}
                       </span>
                     </div>
                   ))}
                 </div>
                 <div className="rounded-xl border border-white/[0.07] bg-[#090b12] p-4">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-                    Allocation
-                  </p>
+                    {translate("Allocation ")}</p>
                   <div className="mx-auto mt-4 aspect-square max-w-[110px] rounded-full bg-[conic-gradient(#8b5cf6_0_38%,#3b82f6_38%_64%,#14b8a6_64%_79%,#273246_79%_100%)] p-5">
                     <div className="grid h-full w-full place-items-center rounded-full bg-[#090b12] text-center">
                       <div>
                         <p className="text-sm font-semibold text-white">6</p>
-                        <p className="text-[7px] text-slate-600">assets</p>
+                        <p className="text-[7px] text-slate-600">{translate("assets")}</p>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
               <p className="mt-3 text-center text-[8px] text-slate-700">
-                Illustrative account values
-              </p>
+                {translate("Illustrative account values ")}</p>
             </div>
           </div>
         </section>
@@ -895,21 +852,16 @@ const LandingPage = () => {
                   <LockKeyhole size={21} />
                 </span>
                 <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-                  Security by design
-                </p>
+                  {translate("Security by design ")}</p>
                 <h2 id="landing-security-heading" className="mt-4 text-3xl font-medium tracking-[-0.04em] sm:text-4xl">
-                  Control is part of every layer.
-                </h2>
+                  {translate("Control is part of every layer. ")}</h2>
                 <p className="mt-5 max-w-xl text-sm leading-7 text-[var(--ref-secondary)]">
-                  Account access, verification, portfolio activity, and risk
-                  controls are designed to work together—not as disconnected
-                  features.
-                </p>
+                  {translate("Account access, verification, portfolio activity, and risk controls are designed to work together—not as disconnected features. ")}</p>
                 <Link
                   to="/security"
                   className="group mt-8 inline-flex items-center gap-2 text-sm font-semibold text-violet-300 hover:text-violet-200"
                 >
-                  Explore our security approach{" "}
+                  {translate("Explore our security approach")}{" "}
                   <ArrowRight
                     size={15}
                     className="transition-transform group-hover:translate-x-1"
@@ -945,10 +897,10 @@ const LandingPage = () => {
                   >
                     <Icon size={20} className="text-[var(--ref-accent)]" aria-hidden="true" />
                     <h3 className="mt-4 text-sm font-semibold text-[var(--ref-ink)]">
-                      {title}
+                      {translate(title)}
                     </h3>
                     <p className="mt-2 text-sm leading-6 text-[var(--ref-secondary)]">
-                      {text}
+                      {translate(text)}
                     </p>
                   </div>
                 ))}
@@ -961,15 +913,11 @@ const LandingPage = () => {
           <div className="mx-auto max-w-[1380px] px-5 sm:px-8">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-                A clear path to the market
-              </p>
+                {translate("A clear path to the market ")}</p>
               <h2 className="mt-4 text-3xl font-medium tracking-[-0.04em] sm:text-5xl">
-                From registration to execution.
-              </h2>
+                {translate("From registration to execution. ")}</h2>
               <p className="mt-5 text-sm leading-6 text-slate-500">
-                A focused onboarding flow designed to get the essentials right
-                before the first order.
-              </p>
+                {translate("A focused onboarding flow designed to get the essentials right before the first order. ")}</p>
             </div>
             <div className="relative mt-14 grid gap-4 lg:grid-cols-3">
               <div className="absolute left-[17%] right-[17%] top-7 hidden h-px bg-gradient-to-r from-transparent via-violet-400/25 to-transparent lg:block" />
@@ -1002,14 +950,14 @@ const LandingPage = () => {
                       <Icon size={21} />
                     </span>
                     <span className="text-[10px] font-semibold text-slate-700">
-                      {number}
+                      {translate(number)}
                     </span>
                   </div>
                   <h3 className="mt-8 text-base font-semibold text-white">
-                    {title}
+                    {translate(title)}
                   </h3>
                   <p className="mt-3 text-xs leading-6 text-slate-500">
-                    {text}
+                    {translate(text)}
                   </p>
                 </article>
               ))}
@@ -1021,20 +969,16 @@ const LandingPage = () => {
           <div className="mx-auto grid max-w-[1380px] gap-14 px-5 sm:px-8 lg:grid-cols-[.75fr_1.25fr] lg:gap-24">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-                Before you begin
-              </p>
+                {translate("Before you begin ")}</p>
               <h2 className="mt-4 text-3xl font-medium tracking-[-0.04em] sm:text-5xl">
-                The important questions, answered.
-              </h2>
+                {translate("The important questions, answered. ")}</h2>
               <p className="mt-5 max-w-sm text-sm leading-7 text-slate-500">
-                Understand the products, platform, and risks before deciding
-                whether HFM is right for you.
-              </p>
+                {translate("Understand the products, platform, and risks before deciding whether HFM is right for you. ")}</p>
               <Link
                 to="/support"
                 className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-white"
               >
-                Visit support centre <ArrowUpRight size={15} />
+                {translate("Visit support centre ")}<ArrowUpRight size={15} />
               </Link>
             </div>
             <div className="border-y border-white/[0.08]">
@@ -1052,7 +996,7 @@ const LandingPage = () => {
                       aria-expanded={isOpen}
                     >
                       <span className="text-sm font-semibold text-slate-200 sm:text-base">
-                        {faq.question}
+                        {translate(faq.question)}
                       </span>
                       <span
                         className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/[0.08] text-slate-500 transition ${isOpen ? "rotate-180 bg-white/[0.04] text-white" : ""}`}
@@ -1062,7 +1006,7 @@ const LandingPage = () => {
                     </button>
                     {isOpen && (
                       <p className="max-w-2xl pb-6 pr-12 text-xs leading-6 text-slate-500">
-                        {faq.answer}
+                        {translate(faq.answer)}
                       </p>
                     )}
                   </div>
@@ -1076,21 +1020,17 @@ const LandingPage = () => {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_100%,rgba(124,58,237,.15),transparent_44%)]" />
           <div className="relative mx-auto max-w-3xl px-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-              Your market. Your move.
-            </p>
+              {translate("Your market. Your move. ")}</p>
             <h2 className="mt-4 text-4xl font-medium tracking-[-0.045em] sm:text-6xl">
-              A clearer way to access the markets.
-            </h2>
+              {translate("A clearer way to access the markets. ")}</h2>
             <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-slate-500">
-              Open an HFM account and bring research, execution, and
-              portfolio oversight into one focused workspace.
-            </p>
+              {translate("Open an HFM account and bring research, execution, and portfolio oversight into one focused workspace. ")}</p>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
                 to="/auth/register"
                 className="group inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-bold text-[#090a12] transition hover:bg-violet-100"
               >
-                Open an account{" "}
+                {translate("Open an account")}{" "}
                 <ArrowRight
                   size={16}
                   className="transition-transform group-hover:translate-x-0.5"
@@ -1100,8 +1040,7 @@ const LandingPage = () => {
                 to="/support"
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 px-6 py-3.5 text-sm font-semibold text-slate-300 hover:bg-white/[0.04]"
               >
-                Talk to support
-              </Link>
+                {translate("Talk to support ")}</Link>
             </div>
           </div>
         </section>

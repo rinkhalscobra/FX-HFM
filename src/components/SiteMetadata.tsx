@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getSiteMetadata, siteBrand } from '../constants/siteMetadata';
+import { translate, useLocale } from '../lib/localization';
 
 function setMeta(attribute: 'name' | 'property', key: string, content: string) {
   let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
@@ -13,8 +14,13 @@ function setMeta(attribute: 'name' | 'property', key: string, content: string) {
 }
 
 export default function SiteMetadata({ workspaceMode, passwordSetup = false }: { workspaceMode?: string; passwordSetup?: boolean }) {
+  const locale = useLocale();
   const { pathname } = useLocation();
-  const { title, description, robots, canonicalPath } = getSiteMetadata(pathname, workspaceMode, passwordSetup);
+  const metadata = getSiteMetadata(pathname, workspaceMode, passwordSetup);
+  const fullTitle = translate(metadata.title);
+  const title = fullTitle === metadata.title ? metadata.title.split(' | ').map(part => translate(part)).join(' | ') : fullTitle;
+  const description = translate(metadata.description);
+  const { robots, canonicalPath } = metadata;
 
   useEffect(() => {
     document.title = title;
@@ -29,19 +35,19 @@ export default function SiteMetadata({ workspaceMode, passwordSetup = false }: {
       'twitter:title': title,
       'twitter:description': description,
       'twitter:image': image,
-      'twitter:image:alt': siteBrand.imageAlt,
+      'twitter:image:alt': translate(siteBrand.imageAlt),
     })) setMeta('name', name, content);
     for (const [property, content] of Object.entries({
       'og:type': 'website',
       'og:site_name': siteBrand.name,
       'og:title': title,
       'og:description': description,
-      'og:locale': 'en_US',
+      'og:locale': locale.replace('-', '_'),
       'og:image': image,
       'og:image:type': 'image/png',
       'og:image:width': '512',
       'og:image:height': '512',
-      'og:image:alt': siteBrand.imageAlt,
+      'og:image:alt': translate(siteBrand.imageAlt),
     })) setMeta('property', property, content);
 
     if (canonicalPath) {
@@ -58,7 +64,7 @@ export default function SiteMetadata({ workspaceMode, passwordSetup = false }: {
       document.head.querySelector('link[rel="canonical"]')?.remove();
       document.head.querySelector('meta[property="og:url"]')?.remove();
     }
-  }, [title, description, robots, canonicalPath]);
+  }, [title, description, robots, canonicalPath, locale]);
 
   return null;
 }

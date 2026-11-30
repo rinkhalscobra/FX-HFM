@@ -1,6 +1,7 @@
+import { getLocale, translate } from '../lib/localization';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { isoDateToDisplay } from './dateFormat';
+import { formatDate } from './dateFormat';
 
 interface ColumnVisibility {
   sl: boolean;
@@ -32,13 +33,7 @@ function formatDateTime(dateStr: string): string {
   try {
     const d = new Date(dateStr);
     if (isNaN(d.getTime())) return '--';
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const year = d.getFullYear();
-    const hours = String(d.getHours()).padStart(2, '0');
-    const minutes = String(d.getMinutes()).padStart(2, '0');
-    const seconds = String(d.getSeconds()).padStart(2, '0');
-    return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
+    return d.toLocaleString(getLocale(), { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   } catch {
     return '--';
   }
@@ -87,8 +82,8 @@ export async function generateTradePdf(
   const logo = await loadBrandLogo();
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   doc.setProperties({
-    title: 'HFM Trade Statement',
-    subject: 'HFM trading activity statement',
+    title: translate('HFM Trade Statement'),
+    subject: translate('HFM trading activity statement'),
     author: 'HFM',
     creator: 'HFM',
   });
@@ -99,12 +94,12 @@ export async function generateTradePdf(
 
   doc.setFontSize(18);
   doc.setTextColor(30, 30, 30);
-  doc.text('TRADE STATEMENT', pageWidth / 2, 18, { align: 'center' });
+  doc.text(translate('TRADE STATEMENT'), pageWidth / 2, 18, { align: 'center' });
 
-  const typeLabel = tradeType === 'all' ? 'All Trades' : tradeType === 'futures' ? 'Futures' : 'CFD';
+  const typeLabel = translate(tradeType === 'all' ? 'All Trades' : tradeType === 'futures' ? 'Futures' : 'CFD');
   const dateRange = dateFrom || dateTo
-    ? `${isoDateToDisplay(dateFrom) || 'Start'} \u2013 ${isoDateToDisplay(dateTo) || 'Present'}`
-    : 'All Time';
+    ? `${dateFrom ? formatDate(dateFrom) : translate('Start')} \u2013 ${dateTo ? formatDate(dateTo) : translate('Present')}`
+    : translate('All Time');
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
@@ -112,8 +107,8 @@ export async function generateTradePdf(
   doc.text(`${typeLabel}  |  ${dateRange}`, pageWidth / 2, 24, { align: 'center' });
 
   doc.setFontSize(9);
-  doc.text(`Generated: ${new Date().toLocaleString('en-GB')}`, margin, 31);
-  doc.text(`Total Trades: ${filteredHistory.length}`, pageWidth - margin, 31, { align: 'right' });
+  doc.text(translate('Generated: {{date}}', { date: new Date().toLocaleString(getLocale()) }), margin, 31);
+  doc.text(translate('Total Trades: {{count}}', { count: filteredHistory.length }), pageWidth - margin, 31, { align: 'right' });
 
   doc.setDrawColor(200, 200, 200);
   doc.setLineWidth(0.3);
@@ -133,7 +128,7 @@ export async function generateTradePdf(
     const cells: string[] = [
       row.id.slice(0, 8),
       row.symbol,
-      row.side === 'long' ? 'BUY' : 'SELL',
+      translate(row.side === 'long' ? 'BUY' : 'SELL'),
       row.amount.toFixed(4),
       row.margin.toFixed(2),
       getCurrencyForSymbol(row.symbol, displayCurrency),
@@ -155,7 +150,7 @@ export async function generateTradePdf(
 
   autoTable(doc, {
     startY: 36,
-    head: [headers],
+    head: [headers.map(header => translate(header, header === 'Swap' ? { context: 'financing' } : undefined))],
     body,
     theme: 'grid',
     headStyles: {
@@ -196,11 +191,11 @@ export async function generateTradePdf(
           }
         }
         if (data.column.index === typeColIndex) {
-          const val = data.cell.raw as string;
-          if (val === 'BUY') {
+          const side = filteredHistory[data.row.index]?.side;
+          if (side === 'long') {
             data.cell.styles.textColor = [22, 163, 74];
             data.cell.styles.fontStyle = 'bold';
-          } else if (val === 'SELL') {
+          } else if (side === 'short') {
             data.cell.styles.textColor = [220, 38, 38];
             data.cell.styles.fontStyle = 'bold';
           }
@@ -221,7 +216,7 @@ export async function generateTradePdf(
       doc.setFont('helvetica', 'normal');
       addBrandLogo(doc, logo, margin, pageH - 11, 6);
       doc.text('HFM', margin + 8, pageH - 7.5);
-      doc.text(`Page ${pageNum} of ${totalPages}`, pageWidth - margin, pageH - 8, { align: 'right' });
+      doc.text(translate('Page {{page}} of {{pages}}', { page: pageNum, pages: totalPages }), pageWidth - margin, pageH - 8, { align: 'right' });
 
       if (pageNum > 1) {
         addBrandLogo(doc, logo, margin, 4, 10);
@@ -245,16 +240,18 @@ export async function generateTradePdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(60, 60, 60);
-  doc.text('Total Profit:', margin, summaryY + 8);
+  const profitLabel = translate('Total Profit:');
+  doc.text(profitLabel, margin, summaryY + 8);
+  const profitX = margin + doc.getTextWidth(profitLabel) + 6;
 
-  const profitStr = `${totalProfit >= 0 ? '+' : ''}${totalProfit.toFixed(2)} USD`;
+  const profitStr = new Intl.NumberFormat(getLocale(), { style: 'currency', currency: displayCurrency, signDisplay: 'exceptZero' }).format(totalProfit);
   if (totalProfit >= 0) {
     doc.setTextColor(22, 163, 74);
   } else {
     doc.setTextColor(220, 38, 38);
   }
   doc.setFontSize(14);
-  doc.text(profitStr, margin + 35, summaryY + 8);
+  doc.text(profitStr, profitX, summaryY + 8);
 
   const typeLabel2 = tradeType === 'all' ? 'all' : tradeType;
   doc.save(`hfm_trade_statement_${typeLabel2}_${new Date().toISOString().slice(0, 10)}.pdf`);

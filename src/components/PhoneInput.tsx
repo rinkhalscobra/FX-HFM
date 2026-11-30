@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState, useRef, useEffect } from 'react';
 import { Phone, Search, ChevronDown, X } from 'lucide-react';
 
@@ -75,6 +76,8 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   onCountryCodeChange,
   onPhoneNumberChange
 }) => {
+  const locale = useLocale();
+  const regionNames = new Intl.DisplayNames([locale], { type: 'region' });
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -83,6 +86,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
   const selectedCountry = countries.find(c => c.dialCode === countryCode) || countries[0];
 
   const filteredCountries = countries.filter(country =>
+    regionNames.of(country.code)?.toLocaleLowerCase(locale).includes(searchQuery.toLocaleLowerCase(locale)) ||
     country.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     country.dialCode.includes(searchQuery) ||
     country.code.toLowerCase().includes(searchQuery.toLowerCase())
@@ -114,7 +118,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
 
   return (
     <div>
-      <label className="block text-sm text-slate-400 mb-2">Phone Number</label>
+      <label className="block text-sm text-slate-400 mb-2">{translate("Phone Number")}</label>
       <div className="relative flex gap-2">
         <div className="relative" ref={dropdownRef}>
           <button
@@ -135,7 +139,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
                   <input
                     ref={searchInputRef}
                     type="text"
-                    placeholder="Search country or code..."
+                    placeholder={translate("Search country or code...")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full app-input pl-10 pr-8 py-2 rounded-lg border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all text-sm"
@@ -164,7 +168,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
                     >
                       <span className="text-2xl">{country.flag}</span>
                       <div className="flex-1 min-w-0">
-                        <div className="text-white text-sm font-medium truncate">{country.name}</div>
+                        <div className="text-white text-sm font-medium truncate">{regionNames.of(country.code) || country.name}</div>
                         <div className="text-slate-400 text-xs">{country.code}</div>
                       </div>
                       <div className="text-blue-400 font-medium text-sm">{country.dialCode}</div>
@@ -172,8 +176,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
                   ))
                 ) : (
                   <div className="px-4 py-8 text-center text-slate-400 text-sm">
-                    No countries found
-                  </div>
+                    {translate("No countries found ")}</div>
                 )}
               </div>
             </div>

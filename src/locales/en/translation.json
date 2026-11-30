@@ -38,7 +38,9 @@
     "margin": "Margin",
     "pnl": "P&L",
     "roi": "ROI",
-    "optional": "Optional"
+    "optional": "Optional",
+    "showing": "Showing",
+    "of": "Of"
   },
   "spinWheel": {
     "title": "Spin the Wheel",
@@ -120,7 +122,9 @@
     "returnToSignIn": "Return to Sign In",
     "didntReceiveEmail": "Didn't receive the email?",
     "tryAgain": "Try again",
-    "backToSignIn": "Back to Sign In"
+    "backToSignIn": "Back to Sign In",
+    "newPassword": "New password",
+    "confirmNewPassword": "Confirm new password"
   },
   "home": {
     "welcomeTitle": "Welcome to Your Trading Dashboard",
@@ -210,7 +214,8 @@
     "closePosition": "Close Position",
     "cancelOrder": "Cancel Order",
     "closeAllPositions": "Close All Positions",
-    "cancelAllOrders": "Cancel All Orders"
+    "cancelAllOrders": "Cancel All Orders",
+    "amount": "Amount"
   },
   "wallet": {
     "totalBalance": "Total Balance",
@@ -450,7 +455,9 @@
     "possibleOpportunities": "Possible Arbitrage Opportunities",
     "tradingLogs": "Trading Logs",
     "noActivity": "No trading activity yet",
-    "activateRobot": "Activate the robot to start trading"
+    "activateRobot": "Activate the robot to start trading",
+    "processing": "Processing...",
+    "tradingPair": "Trading pair"
   },
   "languages": {
     "english": "English",
@@ -605,7 +612,9 @@
     "available": "Available",
     "unrealized": "Unrealized",
     "burning": "Burning",
-    "orders": "Orders"
+    "orders": "Orders",
+    "noOpenOrders": "No open orders",
+    "exitPrice": "Exit price"
   },
   "cfd": {
     "title": "CFD Trading",
@@ -714,6 +723,8 @@
       "wheel": "Spin Wheel",
       "profile": "Profile",
       "support": "Support"
-    }
+    },
+    "pendingTransactions_one": "{{count}} pending transaction",
+    "pendingTransactions_other": "{{count}} pending transactions"
   }
 }

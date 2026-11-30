@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Line } from 'react-chartjs-2';
 import { Camera, Expand, RotateCcw, TrendingUp } from 'lucide-react';
@@ -19,6 +20,7 @@ type Candle = { candle_time: string; open: number; high: number; low: number; cl
 const historyCache = new Map<string, Candle[]>();
 
 export default function CfdTwelveDataChart({ selectedPair, market = 'cfd' }: { selectedPair: string; market?: 'cfd' | 'crypto' }) {
+  const locale = useLocale();
   const { appearance } = useAppearance();
   const [timeframe, setTimeframe] = useState('1');
   const [showAverage, setShowAverage] = useState(false);
@@ -85,7 +87,7 @@ export default function CfdTwelveDataChart({ selectedPair, market = 'cfd' }: { s
   const rising = last >= first;
   const color = appearance === 'light' ? '#536dfe' : rising ? '#34d399' : '#fb7185';
   const chartData = useMemo(() => ({
-    labels: points.map(point => new Date(point.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })),
+    labels: points.map(point => new Date(point.time).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })),
     datasets: [{
       label: selectedPair,
       data: points.map(point => point.price),
@@ -98,7 +100,7 @@ export default function CfdTwelveDataChart({ selectedPair, market = 'cfd' }: { s
       fill: appearance !== 'light',
       tension: 0.12,
     }, ...(showAverage ? [{ label: 'Moving average (20)', data: points.map((_, index) => index < 19 ? null : points.slice(index - 19, index + 1).reduce((sum, point) => sum + point.price, 0) / 20), borderColor: '#d49b4e', backgroundColor: 'transparent', borderWidth: 1, pointRadius: 0, fill: false, tension: 0.12 }] : [])]
-  }), [points, selectedPair, color, rising, appearance, showAverage]);
+  }), [points, selectedPair, color, rising, appearance, showAverage, locale]);
   const options: ChartOptions<'line'> = useMemo(() => ({
     responsive: true,
     maintainAspectRatio: false,
@@ -134,25 +136,25 @@ export default function CfdTwelveDataChart({ selectedPair, market = 'cfd' }: { s
   return (
     <div ref={chartRef} className="workspace-chart flex h-full min-h-[280px] flex-col">
       <div className="workspace-chart-toolbar">
-        <div><TrendingUp size={16} /><AppSelect aria-label="Chart timeframe" value={timeframe} onChange={event => setTimeframe(event.target.value)} className="ref-select"><option value="1">1m</option><option value="5">5m</option><option value="15">15m</option><option value="60">1h</option></AppSelect><button type="button" aria-pressed={showAverage} onClick={() => setShowAverage(value => !value)}>Indicators {showAverage ? ' - MA20' : ''}</button><button type="button" aria-label="Reset chart" title="Reset chart" onClick={() => { setTimeframe('1'); setShowAverage(false); }}><RotateCcw size={14} /></button><span className="workspace-chart-reference">{market === 'crypto' ? 'Crypto / USDT reference' : instrument?.name || selectedPair}</span></div>
-        <div><span className="tabular-nums">{last > 0 ? last.toFixed(pricePrecision) : '--'}</span><button type="button" aria-label="Fullscreen chart" title="Fullscreen chart" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen?.(); else void chartRef.current?.requestFullscreen?.(); }}><Expand size={16} /></button><button type="button" aria-label="Save chart image" title="Save chart image" onClick={() => { const canvas = chartRef.current?.querySelector('canvas'); if (!canvas) return; const link = document.createElement('a'); link.download = `${selectedPair.replace('/', '-')}-chart.png`; link.href = canvas.toDataURL('image/png'); link.click(); }} disabled={points.length < 2}><Camera size={16} /></button></div>
+        <div><TrendingUp size={16} /><AppSelect aria-label={translate("Chart timeframe")} value={timeframe} onChange={event => setTimeframe(event.target.value)} className="ref-select"><option value="1">1m</option><option value="5">5m</option><option value="15">15m</option><option value="60">1h</option></AppSelect><button type="button" aria-pressed={showAverage} onClick={() => setShowAverage(value => !value)}>{translate("Indicators ")}{translate(showAverage ? ' - MA20' : '')}</button><button type="button" aria-label={translate("Reset chart")} title={translate("Reset chart")} onClick={() => { setTimeframe('1'); setShowAverage(false); }}><RotateCcw size={14} /></button><span className="workspace-chart-reference">{market === 'crypto' ? translate('Crypto / USDT reference') : instrument?.name || selectedPair}</span></div>
+        <div><span className="tabular-nums">{last > 0 ? last.toFixed(pricePrecision) : '--'}</span><button type="button" aria-label={translate("Fullscreen chart")} title={translate("Fullscreen chart")} onClick={() => { if (document.fullscreenElement) void document.exitFullscreen?.(); else void chartRef.current?.requestFullscreen?.(); }}><Expand size={16} /></button><button type="button" aria-label={translate("Save chart image")} title={translate("Save chart image")} onClick={() => { const canvas = chartRef.current?.querySelector('canvas'); if (!canvas) return; const link = document.createElement('a'); link.download = `${selectedPair.replace('/', '-')}-chart.png`; link.href = canvas.toDataURL('image/png'); link.click(); }} disabled={points.length < 2}><Camera size={16} /></button></div>
       </div>
       <div className="relative min-h-0 flex-1 px-2 pb-2 pt-3">
         {points.length > 1 ? <Line data={chartData} options={options} /> : (
           <div className="flex h-full items-center justify-center px-4">
             {quote?.price ? <div className="w-full max-w-md rounded-xl border border-white/[0.08] bg-white/[0.025] p-5 text-slate-300">
-              <div className="text-[11px] uppercase tracking-widest text-slate-500">Market reference quote</div>
+              <div className="text-[11px] uppercase tracking-widest text-slate-500">{translate("Market reference quote")}</div>
               <div className="mt-2 font-mono text-3xl font-semibold text-white">{quote.price.toFixed(pricePrecision)}</div>
               <div className="mt-4 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-4 text-xs">
-                <div><span className="text-slate-500">24h high</span><div className="mt-1 font-mono">{(quote.high_price_24h || 0) > 0 ? Number(quote.high_price_24h).toFixed(pricePrecision) : '--'}</div></div>
-                <div><span className="text-slate-500">24h low</span><div className="mt-1 font-mono">{(quote.low_price_24h || 0) > 0 ? Number(quote.low_price_24h).toFixed(pricePrecision) : '--'}</div></div>
+                <div><span className="text-slate-500">{translate("24h high")}</span><div className="mt-1 font-mono">{(quote.high_price_24h || 0) > 0 ? Number(quote.high_price_24h).toFixed(pricePrecision) : '--'}</div></div>
+                <div><span className="text-slate-500">{translate("24h low")}</span><div className="mt-1 font-mono">{(quote.low_price_24h || 0) > 0 ? Number(quote.low_price_24h).toFixed(pricePrecision) : '--'}</div></div>
               </div>
-              <div className="mt-4 text-xs text-slate-500">{loading ? 'Loading chart history…' : 'Chart history will appear when the market feed returns it.'}</div>
-            </div> : <div className="text-sm text-slate-500">{loading ? 'Loading market data…' : 'Market data unavailable'}</div>}
+              <div className="mt-4 text-xs text-slate-500">{translate(loading ? 'Loading chart history…' : 'Chart history will appear when the market feed returns it.')}</div>
+            </div> : <div className="text-sm text-slate-500">{translate(loading ? 'Loading market data…' : 'Market data unavailable')}</div>}
           </div>
         )}
       </div>
-      <div className="workspace-chart-footer"><span>{selectedPair} / {timeframe}m</span><span>Twelve Data / {quote?.timestamp ? new Date(quote.timestamp).toLocaleTimeString('en-GB', { timeZone: 'UTC' }) : '--'} (UTC)</span></div>
+      <div className="workspace-chart-footer"><span>{selectedPair} / {translate(timeframe)}m</span><span>{translate("Twelve Data / ")}{quote?.timestamp ? new Date(quote.timestamp).toLocaleTimeString(locale, { timeZone: 'UTC' }) : '--'} {translate(" (UTC)")}</span></div>
     </div>
   );
 }

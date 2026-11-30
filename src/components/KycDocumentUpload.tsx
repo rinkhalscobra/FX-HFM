@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState, useEffect, useRef } from 'react';
 import { Upload, Camera, CheckCircle, AlertCircle, X, Info, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
@@ -8,6 +9,7 @@ interface KycDocumentUploadProps {
 }
 
 const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycStatusChange }) => {
+  useLocale();
   const [idDocument, setIdDocument] = useState<File | null>(null);
   const [selfieDocument, setSelfieDocument] = useState<File | Blob | null>(null);
   const [loading, setLoading] = useState(false);
@@ -199,7 +201,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
         upsert: false,
         contentType: idDocument.type || 'application/octet-stream',
       });
-    if (idUploadError) throw new Error(`Error uploading ID document: ${idUploadError.message}`);
+    if (idUploadError) throw new Error(translate("Error uploading ID document: {{v1}}", { v1: idUploadError.message }));
     uploadedPaths.push(idPath);
 
     const { error: selfieUploadError } = await supabase.storage
@@ -209,7 +211,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
         upsert: false,
         contentType: (selfieDocument as File)?.type || 'image/jpeg',
       });
-    if (selfieUploadError) throw new Error(`Error uploading selfie: ${selfieUploadError.message}`);
+    if (selfieUploadError) throw new Error(translate("Error uploading selfie: {{v1}}", { v1: selfieUploadError.message }));
     uploadedPaths.push(selfiePath);
 
     const { error: submitError } = await supabase.rpc('submit_kyc_application', {
@@ -217,7 +219,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
       p_id_path: idPath,
       p_selfie_path: selfiePath,
     });
-    if (submitError) throw new Error(`Could not submit KYC application: ${submitError.message}`);
+    if (submitError) throw new Error(translate("Could not submit KYC application: {{v1}}", { v1: submitError.message }));
 
     setSuccess(true);
     onKycStatusChange('pending');
@@ -240,10 +242,9 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
       case 'id':
         return (
           <div className="space-y-6">
-            <h3 className="text-xl font-semibold text-white mb-4">Upload ID Document</h3>
+            <h3 className="text-xl font-semibold text-white mb-4">{translate("Upload ID Document")}</h3>
             <p className="text-slate-300 mb-6">
-              Please upload a clear photo of your government-issued ID (passport, driver's license, or national ID card).
-            </p>
+              {translate("Please upload a clear photo of your government-issued ID (passport, driver's license, or national ID card). ")}</p>
 
             <div className="app-surface-muted rounded-xl p-6 text-center">
               <div className="mb-4">
@@ -251,7 +252,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                   <div className="relative w-full h-48 mx-auto">
                     <img
                       src={URL.createObjectURL(idDocument)}
-                      alt="ID Document Preview"
+                      alt={translate("ID Document Preview")}
                       className="w-full h-full object-contain rounded-lg"
                     />
                     <button
@@ -264,8 +265,8 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                 ) : (
                   <div className="w-full h-48 bg-slate-800/50 rounded-lg flex flex-col items-center justify-center border-2 border-dashed border-slate-600/50">
                     <Upload size={48} className="text-slate-500 mb-4" />
-                    <p className="text-slate-400">Click to upload or drag and drop</p>
-                    <p className="text-slate-500 text-sm mt-1">PNG, JPG or PDF (max 5MB)</p>
+                    <p className="text-slate-400">{translate("Click to upload or drag and drop")}</p>
+                    <p className="text-slate-500 text-sm mt-1">{translate("PNG, JPG or PDF (max 5MB)")}</p>
                   </div>
                 )}
               </div>
@@ -281,19 +282,19 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                 htmlFor="id-document"
                 className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-block cursor-pointer"
               >
-                {idDocument ? 'Change Document' : 'Select Document'}
+                {translate(idDocument ? 'Change Document' : 'Select Document')}
               </label>
             </div>
 
             <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 flex items-start gap-3">
               <Info size={18} className="text-blue-400 mt-0.5 flex-shrink-0" />
               <div>
-                <p className="text-blue-400 text-sm font-medium">Document Requirements</p>
+                <p className="text-blue-400 text-sm font-medium">{translate("Document Requirements")}</p>
                 <ul className="text-slate-300 text-xs mt-1 space-y-1">
-                  <li>• Document must be valid and not expired</li>
-                  <li>• All corners of the document must be visible</li>
-                  <li>• Text must be clearly legible</li>
-                  <li>• No glare or reflections on the document</li>
+                  <li>{translate("• Document must be valid and not expired")}</li>
+                  <li>{translate("• All corners of the document must be visible")}</li>
+                  <li>{translate("• Text must be clearly legible")}</li>
+                  <li>{translate("• No glare or reflections on the document")}</li>
                 </ul>
               </div>
             </div>
@@ -303,10 +304,9 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
       case 'selfie':
         return (
           <div className="space-y-6">
-            <h3 className="text-xl font-semibold text-white mb-4">Upload or Capture Selfie</h3>
+            <h3 className="text-xl font-semibold text-white mb-4">{translate("Upload or Capture Selfie")}</h3>
             <p className="text-slate-300 mb-6">
-              Please provide a clear selfie of yourself holding your ID document next to your face.
-            </p>
+              {translate("Please provide a clear selfie of yourself holding your ID document next to your face. ")}</p>
 
             <div className="app-surface-muted rounded-xl p-6">
               {/* Camera capture section */}
@@ -316,7 +316,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                     <div className="relative w-full max-w-md mx-auto">
                       <img
                         src={capturedImage}
-                        alt="Captured Selfie"
+                        alt={translate("Captured Selfie")}
                         className="w-full rounded-lg"
                       />
                       <button
@@ -339,7 +339,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                       {!isCameraActive && (
                         <div className="w-full h-48 bg-slate-800/50 rounded-lg flex flex-col items-center justify-center border-2 border-dashed border-slate-600/50">
                           <Camera size={48} className="text-slate-500 mb-4" />
-                          <p className="text-slate-400">Click "Start Camera" to begin</p>
+                          <p className="text-slate-400">{translate("Click \"Start Camera\" to begin")}</p>
                         </div>
                       )}
                     </div>
@@ -355,8 +355,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                         className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
                       >
                         <Camera size={18} />
-                        Start Camera
-                      </button>
+                        {translate("Start Camera ")}</button>
                     )}
                     
                     {isCameraActive && !capturedImage && (
@@ -365,8 +364,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                         className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
                       >
                         <Camera size={18} />
-                        Take Photo
-                      </button>
+                        {translate("Take Photo ")}</button>
                     )}
                     
                     {capturedImage && (
@@ -375,8 +373,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                         className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
                       >
                         <RefreshCw size={18} />
-                        Retake Photo
-                      </button>
+                        {translate("Retake Photo ")}</button>
                     )}
                     
                     <button
@@ -388,8 +385,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                       }}
                       className="bg-slate-600 hover:bg-slate-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
                     >
-                      Upload Instead
-                    </button>
+                      {translate("Upload Instead ")}</button>
                   </div>
                 </div>
               ) : (
@@ -399,7 +395,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                       <div className="relative w-full h-48 mx-auto">
                         <img
                           src={URL.createObjectURL(selfieDocument as Blob)}
-                          alt="Selfie Preview"
+                          alt={translate("Selfie Preview")}
                           className="w-full h-full object-contain rounded-lg"
                         />
                         <button
@@ -412,8 +408,8 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                     ) : (
                       <div className="w-full h-48 bg-slate-800/50 rounded-lg flex flex-col items-center justify-center border-2 border-dashed border-slate-600/50">
                         <Upload size={48} className="text-slate-500 mb-4" />
-                        <p className="text-slate-400">Click to upload or drag and drop</p>
-                        <p className="text-slate-500 text-sm mt-1">PNG or JPG (max 5MB)</p>
+                        <p className="text-slate-400">{translate("Click to upload or drag and drop")}</p>
+                        <p className="text-slate-500 text-sm mt-1">{translate("PNG or JPG (max 5MB)")}</p>
                       </div>
                     )}
                   </div>
@@ -430,7 +426,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                       htmlFor="selfie-document"
                       className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-block cursor-pointer"
                     >
-                      {selfieDocument ? 'Change Selfie' : 'Select Selfie'}
+                      {translate(selfieDocument ? 'Change Selfie' : 'Select Selfie')}
                     </label>
                     
                     {isCameraAvailable && (
@@ -442,8 +438,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                         className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 mt-3 sm:mt-0"
                       >
                         <Camera size={18} />
-                        Use Camera
-                      </button>
+                        {translate("Use Camera ")}</button>
                     )}
                   </div>
                 </div>
@@ -453,12 +448,12 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
             <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 flex items-start gap-3">
               <Info size={18} className="text-blue-400 mt-0.5 flex-shrink-0" />
               <div>
-                <p className="text-blue-400 text-sm font-medium">Selfie Requirements</p>
+                <p className="text-blue-400 text-sm font-medium">{translate("Selfie Requirements")}</p>
                 <ul className="text-slate-300 text-xs mt-1 space-y-1">
-                  <li>• Your face must be clearly visible</li>
-                  <li>• Hold your ID document next to your face</li>
-                  <li>• Ensure good lighting with no shadows</li>
-                  <li>• Look directly at the camera</li>
+                  <li>{translate("• Your face must be clearly visible")}</li>
+                  <li>{translate("• Hold your ID document next to your face")}</li>
+                  <li>{translate("• Ensure good lighting with no shadows")}</li>
+                  <li>{translate("• Look directly at the camera")}</li>
                 </ul>
               </div>
             </div>
@@ -469,12 +464,11 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
         return (
           <div className="space-y-5">
             <div>
-              <h3 className="text-xl font-semibold text-white">Tax identification</h3>
+              <h3 className="text-xl font-semibold text-white">{translate("Tax identification")}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                Enter the Tax ID issued in your tax jurisdiction. It will be included with your identity submission.
-              </p>
+                {translate("Enter the Tax ID issued in your tax jurisdiction. It will be included with your identity submission. ")}</p>
             </div>
-            <label htmlFor="kyc-tax-id" className="block text-sm font-medium text-slate-200">Tax ID <span className="text-red-400">*</span></label>
+            <label htmlFor="kyc-tax-id" className="block text-sm font-medium text-slate-200">{translate("Tax ID ")}<span className="text-red-400">*</span></label>
             <input
               id="kyc-tax-id"
               type="text"
@@ -483,39 +477,38 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
               autoComplete="off"
               spellCheck={false}
               maxLength={64}
-              placeholder="Enter your Tax ID exactly as issued"
+              placeholder={translate("Enter your Tax ID exactly as issued")}
               className="w-full rounded-lg border border-slate-600 bg-slate-900 px-4 py-3 text-white outline-none transition-colors placeholder:text-slate-500 focus:border-violet-400"
             />
-            <p className="text-xs text-slate-500">4 to 64 characters. Your Tax ID will only be shown to authorized reviewers.</p>
+            <p className="text-xs text-slate-500">{translate("4 to 64 characters. Your Tax ID will only be shown to authorized reviewers.")}</p>
           </div>
         );
 
       case 'review':
         return (
           <div className="space-y-6">
-            <h3 className="text-xl font-semibold text-white mb-4">Review your application</h3>
+            <h3 className="text-xl font-semibold text-white mb-4">{translate("Review your application")}</h3>
             <p className="text-slate-300 mb-6">
-              Check the details below before submitting.
-            </p>
+              {translate("Check the details below before submitting. ")}</p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="app-surface-muted rounded-xl p-4">
-                <h4 className="text-sm font-medium text-slate-300 mb-2">ID Document</h4>
+                <h4 className="text-sm font-medium text-slate-300 mb-2">{translate("ID Document")}</h4>
                 {idDocument && (
                   <img
                     src={URL.createObjectURL(idDocument)}
-                    alt="ID Document Preview"
+                    alt={translate("ID Document Preview")}
                     className="w-full h-32 object-contain rounded-lg"
                   />
                 )}
               </div>
 
               <div className="app-surface-muted rounded-xl p-4">
-                <h4 className="text-sm font-medium text-slate-300 mb-2">Selfie with ID</h4>
+                <h4 className="text-sm font-medium text-slate-300 mb-2">{translate("Selfie with ID")}</h4>
                 {selfieDocument && (
                   <img
                     src={capturedImage || URL.createObjectURL(selfieDocument as Blob)}
-                    alt="Selfie Preview"
+                    alt={translate("Selfie Preview")}
                     className="w-full h-32 object-contain rounded-lg"
                   />
                 )}
@@ -523,17 +516,16 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
             </div>
 
             <div className="rounded-xl border border-white/[0.08] bg-slate-900/70 p-4">
-              <div className="text-xs uppercase tracking-wide text-slate-400">Tax ID</div>
-              <div className="mt-1 break-all font-mono text-sm text-white">{taxId.trim()}</div>
+              <div className="text-xs uppercase tracking-wide text-slate-400">{translate("Tax ID")}</div>
+              <div className="mt-1 break-all font-mono text-sm text-white">{translate(taxId.trim())}</div>
             </div>
 
             <div className="flex items-start gap-3 rounded-lg border border-white/[0.08] bg-white/[0.03] p-4">
               <Info size={18} className="mt-0.5 flex-shrink-0 text-slate-400" />
               <div>
-                <p className="text-sm font-medium text-slate-200">Before you submit</p>
+                <p className="text-sm font-medium text-slate-200">{translate("Before you submit")}</p>
                 <p className="text-slate-300 text-xs mt-1">
-                  By submitting, you confirm the information is accurate and authentic. You can follow your verification status in your profile.
-                </p>
+                  {translate("By submitting, you confirm the information is accurate and authentic. You can follow your verification status in your profile. ")}</p>
               </div>
             </div>
           </div>
@@ -549,7 +541,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
       <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-white/[0.1] bg-[#11151b] p-5 shadow-2xl shadow-black/50 sm:p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold text-white">Identity Verification</h2>
+          <h2 className="text-xl font-semibold text-white">{translate("Identity Verification")}</h2>
           <button
             onClick={onClose}
             className="text-slate-400 hover:text-white transition-colors"
@@ -558,10 +550,10 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
           </button>
         </div>
 
-        <div className="mb-6 grid grid-cols-4 gap-2" aria-label="Verification progress">
+        <div className="mb-6 grid grid-cols-4 gap-2" aria-label={translate("Verification progress")}>
           {(['id', 'selfie', 'tax', 'review'] as const).map((stage, index) => (
             <div key={stage} className={`rounded-md border px-2 py-2 text-center text-xs font-medium ${step === stage ? 'border-violet-400/50 bg-violet-500/15 text-violet-100' : 'border-white/[0.07] bg-white/[0.03] text-slate-400'}`}>
-              <span className="hidden sm:inline">{index + 1}. </span>{stage === 'id' ? 'ID' : stage === 'selfie' ? 'Selfie' : stage === 'tax' ? 'Tax ID' : 'Review'}
+              <span className="hidden sm:inline">{translate(index + 1)}. </span>{translate(stage === 'id' ? 'ID' : stage === 'selfie' ? 'Selfie' : stage === 'tax' ? 'Tax ID' : 'Review')}
             </div>
           ))}
         </div>
@@ -570,7 +562,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
         {error && (
           <div className="bg-red-600/20 border border-red-600 rounded-xl p-4 flex items-center gap-3 mb-6">
             <AlertCircle size={20} className="text-red-400 flex-shrink-0" />
-            <span className="text-red-400">{error}</span>
+            <span className="text-red-400">{translate(error)}</span>
           </div>
         )}
 
@@ -580,15 +572,14 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
             <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
               <CheckCircle size={32} className="text-green-400" />
             </div>
-            <h3 className="text-xl font-semibold text-white mb-3">Application submitted</h3>
+            <h3 className="text-xl font-semibold text-white mb-3">{translate("Application submitted")}</h3>
             <p className="text-slate-300 mb-6">
-              We’ve received your identity details. You can track the review status in your profile.
-            </p>
+              {translate("We’ve received your identity details. You can track the review status in your profile. ")}</p>
           </div>
         ) : (
           <>
             {/* Step Content */}
-            {renderStepContent()}
+            {translate(renderStepContent())}
 
             {/* Navigation Buttons */}
             <div className="flex justify-between mt-8">
@@ -597,8 +588,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                   onClick={handlePrevStep}
                   className="app-action-soft text-white px-4 py-2 rounded-lg font-medium transition-colors"
                 >
-                  Back
-                </button>
+                  {translate("Back ")}</button>
               ) : (
                 <div></div> // Empty div to maintain flex spacing
               )}
@@ -625,8 +615,7 @@ const KycDocumentUpload: React.FC<KycDocumentUploadProps> = ({ onClose, onKycSta
                   }
                   className="app-action-primary disabled:from-slate-700 disabled:to-slate-800 text-white px-6 py-2 rounded-lg font-medium transition-all duration-300 shadow-lg shadow-blue-500/20"
                 >
-                  Continue
-                </button>
+                  {translate("Continue ")}</button>
               )}
             </div>
           </>

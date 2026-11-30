@@ -1,3 +1,4 @@
+import { translate, useLocale } from '../lib/localization';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, ArrowLeft, AlertCircle, CheckCircle } from 'lucide-react';
@@ -7,6 +8,7 @@ import LanguageSwitcher from '../components/LanguageSwitcher';
 import BrandLogo from '../components/BrandLogo';
 
 const ForgotPasswordPage: React.FC = () => {
+  useLocale();
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
@@ -62,7 +64,7 @@ const ForgotPasswordPage: React.FC = () => {
           {error && (
             <div className="bg-red-600/30 border-2 border-red-600 rounded-xl p-4 flex items-center gap-3 mb-6 shadow-lg shadow-red-500/20">
               <AlertCircle size={20} className="text-red-400 flex-shrink-0" />
-              <span className="text-red-400">{error}</span>
+              <span className="text-red-400">{translate(error)}</span>
             </div>
           )}
 

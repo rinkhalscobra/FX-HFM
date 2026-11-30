@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 ﻿import AppSelect from './AppSelect';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { 
@@ -72,6 +73,7 @@ const PriorityDropdown: React.FC<{
   value: ConversationPriority;
   onChange: (value: ConversationPriority) => void;
 }> = ({ value, onChange }) => {
+  useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -140,7 +142,7 @@ const PriorityDropdown: React.FC<{
       >
         <span className="flex items-center gap-3 text-white">
           <span className={`h-2.5 w-2.5 rounded-full ${selectedOption.color}`} />
-          {selectedOption.label}
+          {translate(selectedOption.label)}
         </span>
         <ChevronDown
           size={17}
@@ -151,7 +153,7 @@ const PriorityDropdown: React.FC<{
       {isOpen && (
         <div
           role="listbox"
-          aria-label="Priority"
+          aria-label={translate("Priority")}
           onKeyDown={handleListKeyDown}
           className="app-dropdown absolute left-0 right-0 top-full z-[70] mt-2 overflow-hidden rounded-xl border border-slate-600/60 p-1.5 shadow-2xl shadow-black/40"
         >
@@ -177,7 +179,7 @@ const PriorityDropdown: React.FC<{
               >
                 <span className="flex items-center gap-3">
                   <span className={`h-2.5 w-2.5 rounded-full ${option.color}`} />
-                  {option.label}
+                  {translate(option.label)}
                 </span>
                 {isSelected && <Check size={16} className="text-blue-300" />}
               </button>
@@ -190,6 +192,7 @@ const PriorityDropdown: React.FC<{
 };
 
 const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
+  useLocale();
   const { user: authUser } = useAuth();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
@@ -536,11 +539,11 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
     const diffInHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
 
     if (diffInHours < 24) {
-      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return date.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
     } else if (diffInHours < 168) { // 7 days
-      return date.toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return date.toLocaleString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     } else {
-      return date.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      return date.toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
     }
   };
 
@@ -561,8 +564,7 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-white flex items-center gap-2">
               <MessageCircle size={20} className="text-blue-400" />
-              Support Chat
-            </h3>
+              {translate("Support Chat ")}</h3>
             <button
               onClick={() => setShowNewConversationModal(true)}
               className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white p-2 rounded-lg transition-all duration-300 shadow-lg shadow-blue-500/25"
@@ -576,7 +578,7 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
             <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search conversations..."
+              placeholder={translate("Search conversations...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full app-input pl-10 pr-4 py-2 rounded-lg border border-slate-600/50 focus:outline-none focus:ring-1 focus:ring-blue-500/50 text-sm"
@@ -589,10 +591,10 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
             onChange={(e) => setStatusFilter(e.target.value as any)}
             className="w-full app-input px-3 py-2 rounded-lg border border-slate-600/50 focus:outline-none focus:ring-1 focus:ring-blue-500/50 text-sm custom-select"
           >
-            <option value="all">All Conversations</option>
-            <option value="open">Open</option>
-            <option value="pending">Pending</option>
-            <option value="closed">Closed</option>
+            <option value="all">{translate("All Conversations")}</option>
+            <option value="open">{translate("Open")}</option>
+            <option value="pending">{translate("Pending")}</option>
+            <option value="closed">{translate("Closed")}</option>
           </AppSelect>
         </div>
 
@@ -612,15 +614,15 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
                 >
                   <div className="flex items-start justify-between mb-2">
                     <h4 className="font-medium text-white text-sm line-clamp-1">
-                      {conversation.subject}
+                      {translate(conversation.subject)}
                     </h4>
                     <div className="flex items-center gap-1">
                       <span className={`text-xs px-2 py-0.5 rounded-full ${getStatusColor(conversation.status)}`}>
-                        {conversation.status}
+                        {translate(conversation.status)}
                       </span>
                       {conversation.unread_count && conversation.unread_count > 0 && (
                         <span className="bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
-                          {conversation.unread_count}
+                          {translate(conversation.unread_count)}
                         </span>
                       )}
                     </div>
@@ -628,7 +630,7 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
                   
                   <div className="flex items-center justify-between">
                     <span className={`text-xs px-2 py-0.5 rounded-full ${getPriorityColor(conversation.priority)}`}>
-                      {conversation.priority}
+                      {translate(conversation.priority)}
                     </span>
                     <span className="text-xs text-slate-400">
                       {formatTime(conversation.updated_at)}
@@ -637,7 +639,7 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
                   
                   {conversation.last_message && (
                     <p className="text-xs text-slate-400 mt-2 line-clamp-2">
-                      {conversation.last_message}
+                      {translate(conversation.last_message)}
                     </p>
                   )}
                 </div>
@@ -646,18 +648,17 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
           ) : (
             <div className="flex flex-col items-center justify-center h-full text-slate-500 p-4">
               <MessageCircle size={48} className="mb-4 opacity-50" />
-              <p className="text-center mb-2">No conversations found</p>
+              <p className="text-center mb-2">{translate("No conversations found")}</p>
               <p className="text-sm text-slate-600 text-center mb-4">
-                {searchTerm || statusFilter !== 'all' 
+                {translate(searchTerm || statusFilter !== 'all'
                   ? 'Try adjusting your search or filter' 
-                  : 'Start a new conversation to get help'}
+                  : 'Start a new conversation to get help')}
               </p>
               <button
                 onClick={() => setShowNewConversationModal(true)}
                 className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 shadow-lg shadow-blue-500/25"
               >
-                Start New Chat
-              </button>
+                {translate("Start New Chat ")}</button>
             </div>
           )}
         </div>
@@ -671,21 +672,19 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
             <div className="p-4 border-b border-slate-700/50 bg-slate-900/30">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-semibold text-white">{selectedConversation.subject}</h3>
+                  <h3 className="font-semibold text-white">{translate(selectedConversation.subject)}</h3>
                   <div className="flex items-center gap-2 mt-1">
                     <span className={`text-xs px-2 py-0.5 rounded-full ${getStatusColor(selectedConversation.status)}`}>
-                      {selectedConversation.status}
+                      {translate(selectedConversation.status)}
                     </span>
                     <span className={`text-xs px-2 py-0.5 rounded-full ${getPriorityColor(selectedConversation.priority)}`}>
-                      {selectedConversation.priority} priority
-                    </span>
+                      {translate(selectedConversation.priority)} {translate(" priority ")}</span>
                     {assignedAgentInfo && (assignedAgentInfo.first_name || assignedAgentInfo.last_name) && (
                       <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400">
-                        Dedicated Manager
-                      </span>
+                        {translate("Dedicated Manager ")}</span>
                     )}
                     <span className="text-xs text-slate-400">
-                      Created {formatTime(selectedConversation.created_at)}
+                      {translate("Created ")}{formatTime(selectedConversation.created_at)}
                     </span>
                   </div>
                 </div>
@@ -722,8 +721,7 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
                             <div className="flex items-center gap-2 mb-2">
                               <BrandLogo className="h-auto w-14 shrink-0" />
                               <span className="text-xs font-medium text-slate-300">
-                                Support
-                              </span>
+                                {translate("Support ")}</span>
                             </div>
                           )}
 
@@ -742,7 +740,7 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
                                 ) : (
                                   <Clock size={12} className="text-blue-200" />
                                 )}
-                                <span>{message.is_read ? 'Read' : 'Sent'}</span>
+                                <span>{translate(message.is_read ? 'Read' : 'Sent')}</span>
                               </div>
                             )}
                           </div>
@@ -755,10 +753,9 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
               ) : (
                 <div className="flex flex-col items-center justify-center h-full text-slate-500">
                   <MessageCircle size={48} className="mb-4 opacity-50" />
-                  <p className="text-center mb-2">No messages yet</p>
+                  <p className="text-center mb-2">{translate("No messages yet")}</p>
                   <p className="text-sm text-slate-600 text-center">
-                    Start the conversation by sending a message below
-                  </p>
+                    {translate("Start the conversation by sending a message below ")}</p>
                 </div>
               )}
             </div>
@@ -767,8 +764,8 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
             <div className="p-4 border-t border-slate-700/50 bg-slate-900/30">
               {selectedConversation.status === 'closed' ? (
                 <div className="bg-slate-700/50 rounded-xl p-4 text-center">
-                  <p className="text-slate-400 text-sm">This conversation has been closed</p>
-                  <p className="text-slate-500 text-xs mt-1">Start a new conversation to continue getting support</p>
+                  <p className="text-slate-400 text-sm">{translate("This conversation has been closed")}</p>
+                  <p className="text-slate-500 text-xs mt-1">{translate("Start a new conversation to continue getting support")}</p>
                 </div>
               ) : (
                 <div className="flex items-end gap-3">
@@ -792,7 +789,7 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
                       value={newMessageContent}
                       onChange={(e) => setNewMessageContent(e.target.value)}
                       onKeyPress={handleKeyPress}
-                      placeholder="Type your message..."
+                      placeholder={translate("Type your message...")}
                       className="w-full bg-slate-800/50 text-white px-4 py-3 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all resize-none"
                       rows={1}
                       style={{ minHeight: '44px', maxHeight: '120px' }}
@@ -804,7 +801,7 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
                     />
                     {imagePreviewUrl && (
                       <div className="relative mt-2 p-2 bg-slate-700/50 rounded-lg flex items-center justify-between">
-                        <img src={imagePreviewUrl} alt="Image Preview" className="max-h-24 rounded-md" />
+                        <img src={imagePreviewUrl} alt={translate("Image Preview")} className="max-h-24 rounded-md" />
                         <button
                           onClick={clearSelectedImage}
                           className="absolute top-1 right-1 bg-black/50 rounded-full p-1 text-white hover:bg-black/70"
@@ -843,17 +840,15 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
             <div className="w-20 h-20 bg-slate-800/50 rounded-full flex items-center justify-center mb-6">
               <MessageCircle size={32} className="text-slate-400" />
             </div>
-            <h3 className="text-xl font-semibold text-white mb-2">Welcome to Support Chat</h3>
+            <h3 className="text-xl font-semibold text-white mb-2">{translate("Welcome to Support Chat")}</h3>
             <p className="text-slate-400 text-center mb-6 max-w-md">
-              Get help from our support team. Select an existing conversation or start a new one to begin.
-            </p>
+              {translate("Get help from our support team. Select an existing conversation or start a new one to begin. ")}</p>
             <button
               onClick={() => setShowNewConversationModal(true)}
               className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-blue-500/25 flex items-center gap-2"
             >
               <Plus size={18} />
-              Start New Conversation
-            </button>
+              {translate("Start New Conversation ")}</button>
           </div>
         )}
       </div>
@@ -863,7 +858,7 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
           <div className="bg-slate-800 rounded-xl max-w-md w-full p-6 border border-slate-700 shadow-2xl">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-semibold text-white">New Support Conversation</h3>
+              <h3 className="text-xl font-semibold text-white">{translate("New Support Conversation")}</h3>
               <button
                 onClick={() => setShowNewConversationModal(false)}
                 className="text-slate-400 hover:text-white transition-colors"
@@ -874,18 +869,18 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm text-slate-400 mb-2">Subject</label>
+                <label className="block text-sm text-slate-400 mb-2">{translate("Subject")}</label>
                 <input
                   type="text"
                   value={newConversationSubject}
                   onChange={(e) => setNewConversationSubject(e.target.value)}
-                  placeholder="What do you need help with?"
+                  placeholder={translate("What do you need help with?")}
                   className="w-full app-input px-4 py-3 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-slate-400 mb-2">Priority</label>
+                <label className="block text-sm text-slate-400 mb-2">{translate("Priority")}</label>
                 <PriorityDropdown
                   value={newConversationPriority}
                   onChange={setNewConversationPriority}
@@ -893,11 +888,11 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
               </div>
 
               <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-3 text-sm text-blue-400">
-                <p className="font-medium mb-1">Support Guidelines</p>
+                <p className="font-medium mb-1">{translate("Support Guidelines")}</p>
                 <ul className="text-xs space-y-1">
-                  <li>â€¢ Be specific about your issue</li>
-                  <li>â€¢ Include relevant details (transaction IDs, error messages)</li>
-                  <li>â€¢ Our team typically responds within 2-4 hours</li>
+                  <li>{translate("â€¢ Be specific about your issue")}</li>
+                  <li>{translate("â€¢ Include relevant details (transaction IDs, error messages)")}</li>
+                  <li>{translate("â€¢ Our team typically responds within 2-4 hours")}</li>
                 </ul>
               </div>
 
@@ -907,8 +902,7 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
                   disabled={creatingConversation}
                   className="flex-1 app-action-soft text-white py-3 rounded-xl font-medium transition-colors"
                 >
-                  Cancel
-                </button>
+                  {translate("Cancel ")}</button>
                 <button
                   onClick={createConversation}
                   disabled={creatingConversation || !newConversationSubject.trim()}
@@ -930,7 +924,7 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
       {error && (
         <div className="fixed bottom-4 right-4 bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-center gap-3 z-50">
           <AlertCircle size={20} className="text-red-400 flex-shrink-0" />
-          <span className="text-red-400">{error}</span>
+          <span className="text-red-400">{translate(error)}</span>
           <button
             onClick={() => setError(null)}
             className="text-red-400 hover:text-red-300 transition-colors"
@@ -943,7 +937,7 @@ const SupportChat: React.FC<SupportChatProps> = ({ user }) => {
       {success && (
         <div className="fixed bottom-4 right-4 bg-green-500/10 border border-green-500/30 rounded-xl p-4 flex items-center gap-3 z-50">
           <CheckCircle size={20} className="text-green-400 flex-shrink-0" />
-          <span className="text-green-400">{success}</span>
+          <span className="text-green-400">{translate(success)}</span>
           <button
             onClick={() => setSuccess(null)}
             className="text-green-400 hover:text-green-300 transition-colors"

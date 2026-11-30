@@ -38,7 +38,9 @@
     "margin": "Marge",
     "pnl": "G&V",
     "roi": "ROI",
-    "optional": "Optional"
+    "optional": "Optional",
+    "showing": "Wird angezeigt",
+    "of": "Von"
   },
   "spinWheel": {
     "title": "Drehe das Glücksrad",
@@ -120,7 +122,9 @@
     "returnToSignIn": "Zurück zur Anmeldung",
     "didntReceiveEmail": "E-Mail nicht erhalten?",
     "tryAgain": "Erneut versuchen",
-    "backToSignIn": "Zurück zur Anmeldung"
+    "backToSignIn": "Zurück zur Anmeldung",
+    "newPassword": "Neues Passwort",
+    "confirmNewPassword": "Neues Passwort bestätigen"
   },
   "home": {
     "welcomeTitle": "Willkommen zu Ihrem Trading-Dashboard",
@@ -210,7 +214,8 @@
     "closePosition": "Position schließen",
     "cancelOrder": "Order stornieren",
     "closeAllPositions": "Alle Positionen schließen",
-    "cancelAllOrders": "Alle Orders stornieren"
+    "cancelAllOrders": "Alle Orders stornieren",
+    "amount": "Betrag"
   },
   "wallet": {
     "totalBalance": "Gesamtguthaben",
@@ -450,7 +455,9 @@
     "possibleOpportunities": "Mögliche Arbitrage-Gelegenheiten",
     "tradingLogs": "Trading-Protokolle",
     "noActivity": "Noch keine Trading-Aktivität",
-    "activateRobot": "Aktivieren Sie den Robot, um mit dem Trading zu beginnen"
+    "activateRobot": "Aktivieren Sie den Robot, um mit dem Trading zu beginnen",
+    "processing": "Wird bearbeitet...",
+    "tradingPair": "Handelspaar"
   },
   "languages": {
     "english": "English",
@@ -549,8 +556,7 @@
   "header": {
     "availableBalance": "Verfügbares Guthaben",
     "price": "Preis",
-    "portfolioValue": "Portfolio-Wert",
-    "portfolioWert": "Portfolio-Wert"
+    "portfolioValue": "Portfolio-Wert"
   },
   "futures": {
     "title": "Futures-Trading",
@@ -606,7 +612,9 @@
     "available": "Verfügbar",
     "unrealized": "Unrealisiert",
     "burning": "Brennend",
-    "orders": "Orders"
+    "orders": "Orders",
+    "noOpenOrders": "Keine offenen Bestellungen",
+    "exitPrice": "Ausstiegspreis"
   },
   "cfd": {
     "title": "CFD-Trading",
@@ -704,17 +712,19 @@
   },
   "workspace": {
     "navigation": {
-      "home": "Dashboard",
+      "home": "Übersicht",
       "cfd": "CFD",
       "futures": "Futures",
-      "history": "Handelshistorie",
+      "history": "Handelsverlauf",
       "wallet": "Wallet",
       "swap": "Tauschen",
-      "robot": "KI-Trading",
+      "robot": "KI-Handel",
       "staking": "Staking",
       "wheel": "Glücksrad",
       "profile": "Profil",
       "support": "Support"
-    }
+    },
+    "pendingTransactions_one": "{{count}} ausstehende Transaktion",
+    "pendingTransactions_other": "{{count}} ausstehende Transaktionen"
   }
 }

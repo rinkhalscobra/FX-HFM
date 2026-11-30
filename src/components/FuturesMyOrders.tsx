@@ -1,3 +1,4 @@
+import { translate, useLocale, getLocale } from '../lib/localization';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Package, X, AlertCircle, Clock, CheckCircle, TrendingUp, TrendingDown, Loader2, ChevronLeft, ChevronRight, Edit2 } from 'lucide-react';
@@ -56,6 +57,7 @@ interface DesktopTableScrollerProps {
 }
 
 const DesktopTableScroller: React.FC<DesktopTableScrollerProps> = ({ children, variant = 'default' }) => {
+  useLocale();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -110,7 +112,7 @@ const DesktopTableScroller: React.FC<DesktopTableScrollerProps> = ({ children, v
           type="button"
           onClick={() => scrollHorizontally('left')}
           disabled={!canScrollLeft}
-          aria-label="Scroll table left"
+          aria-label={translate("Scroll table left")}
           className={`rounded-lg border border-slate-700/50 p-2 text-slate-300 transition-all hover:border-slate-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-35 ${arrowButtonSurfaceClass}`}
         >
           <ChevronLeft size={16} />
@@ -119,7 +121,7 @@ const DesktopTableScroller: React.FC<DesktopTableScrollerProps> = ({ children, v
           type="button"
           onClick={() => scrollHorizontally('right')}
           disabled={!canScrollRight}
-          aria-label="Scroll table right"
+          aria-label={translate("Scroll table right")}
           className={`rounded-lg border border-slate-700/50 p-2 text-slate-300 transition-all hover:border-slate-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-35 ${arrowButtonSurfaceClass}`}
         >
           <ChevronRight size={16} />
@@ -131,7 +133,7 @@ const DesktopTableScroller: React.FC<DesktopTableScrollerProps> = ({ children, v
         className="hide-scrollbar flex-1 min-h-0 overflow-auto px-4 py-4"
         translate="no"
       >
-        {children}
+        {translate(children)}
       </div>
     </div>
   );
@@ -154,6 +156,7 @@ const FuturesMyOrders: React.FC<FuturesMyOrdersProps> = ({
   terminal = false,
   onTradingModeChange
 }) => {
+  useLocale();
   const { t } = useTranslation();
   const { user } = useAuth();
   const { symbol: displaySymbol, formatFiat, formatFiatNumber, formatTradingPair } = useFiatCurrency();
@@ -478,13 +481,13 @@ const getPricePrecision = useCallback((symbol: string): number => {
   const getConnectionIndicator = () => {
     switch (connectionState) {
       case 'connected':
-        return <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" title="Connected" />;
+        return <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" title={translate("Connected")} />;
       case 'connecting':
-        return <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse" title="Connecting..." />;
+        return <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse" title={translate("Connecting...")} />;
       case 'reconnecting':
-        return <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" title="Reconnecting..." />;
+        return <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" title={translate("Reconnecting...")} />;
       default:
-        return <div className="w-2 h-2 bg-red-500 rounded-full" title="Disconnected" />;
+        return <div className="w-2 h-2 bg-red-500 rounded-full" title={translate("Disconnected")} />;
     }
   };
 
@@ -619,7 +622,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
       for (const position of filteredFuturesPositions) {
         if (!await handleClosePosition(position.id, position.symbol)) failures += 1;
       }
-      if (failures > 0) throw new Error(`${failures} position${failures === 1 ? '' : 's'} could not be closed`);
+      if (failures > 0) throw new Error(translate("{{v1}} position{{v2}} could not be closed", { v1: failures, v2: failures === 1 ? '' : 's' }));
     } catch (error) {
       console.error('Error closing all positions:', error);
       setErrorMessage('Failed to close all positions');
@@ -638,10 +641,10 @@ const getPricePrecision = useCallback((symbol: string): number => {
       if (!updated) throw new Error('The risk update was rejected');
 
       const action = value === null ? 'removed' : 'updated';
-      setSuccessMessage(`${type === 'takeProfit' ? 'Take Profit' : 'Stop Loss'} ${action} successfully`);
+      setSuccessMessage(translate("{{v1}} {{v2}} successfully", { v1: type === 'takeProfit' ? 'Take Profit' : 'Stop Loss', v2: action }));
 
     } catch (err: any) {
-      setErrorMessage(err.message || `Failed to update ${type === 'takeProfit' ? 'Take Profit' : 'Stop Loss'}`);
+      setErrorMessage(err.message || translate("Failed to update {{v1}}", { v1: type === 'takeProfit' ? 'Take Profit' : 'Stop Loss' }));
     }
   };
 
@@ -702,14 +705,14 @@ const getPricePrecision = useCallback((symbol: string): number => {
       {errorMessage && (
         <div className="mb-4 md:mb-6 bg-red-500/10 border border-red-500/30 rounded-xl p-3 md:p-4 flex items-center gap-2 md:gap-3">
           <AlertCircle size={20} className="text-red-400 flex-shrink-0" />
-          <span className="text-red-400">{errorMessage}</span>
+          <span className="text-red-400">{translate(errorMessage)}</span>
         </div>
       )}
       
       {successMessage && (
         <div className="mb-4 md:mb-6 bg-green-500/10 border border-green-500/30 rounded-xl p-3 md:p-4 flex items-center gap-2 md:gap-3">
           <CheckCircle size={20} className="text-green-400 flex-shrink-0" />
-          <span className="text-green-400">{successMessage}</span>
+          <span className="text-green-400">{translate(successMessage)}</span>
         </div>
       )}
 
@@ -742,7 +745,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                 disabled={isProcessingAll || filteredFuturesPositions.length === 0 || loading}
                 className="rounded-md border border-white/[0.09] bg-white/[0.035] px-3 py-2 text-[11px] font-semibold text-slate-300 transition hover:border-white/[0.16] hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-35"
               >
-                {isProcessingAll ? t('futures.processing') : t('futures.closeAllPositions')}
+                {translate(isProcessingAll ? t('futures.processing') : t('futures.closeAllPositions'))}
               </button>
               <button
                 type="button"
@@ -750,7 +753,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                 disabled={isProcessingAll || filteredOpenOrders.length === 0 || loading || !onCancelAllOrders}
                 className="rounded-md border border-rose-400/15 bg-rose-400/[0.06] px-3 py-2 text-[11px] font-semibold text-rose-300 transition hover:border-rose-400/30 hover:bg-rose-400/10 disabled:cursor-not-allowed disabled:border-white/[0.07] disabled:bg-white/[0.02] disabled:text-slate-600"
               >
-                {isProcessingAll ? t('futures.processing') : t('futures.cancelAllOrders')}
+                {translate(isProcessingAll ? t('futures.processing') : t('futures.cancelAllOrders'))}
               </button>
             </div>
           </div>
@@ -765,7 +768,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                   onClick={() => setActiveTab(tab.key)}
                   className={`flex h-11 shrink-0 items-center gap-2 border-b-2 text-xs font-semibold transition ${activeTab === tab.key ? 'border-violet-400 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}
                 >
-                  {tab.label}<span className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-slate-500">{count}</span>
+                  {translate(tab.label)}<span className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-slate-500">{translate(count)}</span>
                 </button>
               );
             })}
@@ -776,7 +779,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
         {/* Assets Section */}
         <div className={`rounded-xl border border-slate-600/30 p-3 shadow-lg sm:p-4 lg:p-6 ${panelSurfaceClass}`}>
           <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-cyan-400 md:mb-5 md:text-base">
-            {getConnectionIndicator()}
+            {translate(getConnectionIndicator())}
             {t('futures.assets')}
           </div>
 
@@ -803,7 +806,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
               </div>
               <div className={`rounded-xl border border-slate-700/40 p-3 md:p-4 ${cardSurfaceClass}`}>
                 <div className="mb-1 text-xs text-slate-400">{t('futures.positions')}</div>
-                <div className="font-mono text-sm text-white md:text-base">{runningPositions}</div>
+                <div className="font-mono text-sm text-white md:text-base">{translate(runningPositions)}</div>
               </div>
               <div className={`rounded-xl border border-slate-700/40 p-3 md:p-4 ${cardSurfaceClass}`}>
                 <div className="mb-1 text-xs text-slate-400">{t('futures.orders')}</div>
@@ -856,7 +859,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                     : tabInactiveSurfaceClass
                 }`}
               >
-                {tab.label}
+                {translate(tab.label)}
               </button>
             ))}
           </div>
@@ -900,7 +903,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                             <span className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-bold ${
                               position.side === 'long' ? 'bg-emerald-400/10 text-emerald-400' : 'bg-red-400/10 text-red-400'
                             }`}>
-                              {(position.side || 'long').toUpperCase()}
+                              {translate((position.side || 'long').toUpperCase())}
                             </span>
                           </td>
                           <td className={`${desktopCellClass} text-right font-mono`}>
@@ -1022,7 +1025,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                       <span className={`text-xs md:text-sm font-bold px-2 md:px-3 py-1 rounded-lg ${
                         position.side === 'long' ? 'text-emerald-400 bg-emerald-400/10' : 'text-red-400 bg-red-400/10'
                       }`}>
-                        {(position.side || 'long').toUpperCase()}
+                        {translate((position.side || 'long').toUpperCase())}
                       </span>
                     </div>
                     <div className="mb-2 w-1/2 text-right sm:w-1/2 xl:mb-0 xl:w-auto xl:text-left">
@@ -1081,14 +1084,14 @@ const getPricePrecision = useCallback((symbol: string): number => {
               <p className="text-lg">{t('futures.noPositionsFound')}</p>
               {positionsInOtherWorkspace > 0 ? <>
                 <p className="mt-2 max-w-md px-4 text-center text-sm text-slate-400">
-                  This client has {positionsInOtherWorkspace} open {isCfdMode ? 'crypto Futures' : 'CFD'} {positionsInOtherWorkspace === 1 ? 'position' : 'positions'}.
+                  This client has {translate(positionsInOtherWorkspace)} open {translate(isCfdMode ? 'crypto Futures' : 'CFD')} {translate(positionsInOtherWorkspace === 1 ? 'position' : 'positions')}.
                 </p>
                 {onTradingModeChange && <button
                   type="button"
                   onClick={() => onTradingModeChange(isCfdMode ? 'futures' : 'cfd')}
                   className="mt-4 rounded-lg border border-violet-400/30 bg-violet-500/10 px-4 py-2 text-sm font-semibold text-violet-200 transition hover:bg-violet-500/20"
                 >
-                  View {isCfdMode ? 'Futures' : 'CFD'} positions
+                  View {translate(isCfdMode ? 'Futures' : 'CFD')} positions
                 </button>}
               </> : <p className="text-sm text-slate-600 mt-2">{t('futures.positionsWillAppear')}</p>}
             </div>
@@ -1123,7 +1126,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                     {filteredOpenOrders.map((order) => (
                       <tr key={order.id}>
                         <td className={`${desktopCellClass} font-mono text-xs`}>
-                          {new Date(order.createdAt || order.created_at).toLocaleString('en-GB', {
+                          {new Date(order.createdAt || order.created_at).toLocaleString(getLocale(), {
                             year: 'numeric',
                             month: '2-digit',
                             day: '2-digit',
@@ -1132,12 +1135,12 @@ const getPricePrecision = useCallback((symbol: string): number => {
                           })}
                         </td>
                          <td className={`${desktopCellClass} font-medium text-white`}>{formatDisplaySymbol(order.symbol)}</td>
-                        <td className={`${desktopCellClass} capitalize`}>{order.type}</td>
+                        <td className={`${desktopCellClass} capitalize`}>{translate(order.type)}</td>
                         <td className={desktopCellClass}>
                           <span className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-bold ${
                             order.side === 'buy' ? 'bg-emerald-400/10 text-emerald-400' : 'bg-red-400/10 text-red-400'
                           }`}>
-                            {order.side.toUpperCase()}
+                            {translate(order.side.toUpperCase())}
                           </span>
                         </td>
                         <td className={`${desktopCellClass} text-right font-mono`}>
@@ -1174,7 +1177,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                   <div key={order.id} className={mobileRowSurfaceClass}>
                     <div className="mb-2 flex w-full items-center justify-between xl:mb-0 xl:w-auto">
                       <span className="text-slate-300 text-xs md:text-sm font-mono">
-                        {new Date(order.createdAt || order.created_at).toLocaleString('en-GB', {
+                        {new Date(order.createdAt || order.created_at).toLocaleString(getLocale(), {
                           year: 'numeric',
                           month: '2-digit',
                           day: '2-digit',
@@ -1193,13 +1196,13 @@ const getPricePrecision = useCallback((symbol: string): number => {
                       <span className={`text-xs md:text-sm font-bold px-2 py-1 rounded-lg ${
                         order.side === 'buy' ? 'text-emerald-400 bg-emerald-400/10' : 'text-red-400 bg-red-400/10'
                       }`}>
-                        {order.side.toUpperCase()}
+                        {translate(order.side.toUpperCase())}
                       </span>
                     </div>
                     
                     <div className="mb-2 w-1/3 xl:mb-0 xl:w-auto">
                       <div className="text-xs text-slate-400 xl:hidden">{t('common.type')}</div>
-                      <span className="text-slate-300 text-xs md:text-sm capitalize">{order.type}</span>
+                      <span className="text-slate-300 text-xs md:text-sm capitalize">{translate(order.type)}</span>
                     </div>
                     
                     <div className="mb-2 w-1/3 xl:mb-0 xl:w-auto">
@@ -1268,7 +1271,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                       <tr key={position.id}>
                         <td className={`${desktopCellClass} font-mono text-xs`}>
                           {position.closeTime
-                            ? new Date(position.closeTime).toLocaleString('en-GB', {
+                            ? new Date(position.closeTime).toLocaleString(getLocale(), {
                                 year: 'numeric',
                                 month: '2-digit',
                                 day: '2-digit',
@@ -1284,7 +1287,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                               ? 'bg-emerald-400/10 text-emerald-400'
                               : 'bg-red-400/10 text-red-400'
                           }`}>
-                            {position.side.toUpperCase()}
+                            {translate(position.side.toUpperCase())}
                           </span>
                         </td>
                         <td className={`${desktopCellClass} text-right font-mono`}>
@@ -1297,7 +1300,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                           {position.amount.toFixed(4)}
                         </td>
                         <td className={desktopCellClass}>
-                          {position.durationSeconds ? formatDuration(position.durationSeconds) : 'N/A'}
+                          {translate(position.durationSeconds ? formatDuration(position.durationSeconds) : 'N/A')}
                         </td>
                         <td className={`${desktopCellClass} text-right`}>
                           <div className="font-mono text-xs text-orange-400">
@@ -1305,7 +1308,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                           </div>
                           {position.totalSwapDays && position.totalSwapDays > 0 && (
                             <div className="text-xs text-slate-500">
-                              {position.totalSwapDays} {position.totalSwapDays === 1 ? 'day' : 'days'}
+                              {translate(position.totalSwapDays)} {translate(position.totalSwapDays === 1 ? 'day' : 'days')}
                             </div>
                           )}
                         </td>
@@ -1335,7 +1338,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                     <div className="mb-2 flex w-full items-center justify-between xl:mb-0 xl:w-auto">
                       <span className="text-slate-300 text-xs md:text-sm font-mono">
                         {position.closeTime
-                          ? new Date(position.closeTime).toLocaleString('en-GB', {
+                          ? new Date(position.closeTime).toLocaleString(getLocale(), {
                               year: 'numeric',
                               month: '2-digit',
                               day: '2-digit',
@@ -1351,7 +1354,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                             : 'text-red-400 bg-red-400/10'
                         }`}
                       >
-                        {position.pnl >= 0 ? 'PROFIT' : 'LOSS'}
+                        {translate(position.pnl >= 0 ? 'PROFIT' : 'LOSS')}
                       </span>
                     </div>
 
@@ -1369,7 +1372,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                             : 'text-red-400 bg-red-400/10'
                         }`}
                       >
-                        {position.side.toUpperCase()}
+                        {translate(position.side.toUpperCase())}
                       </span>
                     </div>
 
@@ -1392,9 +1395,9 @@ const getPricePrecision = useCallback((symbol: string): number => {
 
                     <div className="mb-2 w-1/2 sm:w-1/2 xl:mb-0 xl:w-auto">
                       <span className="text-slate-300 text-xs md:text-sm">
-                        {position.durationSeconds
+                        {translate(position.durationSeconds
                           ? formatDuration(position.durationSeconds)
-                          : 'N/A'}
+                          : 'N/A')}
                       </span>
                     </div>
 
@@ -1422,7 +1425,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
               {totalPages > 1 && (
                 <div className="mt-4 flex flex-col gap-3 border-t border-slate-700/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="text-sm text-slate-400">
-                    {t('common.showing')} {indexOfFirstItem + 1}-{Math.min(indexOfLastItem, positionHistoryData.length)} {t('common.of')} {positionHistoryData.length}
+                    {t('common.showing')} {translate(indexOfFirstItem + 1)}-{translate(Math.min(indexOfLastItem, positionHistoryData.length))} {t('common.of')} {positionHistoryData.length}
                   </div>
                   <div className="flex items-center gap-2">
                     <button
@@ -1433,7 +1436,7 @@ const getPricePrecision = useCallback((symbol: string): number => {
                       <ChevronLeft size={16} />
                     </button>
                     <span className="text-sm text-slate-300 px-3">
-                      {currentPage} / {totalPages}
+                      {translate(currentPage)} / {translate(totalPages)}
                     </span>
                     <button
                       onClick={handleNextPage}

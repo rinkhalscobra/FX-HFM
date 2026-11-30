@@ -1,3 +1,4 @@
+import { translate, useLocale } from './lib/localization';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Header';
@@ -87,6 +88,7 @@ export interface Transaction {
 }
 
 function AppContent() {
+  useLocale();
   const { user, loading: authLoading, signOut } = useAuth();
   const { marketData, refreshQuotes } = useMarketData();
   const { getPriceBySymbol: getBybitPrice, refreshQuote: refreshCryptoQuote } = useBybitData();
@@ -396,7 +398,7 @@ const handleUpdatePassword = async (newPassword: string) => {
       // Use the price parameter directly from the frontend
       const currentPrice = Number(price);
       if (!Number.isFinite(currentPrice) || currentPrice <= 0) {
-        throw new Error(`No verified market price is available for ${symbol || selectedPair}`);
+        throw new Error(translate("No verified market price is available for {{v1}}", { v1: symbol || selectedPair }));
       }
       await fetchBalances();
       
@@ -467,7 +469,7 @@ const handleUpdatePassword = async (newPassword: string) => {
     if (side === 'buy') {
       // Check if user has enough USDT
       if (total > balances.usdt_balance) {
-        alert('Insufficient USDT balance');
+        alert(translate('Insufficient USDT balance'));
         return;
       }
       
@@ -487,7 +489,7 @@ const handleUpdatePassword = async (newPassword: string) => {
     } else {
       // Check if user has enough BTC
       if (amount > balances.btc_balance) {
-        alert('Insufficient BTC balance');
+        alert(translate('Insufficient BTC balance'));
         return;
       }
       
@@ -598,7 +600,7 @@ const handleUpdatePassword = async (newPassword: string) => {
                 <ResetPasswordPage />
               ) : user ? (
                 <AccountSessionBoundary><div className="workspace-shell">
-                  {isCrmClientSession && <div className="flex min-h-9 items-center justify-center gap-3 border-b border-amber-400/25 bg-amber-400/10 px-4 py-2 text-center text-xs font-medium text-amber-100"><span>Authorized CRM client session</span><span className="hidden text-amber-300/70 sm:inline">This tab is signed in as the selected client.</span><button type="button" onClick={() => window.close()} className="rounded-md border border-amber-300/25 px-2 py-1 text-[11px] font-semibold hover:bg-amber-300/10">Close client session</button></div>}
+                  {isCrmClientSession && <div className="flex min-h-9 items-center justify-center gap-3 border-b border-amber-400/25 bg-amber-400/10 px-4 py-2 text-center text-xs font-medium text-amber-100"><span>{translate("Authorized CRM client session")}</span><span className="hidden text-amber-300/70 sm:inline">{translate("This tab is signed in as the selected client.")}</span><button type="button" onClick={() => window.close()} className="rounded-md border border-amber-300/25 px-2 py-1 text-[11px] font-semibold hover:bg-amber-300/10">{translate("Close client session")}</button></div>}
                   <Header
                     balancesReady={balancesReady}
                     tradingMode={tradingMode}
@@ -621,7 +623,7 @@ const handleUpdatePassword = async (newPassword: string) => {
                   />
                   
                   <main className="workspace-main">
-                    {(balancesLoading || balancesError) && <div role="status" className="mx-4 my-3 flex flex-wrap items-center justify-between gap-3 rounded border border-slate-700/30 bg-slate-800/30 px-4 py-3 text-sm text-slate-300"><span>{balancesLoading ? 'Loading account balances...' : balancesError}</span><div className="flex gap-4">{isAdmin && !balancesReady && <a href="/admin/clients" className="text-cyan-400">Manage client accounts</a>}<button type="button" disabled={balancesLoading} onClick={() => { void fetchBalances(); void refreshBreakdown(); }} className="text-cyan-400">Retry</button></div></div>}
+                    {(balancesLoading || balancesError) && <div role="status" className="mx-4 my-3 flex flex-wrap items-center justify-between gap-3 rounded border border-slate-700/30 bg-slate-800/30 px-4 py-3 text-sm text-slate-300"><span>{translate(balancesLoading ? 'Loading account balances...' : balancesError)}</span><div className="flex gap-4">{isAdmin && !balancesReady && <a href="/admin/clients" className="text-cyan-400">{translate("Manage client accounts")}</a>}<button type="button" disabled={balancesLoading} onClick={() => { void fetchBalances(); void refreshBreakdown(); }} className="text-cyan-400">{translate("Retry")}</button></div></div>}
                     {tradingMode === 'home' && (
                       <AccountDashboard balancesReady={balancesReady} marginReady={walletBreakdown.marginReady} user={user} usdtBalance={balances.usdt_balance} usdBalance={balances.usd_balance} pnl={unrealizedPnl} usedMargin={futuresUsedMargin + futuresOrdersReserved} availableMargin={usdtAvailableMargin} tier={balancesReady ? userCfdTier.name : 'No trading account'} onNavigate={handleTradingModeChange} onWalletAction={handleWalletAction}>
                       <HomePage
@@ -826,11 +828,11 @@ const handleUpdatePassword = async (newPassword: string) => {
 
                     {tradingMode === 'history' && (
                       <section className="workspace-history-page">
-                        <div className="ref-page-heading"><h1>Trade History</h1><div className="ref-tab-group"><button type="button" aria-pressed={historyMarket === 'futures'} onClick={() => setHistoryMarket('futures')}>Futures</button><button type="button" aria-pressed={historyMarket === 'cfd'} onClick={() => setHistoryMarket('cfd')}>CFD</button></div></div>
+                        <div className="ref-page-heading"><h1>{translate("Trade History")}</h1><div className="ref-tab-group"><button type="button" aria-pressed={historyMarket === 'futures'} onClick={() => setHistoryMarket('futures')}>{translate("Futures")}</button><button type="button" aria-pressed={historyMarket === 'cfd'} onClick={() => setHistoryMarket('cfd')}>{translate("CFD")}</button></div></div>
                         <FuturesMyOrders key={historyMarket} initialTab="positionHistory" currentBtcPrice={currentBtcPrice} futuresPositions={activePositions} onClosePosition={handleClosePosition} openOrders={openOrders} onCancelOrder={cancelOrder} onCancelAllOrders={() => cancelAllOpenOrders()} balances={balances} selectedPair={historyMarket === 'futures' ? 'BTCUSDT' : 'EUR/USD'} tradingMode={historyMarket} currentSelectedPairPrice={currentSelectedPairPrice} terminal onTradingModeChange={handleTradingModeChange} />
                       </section>
                     )}
-                    {tradingMode === 'support' && <section className="workspace-support-page"><div className="ref-page-heading"><h1>Support</h1><p>Conversations with your support team</p></div><SupportChat user={user} /></section>}
+                    {tradingMode === 'support' && <section className="workspace-support-page"><div className="ref-page-heading"><h1>{translate("Support")}</h1><p>{translate("Conversations with your support team")}</p></div><SupportChat user={user} /></section>}
 
                     {tradingMode === 'payment_sandbox' && (
                       <PaymentSandbox />
@@ -845,7 +847,7 @@ const handleUpdatePassword = async (newPassword: string) => {
 
             {['/admin', '/admin/clients', '/admin/accounts/:accountId', '/admin/hierarchy', '/admin/ip-access', '/admin/leads', '/crm', '/crm/leads'].map(path => (
               <Route key={path} path={path} element={authLoading || (user && dbLoading)
-                ? <div className="hfm-workspace">Verifying CRM access...</div>
+                ? <div className="hfm-workspace">{translate("Verifying CRM access...")}</div>
                 : user ? <HierarchyWorkspace /> : <Navigate to="/signin" replace />} />
             ))}
 
@@ -907,6 +909,7 @@ const handleUpdatePassword = async (newPassword: string) => {
 }
 
 function App() {
+  useLocale();
   if (window.location.pathname === '/client-access') return <ClientAccessPage />;
   return (
     <MarketDataProvider>

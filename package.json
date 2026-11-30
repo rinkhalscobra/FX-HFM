@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test:permissions": "node --test tests/hfm-permissions.test.mjs",
     "test:permissions:edge": "deno test --no-lock --node-modules-dir=none tests/hfm-edge.test.ts",
-    "test:permissions:ui": "playwright test"
+    "test:permissions:ui": "playwright test",
+    "test:localization": "node --test tests/localization.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",

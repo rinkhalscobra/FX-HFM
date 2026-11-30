@@ -1,4 +1,4 @@
-const DATE_LOCALE = "en-GB";
+import { getLocale } from '../lib/localization';
 
 type DateValue = Date | string | number;
 
@@ -8,7 +8,7 @@ const asDate = (value: DateValue) =>
 export const formatDate = (value: DateValue, fallback = "—") => {
   const date = asDate(value);
   if (Number.isNaN(date.getTime())) return fallback;
-  return new Intl.DateTimeFormat(DATE_LOCALE, {
+  return new Intl.DateTimeFormat(getLocale(), {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -22,7 +22,7 @@ export const formatTime = (
 ) => {
   const date = asDate(value);
   if (Number.isNaN(date.getTime())) return fallback;
-  return new Intl.DateTimeFormat(DATE_LOCALE, {
+  return new Intl.DateTimeFormat(getLocale(), {
     hour: "2-digit",
     minute: "2-digit",
     ...options,
@@ -36,7 +36,7 @@ export const formatDateTime = (
 ) => {
   const date = asDate(value);
   if (Number.isNaN(date.getTime())) return fallback;
-  return new Intl.DateTimeFormat(DATE_LOCALE, {
+  return new Intl.DateTimeFormat(getLocale(), {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
