@@ -20,7 +20,7 @@ const SignUpPage: React.FC = () => {
   const [referralCode, setReferralCode] = useState('');
   const [securityCode, setSecurityCode] = useState('');
   const [companyName, setCompanyName] = useState('');
-  const [resolvingCompany, setResolvingCompany] = useState(false);
+  const resolvingCompany = false;
   const [country, setCountry] = useState('');
   const [countryCode, setCountryCode] = useState('+1');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -42,41 +42,11 @@ const SignUpPage: React.FC = () => {
   }, [searchParams]);
 
   useEffect(() => {
-    if (!registrationKey) {
-      setCompanyName('');
-      return;
-    }
-
-    const validLegacyKey = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(registrationKey);
-    const validShortKey = /^[a-z0-9]{12}$/i.test(registrationKey);
-    if (!validLegacyKey && !validShortKey) {
-      setError('This registration link is invalid. Request a new link.');
-      return;
-    }
-
-    let active = true;
-    setResolvingCompany(true);
-    void supabase.rpc('crm_resolve_registration_company', {
-      p_company_code: null,
-      p_registration_key: registrationKey,
-    }).then(({ data, error: resolveError }) => {
-      if (!active) return;
-      if (resolveError) {
-        setError(resolveError.message || 'This registration link is invalid or inactive.');
-        return;
-      }
-      const company = data as { code?: string; security_code?: string; name?: string } | null;
-      if (!company?.security_code && !company?.code) {
-        setError('This registration link is invalid or inactive.');
-        return;
-      }
-      setSecurityCode(company.security_code || company.code);
-      setCompanyName(company.name || company.code);
-      setError('');
-    }).finally(() => { if (active) setResolvingCompany(false); });
-
-    return () => { active = false; };
-  }, [registrationKey]);
+    // Registration links carry the agent code verbatim. Legacy company links no
+    // longer choose a client owner or override a case number entered by the user.
+    const code = searchParams.get('case');
+    if (code) setSecurityCode(code);
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,21 +58,13 @@ const SignUpPage: React.FC = () => {
         throw new Error('Passwords do not match');
       }
 
-      const normalizedSecurityCode = securityCode.trim().toUpperCase();
-      if (!/^[A-F0-9]{10}$/.test(normalizedSecurityCode)) {
-        throw new Error('Enter the valid 10-character registration security code provided by your company.');
+      const verifiedSecurityCode = securityCode.trim();
+      if (verifiedSecurityCode.length < 3 || verifiedSecurityCode.length > 64) {
+        throw new Error('Enter the case number provided by your agent, preserving capital letters.');
       }
-
-      const { data: resolvedCompany, error: companyError } = await supabase.rpc('crm_resolve_registration_company', {
-        p_company_code: normalizedSecurityCode,
-        p_registration_key: registrationKey || null,
-      });
-      if (companyError) throw new Error(companyError.message);
-      const verifiedCompany = resolvedCompany as { code?: string; security_code?: string; name?: string } | null;
-      const verifiedSecurityCode = verifiedCompany?.security_code || verifiedCompany?.code;
-      if (!verifiedSecurityCode) throw new Error('Registration security code is invalid or inactive.');
-      setSecurityCode(verifiedSecurityCode);
-      setCompanyName(verifiedCompany?.name || 'your company');
+      const { data: resolved, error: caseError } = await supabase.rpc('hfm_resolve_case', { p_code: verifiedSecurityCode });
+      if (caseError || !resolved?.valid) throw new Error('This case number is invalid or inactive.');
+      setCompanyName(resolved.office);
 
       const { data, error: signUpError } = await signUp(
         email,
@@ -121,9 +83,9 @@ const SignUpPage: React.FC = () => {
       }
 
       if (!data.session) {
-        const { error: signInError } = await signIn(email, password);
+        const { error: signInError } = await signIn(email, password, verifiedSecurityCode);
         if (signInError) {
-          throw new Error('Email confirmation is still enabled in Supabase. Disable "Confirm email" in Authentication settings.');
+          throw new Error('Check your email for confirmation, then sign in with your email, password and case number.');
         }
       }
 
@@ -200,27 +162,26 @@ const SignUpPage: React.FC = () => {
 
                 <div>
                   <label className="block text-sm text-slate-400 mb-2">
-                    Registration security code <span className="text-red-400">*</span>
+                    Agent case number <span className="text-red-400">*</span>
                   </label>
                   <div className="relative">
                     <Building2 size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       value={securityCode}
-                      onChange={(event) => setSecurityCode(event.target.value.toUpperCase().replace(/[^A-F0-9]/g, '').slice(0, 10))}
-                      placeholder="Enter security code"
-                      className="w-full app-input pl-10 pr-4 py-3 rounded-xl font-mono uppercase transition-all read-only:cursor-not-allowed read-only:opacity-80"
-                      minLength={10}
-                      maxLength={10}
-                      autoCapitalize="characters"
+                      onChange={(event) => setSecurityCode(event.target.value)}
+                      placeholder="Enter case number"
+                      className="w-full app-input pl-10 pr-4 py-3 rounded-xl font-mono transition-all read-only:cursor-not-allowed read-only:opacity-80"
+                      minLength={3}
+                      maxLength={64}
+                      autoCapitalize="none" spellCheck={false}
                       autoComplete="off"
-                      readOnly={Boolean(registrationKey && companyName)}
                       disabled={resolvingCompany}
                       required
                     />
                   </div>
                   <p className={`mt-2 text-xs ${companyName ? 'text-emerald-300' : 'text-slate-500'}`}>
-                    {resolvingCompany ? 'Checking the secure registration link...' : companyName ? 'Security code verified.' : 'Enter the private code provided by your company. It securely connects your registration to the correct company.'}
+                    {resolvingCompany ? 'Checking case number…' : companyName ? `Office: ${companyName}` : 'Enter your agent’s case number exactly, including capital letters. Your account will be linked to that agent and office.'}
                   </p>
                 </div>
                 

@@ -1,5 +1,5 @@
-export const LEAD_EXPORT_IP = "46.166.172.116";
-
-export function canExportLeads(isAdmin: boolean, clientIp: string): boolean {
-  return isAdmin && clientIp === LEAD_EXPORT_IP;
+// The caller must have verified a live canonical Superior Admin context. Network
+// addresses no longer grant administrator authority.
+export function canExportLeads(isSuperiorAdmin: boolean, _clientIp?: string): boolean {
+  return isSuperiorAdmin;
 }

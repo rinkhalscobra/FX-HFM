@@ -2,6 +2,17 @@
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
+    borderRadius: {
+      none: '0',
+      DEFAULT: 'var(--ref-radius)',
+      sm: 'var(--ref-radius)',
+      md: 'var(--ref-radius)',
+      lg: 'var(--ref-radius)',
+      xl: 'var(--ref-radius)',
+      '2xl': 'var(--ref-radius)',
+      '3xl': 'var(--ref-radius)',
+      full: 'var(--ref-radius)',
+    },
     extend: {
       colors: {
         brand: {

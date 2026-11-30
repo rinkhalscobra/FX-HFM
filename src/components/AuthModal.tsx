@@ -1,428 +1,137 @@
-import React, { useState } from 'react';
-import { X, Mail, Lock, User, AlertCircle, ArrowLeft, Building2, Gift } from 'lucide-react';
-import { useAuth } from '../hooks/useAuth';
-import LanguageSwitcher from './LanguageSwitcher';
-import BrandLogo from './BrandLogo';
-import { supabase } from '../lib/supabaseClient';
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { X } from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
+import BrandLogo from "./BrandLogo";
 
-interface AuthModalProps {
+export default function AuthModal({
+  isOpen,
+  onClose,
+}: {
   isOpen: boolean;
   onClose: () => void;
-}
-
-type AuthView = 'signIn' | 'signUp' | 'forgotPassword';
-
-const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
-  const [authView, setAuthView] = useState<AuthView>('signIn');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [referralCode, setReferralCode] = useState('');
-  const [securityCode, setSecurityCode] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [resetEmailSent, setResetEmailSent] = useState(false);
-
-  const { signIn, signUp, resetPasswordForEmail } = useAuth();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-
+}) {
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
+  const [kind, setKind] = useState<"client" | "staff">("client");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [caseNumber, setCaseNumber] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (!isOpen) return null;
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
     try {
-      if (authView === 'signIn') {
-        const { error } = await signIn(email, password);
-
-        if (error) {
-          throw error;
-        }
-
-        sessionStorage.removeItem('marketLoadingShown');
-        onClose();
-      } else if (authView === 'signUp') {
-        if (password !== confirmPassword) {
-          throw new Error('Passwords do not match');
-        }
-
-        const normalizedSecurityCode = securityCode.trim().toUpperCase();
-        if (!/^[A-F0-9]{10}$/.test(normalizedSecurityCode)) {
-          throw new Error('Enter the valid 10-character registration security code provided by your company.');
-        }
-        const { data: company, error: companyError } = await supabase.rpc('crm_resolve_registration_company', {
-          p_company_code: normalizedSecurityCode,
-          p_registration_key: null,
-        });
-        if (companyError) throw companyError;
-        const resolved = company as { code?: string; security_code?: string } | null;
-        const verifiedCode = resolved?.security_code || resolved?.code;
-        if (!verifiedCode) throw new Error('Registration security code is invalid or inactive.');
-
-        const { error } = await signUp(email, password, referralCode, undefined, undefined, undefined, undefined, undefined, verifiedCode);
-
-        if (error) throw error;
-
-        sessionStorage.removeItem('marketLoadingShown');
-        onClose();
-      } else if (authView === 'forgotPassword') {
-        const { error } = await resetPasswordForEmail(email);
-        if (error) throw error;
-        setResetEmailSent(true);
-      }
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : 'The request failed');
+      const result = await signIn(email, password, caseNumber, kind);
+      if (result.error) throw result.error;
+      setPassword("");
+      onClose();
+      navigate(result.role === "client" ? "/dashboard" : "/crm");
+    } catch (failure) {
+      setError(
+        failure instanceof Error ? failure.message : "Unable to sign in",
+      );
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
   };
-
-  const resetForm = () => {
-    setEmail('');
-    setPassword('');
-    setConfirmPassword('');
-    setReferralCode('');
-    setSecurityCode('');
-    setError('');
-    setResetEmailSent(false);
-    setAuthView('signIn');
-  };
-
-  const handleClose = () => {
-    resetForm();
-    onClose();
-  };
-
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-      <div className="app-auth-card rounded-2xl max-w-md w-full p-8 shadow-2xl border-2 border-blue-500/50 relative overflow-hidden">
-        {/* Background effects */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-20 -right-20 w-80 h-80 bg-blue-500/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
-          {/* Pattern overlay */}
-          <div className="absolute inset-0 opacity-10" style={{ 
-            backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 0)`, 
-            backgroundSize: '40px 40px' 
-          }}></div>
-          {/* Additional pattern */}
-          <div className="absolute inset-0 opacity-5" style={{ 
-            backgroundImage: `linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)`, 
-            backgroundSize: '80px 80px' 
-          }}></div>
-        </div>
-        
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8 relative z-10 pb-4 border-b border-slate-600/50">
-          <div className="flex items-center gap-3">
-            <BrandLogo className="h-auto w-28 shrink-0" />
-            <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-              {authView === 'signIn' ? 'Sign In' :
-               authView === 'signUp' ? 'Create Account' :
-               'Reset Password'}
-            </h2>
-            <LanguageSwitcher />
-          </div>
-          <button
-            onClick={handleClose}
-            className="text-slate-400 hover:text-white transition-colors"
-            aria-label="Close"
-          >
-            <X size={24} />
-          </button>
-        </div>
-
-        {/* Error Message */}
+    <div
+      className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
+      role="presentation"
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+        className="app-auth-card rounded-xl p-8 w-full max-w-md relative text-slate-100"
+      >
+        <button
+          type="button"
+          aria-label="Close sign in"
+          onClick={onClose}
+          className="absolute right-4 top-4"
+        >
+          <X size={20} />
+        </button>
+        <BrandLogo className="w-28 h-auto mb-4" />
+        <h2 id="auth-modal-title" className="text-2xl mb-6">
+          Sign in
+        </h2>
         {error && (
-          <div className="bg-red-600/30 border-2 border-red-600 rounded-xl p-4 flex items-center gap-3 mb-6 shadow-lg shadow-red-500/20">
-            <AlertCircle size={20} className="text-red-400 flex-shrink-0" />
-            <span className="text-red-400">{error}</span>
-          </div>
+          <p role="alert" className="text-red-300 mb-4">
+            {error}
+          </p>
         )}
-
-        {/* Sign In Form */}
-        {authView === 'signIn' && (
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm text-slate-400 mb-2">Email</label>
-              <div className="relative">
-                <Mail size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  className="w-full app-input pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500/80 transition-all border border-slate-600/80 shadow-inner shadow-black/30"
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between items-center mb-2">
-                <label className="text-sm text-slate-400">Password</label>
-                <button
-                  type="button"
-                  onClick={() => setAuthView('forgotPassword')}
-                  className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
-                >
-                  Forgot Password?
-                </button>
-              </div>
-              <div className="relative">
-                <Lock size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="w-full app-input pl-10 pr-4 py-3 rounded-xl border border-slate-600/80 focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500/80 transition-all shadow-inner shadow-black/30"
-                  required
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full app-action-primary disabled:from-slate-700 disabled:to-slate-800 text-white py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 shadow-xl shadow-blue-500/50 mt-2 border border-blue-400/30"
+        <form onSubmit={submit} className="space-y-4">
+          <label className="block">
+            Account type
+            <select
+              className="app-input w-full p-3 mt-2 rounded-xl"
+              value={kind}
+              onChange={(e) => setKind(e.target.value as "client" | "staff")}
             >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <>
-                  <User size={18} />
-                  Sign In
-                </>
-              )}
-            </button>
-
-            <div className="text-center mt-6">
-              <p className="text-slate-300 text-sm">
-                Don't have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthView('signUp');
-                    setError('');
-                  }}
-                  className="text-blue-400 hover:text-blue-300 transition-colors font-medium underline"
-                >
-                  Create Account
-                </button>
-              </p>
-            </div>
-          </form>
-        )}
-
-        {/* Sign Up Form */}
-        {authView === 'signUp' && (
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm text-slate-400 mb-2">Registration security code <span className="text-red-400">*</span></label>
-              <div className="relative">
-                <Building2 size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={securityCode}
-                  onChange={(event) => setSecurityCode(event.target.value.toUpperCase().replace(/[^A-F0-9]/g, '').slice(0, 10))}
-                  placeholder="Enter security code"
-                  className="w-full app-input pl-10 pr-4 py-3 rounded-xl border border-slate-600/50 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
-                  minLength={10}
-                  maxLength={10}
-                  autoCapitalize="characters"
-                  autoComplete="off"
-                  required
-                />
-              </div>
-              <p className="text-xs text-slate-500 mt-1 ml-1">This private code securely connects your registration to the correct company.</p>
-            </div>
-            <div>
-              <label className="block text-sm text-slate-400 mb-2">Email</label>
-              <div className="relative">
-                <Mail size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  className="w-full app-input pl-10 pr-4 py-3 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm text-slate-400 mb-2">Password</label>
-              <div className="relative">
-                <Lock size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Create a password"
-                  className="w-full app-input pl-10 pr-4 py-3 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
-                  required
-                  minLength={6}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm text-slate-400 mb-2">Confirm Password</label>
-              <div className="relative">
-                <Lock size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Confirm your password"
-                  className="w-full app-input pl-10 pr-4 py-3 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
-                  required
-                  minLength={6}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm text-slate-400 mb-2">
-                Referral Code <span className="text-slate-500">(Optional)</span>
-              </label>
-              <div className="relative">
-                <Gift size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={referralCode}
-                  onChange={(e) => setReferralCode(e.target.value)}
-                  placeholder="Enter referral code"
-                  className="w-full app-input pl-10 pr-4 py-3 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
-                />
-              </div>
-              <p className="text-xs text-slate-500 mt-1 ml-1">
-                Get trading bonuses with a valid referral code
-              </p>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full app-action-primary disabled:from-slate-700 disabled:to-slate-800 text-white py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 shadow-xl shadow-blue-500/30 mt-2"
-            >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <>
-                  <User size={18} />
-                  Create Account
-                </>
-              )}
-            </button>
-
-            <div className="text-center mt-6">
-              <p className="text-slate-300 text-sm">
-                Already have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthView('signIn');
-                    setError('');
-                  }}
-                  className="text-blue-400 hover:text-blue-300 transition-colors font-medium underline"
-                >
-                  Sign In
-                </button>
-              </p>
-            </div>
-          </form>
-        )}
-
-        {/* Forgot Password Form */}
-        {authView === 'forgotPassword' && !resetEmailSent && (
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <p className="text-slate-300 mb-6">
-                Enter your email address and we'll send you a link to reset your password.
-              </p>
-              <label className="block text-sm text-slate-400 mb-2">Email</label>
-              <div className="relative">
-                <Mail size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  className="w-full app-input pl-10 pr-4 py-3 rounded-xl border border-slate-600/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
-                  required
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full app-action-primary disabled:from-slate-700 disabled:to-slate-800 text-white py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 shadow-xl shadow-blue-500/30 mt-2"
-            >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                'Send Reset Link'
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setAuthView('signIn')}
-              className="w-full flex items-center justify-center gap-2 text-slate-400 hover:text-white transition-colors py-2"
-            >
-              <ArrowLeft size={16} />
-              Back to Sign In
-            </button>
-          </form>
-        )}
-
-        {/* Reset Email Sent Confirmation */}
-        {authView === 'forgotPassword' && resetEmailSent && (
-          <div className="text-center py-6">
-            <div className="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Mail size={32} className="text-blue-400" />
-            </div>
-            <h3 className="text-xl font-semibold text-white mb-3">Check Your Email</h3>
-            <p className="text-slate-300 mb-6">
-              We've sent a password reset link to <span className="text-white font-medium">{email}</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => setAuthView('signIn')}
-              className="app-action-primary text-white px-6 py-4 rounded-xl font-semibold transition-all duration-300 shadow-xl shadow-blue-500/30"
-            >
-              Return to Sign In
-            </button>
-            <p className="text-sm text-slate-400 mt-4">
-              Didn't receive the email?{' '}
-              <button
-                type="button"
-                onClick={() => setResetEmailSent(false)}
-                className="text-blue-400 hover:text-blue-300 transition-colors"
-              >
-                Try again
-              </button>
-            </p>
-          </div>
-        )}
-
-        {/* Security Notice */}
-        <div className="mt-8 pt-6 border-t border-slate-700/50 relative z-10 bg-slate-800/80 p-3 rounded-xl">
-          <div className="flex items-center gap-2 text-slate-300 text-xs justify-center">
-            <Lock size={14} className="text-slate-500" />
-            <span>Secure, encrypted connection to dex.vestio.ai</span>
-          </div>
+              <option value="client">Client</option>
+              <option value="staff">Staff</option>
+            </select>
+          </label>
+          <label className="block">
+            Email
+            <input
+              className="app-input w-full p-3 mt-2 rounded-xl"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="username"
+            />
+          </label>
+          <label className="block">
+            Password
+            <input
+              className="app-input w-full p-3 mt-2 rounded-xl"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+            />
+          </label>
+          {kind === "client" && (
+            <label className="block">
+              Case number
+              <input
+                className="app-input w-full p-3 mt-2 rounded-xl"
+                value={caseNumber}
+                onChange={(e) => setCaseNumber(e.target.value)}
+                maxLength={64}
+                autoCapitalize="none"
+                autoComplete="off"
+                spellCheck={false}
+                required
+              />
+              <small>Capital letters must match your agent's code.</small>
+            </label>
+          )}
+          <button
+            disabled={busy}
+            className="app-action-primary w-full p-3 rounded-xl"
+          >
+            {busy ? "Signing in?" : "Sign in"}
+          </button>
+        </form>
+        <div className="flex justify-between mt-5">
+          <Link to="/forgot-password" onClick={onClose}>
+            Forgot password?
+          </Link>
+          <Link to="/register" onClick={onClose}>
+            Create account
+          </Link>
         </div>
-      </div>
+      </section>
     </div>
   );
-};
-
-export default AuthModal;
-
-
+}

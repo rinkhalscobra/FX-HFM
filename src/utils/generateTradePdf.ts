@@ -86,6 +86,12 @@ export async function generateTradePdf(
 ) {
   const logo = await loadBrandLogo();
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  doc.setProperties({
+    title: 'HFM Trade Statement',
+    subject: 'HFM trading activity statement',
+    author: 'HFM',
+    creator: 'HFM',
+  });
   const pageWidth = doc.internal.pageSize.getWidth();
   const margin = 14;
 
@@ -214,7 +220,7 @@ export async function generateTradePdf(
       doc.setTextColor(130, 130, 130);
       doc.setFont('helvetica', 'normal');
       addBrandLogo(doc, logo, margin, pageH - 11, 6);
-      doc.text('dex.vestio.ai', margin + 8, pageH - 7.5);
+      doc.text('HFM', margin + 8, pageH - 7.5);
       doc.text(`Page ${pageNum} of ${totalPages}`, pageWidth - margin, pageH - 8, { align: 'right' });
 
       if (pageNum > 1) {
@@ -251,5 +257,5 @@ export async function generateTradePdf(
   doc.text(profitStr, margin + 35, summaryY + 8);
 
   const typeLabel2 = tradeType === 'all' ? 'all' : tradeType;
-  doc.save(`trade_statement_${typeLabel2}_${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`hfm_trade_statement_${typeLabel2}_${new Date().toISOString().slice(0, 10)}.pdf`);
 }

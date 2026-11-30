@@ -173,7 +173,7 @@ const detailPages: Record<
 > = {
   spot: {
     family: "product",
-    eyebrow: "Atlas products · Crypto spot",
+    eyebrow: "HFM products · Crypto spot",
     title: "Direct access to digital assets.",
     description:
       "Buy and sell supported crypto assets through a transparent order workflow, then see the resulting holdings, cost context, and activity in the same portfolio.",
@@ -279,7 +279,7 @@ const detailPages: Record<
   },
   futures: {
     family: "product",
-    eyebrow: "Atlas products · Crypto futures",
+    eyebrow: "HFM products · Crypto futures",
     title: "Trade both sides of the market.",
     description:
       "Open long or short directional exposure with configurable leverage, visible margin requirements, liquidation context, and controls attached to the position.",
@@ -387,7 +387,7 @@ const detailPages: Record<
   },
   cfds: {
     family: "product",
-    eyebrow: "Atlas products · Global CFDs",
+    eyebrow: "HFM products · Global CFDs",
     title: "A broader view of global markets.",
     description:
       "Access selected currency pairs, commodities, indices, and equities through one interface while accounting for each market’s schedule and contract terms.",
@@ -495,7 +495,7 @@ const detailPages: Record<
   },
   staking: {
     family: "product",
-    eyebrow: "Atlas products · Staking",
+    eyebrow: "HFM products · Staking",
     title: "Put eligible assets to work.",
     description:
       "Compare available durations and product terms, allocate a supported asset, and follow its status without separating it from the wider portfolio.",
@@ -602,7 +602,7 @@ const detailPages: Record<
   },
   basics: {
     family: "learning",
-    eyebrow: "Atlas learn · Trading basics",
+    eyebrow: "HFM learn · Trading basics",
     title: "Understand the trade before placing it.",
     description:
       "A practical introduction to instruments, quoted prices, positions, profit and loss, and the information a complete trading idea should contain.",
@@ -709,7 +709,7 @@ const detailPages: Record<
   },
   "risk-management": {
     family: "learning",
-    eyebrow: "Atlas learn · Risk management",
+    eyebrow: "HFM learn · Risk management",
     title: "Define risk before opportunity.",
     description:
       "Connect maximum planned loss, position sizing, leverage, exit execution, and portfolio correlation into a process that can be reviewed consistently.",
@@ -815,7 +815,7 @@ const detailPages: Record<
   },
   "order-types": {
     family: "learning",
-    eyebrow: "Atlas learn · Order types",
+    eyebrow: "HFM learn · Order types",
     title: "Choose how the order reaches the market.",
     description:
       "Understand the trade-off between execution speed, price control, trigger conditions, partial fills, and the uncertainty that remains after submission.",
@@ -962,7 +962,7 @@ const OverviewHero = ({ learn = false }: { learn?: boolean }) => (
     <div className="mx-auto grid max-w-[1380px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-[.9fr_1.1fr]">
       <div>
         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300">
-          {learn ? "Atlas learning centre" : "Atlas product directory"}
+          {learn ? "HFM learning centre" : "HFM product directory"}
         </p>
         <h1 className="mt-5 max-w-4xl text-5xl font-medium leading-[1.03] tracking-[-0.055em] sm:text-6xl lg:text-[72px]">
           {learn

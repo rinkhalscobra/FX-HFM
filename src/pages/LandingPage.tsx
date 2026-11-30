@@ -141,12 +141,12 @@ const products = [
 
 const faqs = [
   {
-    question: "Which markets are available on Atlas Market?",
+    question: "Which markets are available on HFM?",
     answer:
-      "Atlas Market brings crypto spot, crypto futures, selected global CFD instruments, staking, and portfolio tools into one account. Product availability may vary by account and jurisdiction.",
+      "HFM brings crypto spot, crypto futures, selected global CFD instruments, staking, and portfolio tools into one account. Product availability may vary by account and jurisdiction.",
   },
   {
-    question: "How does Atlas help me manage trading risk?",
+    question: "How does HFM help me manage trading risk?",
     answer:
       "The workspace surfaces available margin, estimated liquidation levels, open exposure, and position-level stop-loss and take-profit controls. These tools can help structure risk, but they cannot eliminate it.",
   },
@@ -197,7 +197,7 @@ const MarketSparkline = ({ row }: { row: MarketRow }) => (
 );
 
 const TradingTerminal = () => (
-  <div className="landing-terminal relative overflow-hidden rounded-[22px] border border-white/[0.09] bg-[#0c0e16] shadow-[0_40px_100px_rgba(0,0,0,0.5)]">
+  <div className="landing-terminal relative overflow-hidden rounded border border-white/[0.09] bg-[#0c0e16] shadow-[0_40px_100px_rgba(0,0,0,0.5)]">
     <div className="flex h-11 items-center justify-between border-b border-white/[0.07] px-4 sm:px-5">
       <div className="flex items-center gap-3">
         <span className="grid h-7 w-7 place-items-center rounded-full bg-[#f7931a] text-[10px] font-black text-white">
@@ -372,8 +372,8 @@ const TradingTerminal = () => (
 );
 
 const HeroPhoto = () => (
-  <figure className="group relative overflow-hidden rounded-[24px] border border-white/[0.1] bg-[#0c0e16] p-2 shadow-[0_42px_110px_rgba(0,0,0,.52)]">
-    <div className="relative aspect-[3/2] overflow-hidden rounded-[18px]">
+  <figure className="group relative flex flex-col gap-3 overflow-hidden rounded border border-white/[0.1] bg-[#0c0e16] p-3 shadow-[0_42px_110px_rgba(0,0,0,.52)]">
+    <div className="relative aspect-[3/2] overflow-hidden rounded">
       <MarketingImage
         image="homeHero"
         className="h-full w-full object-cover object-center transition duration-700 group-hover:scale-[1.018]"
@@ -384,7 +384,7 @@ const HeroPhoto = () => (
         Global market access
       </div>
     </div>
-    <figcaption className="flex items-center justify-between gap-4 px-4 py-5 sm:px-5">
+    <figcaption className="flex items-center justify-between gap-4 rounded border border-[var(--ref-line)] bg-[var(--ref-surface)] px-4 py-4 sm:px-5">
       <div>
         <p className="text-base font-semibold tracking-tight text-white sm:text-lg">
           Professional tools. A considered experience.
@@ -726,7 +726,7 @@ const LandingPage = () => {
                 Every decision in context.
               </h2>
               <p className="mt-5 max-w-xl text-sm leading-7 text-slate-500">
-                Atlas keeps research, order entry, exposure, and account history
+                HFM keeps research, order entry, exposure, and account history
                 within reach, so you can act without losing sight of the wider
                 portfolio.
               </p>
@@ -1028,7 +1028,7 @@ const LandingPage = () => {
               </h2>
               <p className="mt-5 max-w-sm text-sm leading-7 text-slate-500">
                 Understand the products, platform, and risks before deciding
-                whether Atlas is right for you.
+                whether HFM is right for you.
               </p>
               <Link
                 to="/support"
@@ -1082,7 +1082,7 @@ const LandingPage = () => {
               A clearer way to access the markets.
             </h2>
             <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-slate-500">
-              Open an Atlas Market account and bring research, execution, and
+              Open an HFM account and bring research, execution, and
               portfolio oversight into one focused workspace.
             </p>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">

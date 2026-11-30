@@ -1,6 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabaseClient';
+import type { AccountRole } from '../lib/permissions';
+
+async function authenticate(body: Record<string, unknown>) {
+  const { data: response, error } = await supabase.functions.invoke('hfm-auth', { body });
+  if (error || response?.error) {
+    const detail = error?.context instanceof Response ? await error.context.clone().json().catch(() => null) : null;
+    return { data: { user: null, session: null }, error: new Error(detail?.error || response?.error || error?.message || 'Authentication failed'), role: undefined as AccountRole | undefined };
+  }
+  const data = response.data as { user: User | null; session: Session | null };
+  if (data?.session) {
+    const stored = await supabase.auth.setSession({ access_token: data.session.access_token, refresh_token: data.session.refresh_token });
+    if (stored.error) return { data, error: stored.error, role: undefined as AccountRole | undefined };
+  }
+  return { data, error: null, role: response.role as AccountRole | undefined };
+}
 
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -31,25 +46,13 @@ export const useAuth = () => {
     lastName?: string,
     country?: string,
     phoneNumber?: string,
-    companyKey?: string,
+    _companyKey?: string,
     registrationCode?: string,
   ) => {
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            referral_code: referralCode || null,
-            first_name: firstName || null,
-            last_name: lastName || null,
-            country: country || null,
-            phone_number: phoneNumber || null,
-            onboarding_source: 'website_signup',
-            crm_company_key: companyKey || null,
-            crm_registration_code: registrationCode?.trim().toUpperCase() || null,
-          },
-        },
+      const { data, error } = await authenticate({ action: 'sign_up', email, password,
+        referral_code: referralCode, first_name: firstName, last_name: lastName,
+        country, phone_number: phoneNumber, case_number: registrationCode?.trim(),
       });
 
       if (data.user && data.session && !error) {
@@ -73,8 +76,8 @@ export const useAuth = () => {
     }
   };
 
-  const signIn = (email: string, password: string) =>
-    supabase.auth.signInWithPassword({ email, password });
+  const signIn = (email: string, password: string, caseNumber = '', loginKind: 'client' | 'staff' = 'client') =>
+    authenticate({ action: 'sign_in', email, password, case_number: caseNumber.trim(), login_kind: loginKind });
 
   const signOut = async () => {
     const { error } = await supabase.auth.signOut();

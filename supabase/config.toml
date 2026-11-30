@@ -20,6 +20,14 @@ verify_jwt = false
 [functions.crm-client-access]
 verify_jwt = false
 
+[functions.hfm-auth]
+# Public password exchange; Auth verifies credentials, then the database checks
+# the exact client case number before the browser receives a usable session.
+verify_jwt = false
+
+[functions.hfm-accounts]
+verify_jwt = false
+
 [functions.affiliate-leads]
 verify_jwt = false
 

@@ -1,1 +1,16 @@
-{"name":"","short_name":"","icons":[{"src":"/android-chrome-192x192.png","sizes":"192x192","type":"image/png"},{"src":"/android-chrome-512x512.png","sizes":"512x512","type":"image/png"}],"theme_color":"#ffffff","background_color":"#ffffff","display":"standalone"}
+{
+  "id": "/",
+  "name": "HFM",
+  "short_name": "HFM",
+  "description": "HFM brings crypto spot, futures, selected global markets, staking, and portfolio tools into one trading workspace.",
+  "start_url": "/",
+  "scope": "/",
+  "lang": "en",
+  "icons": [
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "theme_color": "#0b1019",
+  "background_color": "#ffffff",
+  "display": "standalone"
+}

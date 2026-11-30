@@ -22,7 +22,7 @@ html {
 .landing-glow {
   position: absolute;
   z-index: -5;
-  border-radius: 9999px;
+  border-radius: var(--ref-radius);
   filter: blur(90px);
   pointer-events: none;
   animation: landing-float 9s ease-in-out infinite;
@@ -197,7 +197,7 @@ html {
 
   .futures-market-rail input,
   .cfd-market-rail input {
-    border-radius: 0.375rem;
+    border-radius: var(--ref-radius);
   }
 
   .futures-order-ticket select {
@@ -442,7 +442,7 @@ html {
   }
 
   .trading-feature-page .rounded-2xl {
-    border-radius: 0.75rem;
+    border-radius: var(--ref-radius);
   }
 }
 
@@ -528,7 +528,7 @@ input[type="range"].slider-orange {
   -webkit-appearance: none;
   appearance: none;
   height: 8px;
-  border-radius: 5px;
+  border-radius: var(--ref-radius);
   outline: none;
 }
 
@@ -537,7 +537,7 @@ input[type="range"].slider-orange::-webkit-slider-thumb {
   appearance: none;
   width: 20px;
   height: 20px;
-  border-radius: 50%;
+  border-radius: var(--ref-radius);
   background: linear-gradient(135deg, rgb(249, 115, 22), rgb(251, 191, 36));
   cursor: pointer;
   box-shadow: 0 0 10px rgba(249, 115, 22, 0.5);
@@ -552,7 +552,7 @@ input[type="range"].slider-orange::-webkit-slider-thumb:hover {
 input[type="range"].slider-orange::-moz-range-thumb {
   width: 20px;
   height: 20px;
-  border-radius: 50%;
+  border-radius: var(--ref-radius);
   background: linear-gradient(135deg, rgb(249, 115, 22), rgb(251, 191, 36));
   cursor: pointer;
   border: none;
@@ -622,12 +622,12 @@ input[type="range"].slider-orange::-moz-range-thumb:hover {
 
 .custom-scrollbar::-webkit-scrollbar-track {
   background: rgba(15, 23, 42, 0.5);
-  border-radius: 4px;
+  border-radius: var(--ref-radius);
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: rgba(100, 116, 139, 0.5);
-  border-radius: 4px;
+  border-radius: var(--ref-radius);
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
@@ -838,7 +838,7 @@ input[type="range"].slider-thumb::-webkit-slider-thumb {
   appearance: none;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  border-radius: var(--ref-radius);
   background: white;
   cursor: pointer;
   box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
@@ -853,7 +853,7 @@ input[type="range"].slider-thumb::-webkit-slider-thumb:hover {
 input[type="range"].slider-thumb::-moz-range-thumb {
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  border-radius: var(--ref-radius);
   background: white;
   cursor: pointer;
   border: none;

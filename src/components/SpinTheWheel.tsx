@@ -162,17 +162,17 @@ const SpinTheWheel: React.FC = () => {
             </div>
 
             <div className="relative w-[95%] h-[95%]">
-              <div className="absolute inset-0 rounded-full" style={{
+              <div className="circular-graphic absolute inset-0" style={{
                 background: 'radial-gradient(circle at 30% 30%, rgba(99, 102, 241, 0.58), rgba(139, 92, 246, 0.64), rgba(168, 85, 247, 0.56))',
                 boxShadow: '0 0 32px rgba(124, 58, 237, 0.18), inset 0 0 36px rgba(255, 255, 255, 0.06)',
               }}>
-                <div className="absolute inset-2 rounded-full bg-gradient-to-br from-indigo-500/16 via-purple-500/16 to-fuchsia-500/14 backdrop-blur-sm border-4 border-cyan-500/50" style={{
+                <div className="circular-graphic absolute inset-2 bg-gradient-to-br from-indigo-500/16 via-purple-500/16 to-fuchsia-500/14 backdrop-blur-sm border-4 border-cyan-500/50" style={{
                   boxShadow: 'inset 0 0 40px rgba(34, 211, 238, 0.3)',
                 }}>
 
                   <div
                     ref={wheelRef}
-                    className="absolute inset-8 rounded-full overflow-hidden"
+                    className="circular-graphic absolute inset-8 overflow-hidden"
                     style={{
                       transform: `rotate(${rotation}deg)`,
                       transition: isSpinning ? 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)' : 'none',
@@ -226,11 +226,11 @@ const SpinTheWheel: React.FC = () => {
                       })}
                     </svg>
 
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-20 w-20 rounded-full" style={{
+                    <div className="circular-graphic absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-20 w-20" style={{
                       background: 'radial-gradient(circle at 30% 30%, #818cf8, #8b5cf6, #c026d3)',
                       boxShadow: '0 0 18px rgba(124, 58, 237, 0.35), inset 0 0 16px rgba(255, 255, 255, 0.2)',
                     }}>
-                      <div className="absolute inset-2 rounded-full bg-gradient-to-br from-purple-200/40 to-transparent"></div>
+                      <div className="circular-graphic absolute inset-2 bg-gradient-to-br from-purple-200/40 to-transparent"></div>
                     </div>
                   </div>
                 </div>

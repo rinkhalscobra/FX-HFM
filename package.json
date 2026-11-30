@@ -1,5 +1,6 @@
 {
-  "name": "vite-react-typescript-starter",
+  "name": "hfm-trading-platform",
+  "description": "HFM multi-asset trading and portfolio workspace.",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -8,7 +9,10 @@
     "build": "vite build",
     "lint": "eslint .",
     "test:bulk-leads": "node --experimental-strip-types --test tests/bulkLeadActions.test.ts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:permissions": "node --test tests/hfm-permissions.test.mjs",
+    "test:permissions:edge": "deno test --no-lock --node-modules-dir=none tests/hfm-edge.test.ts",
+    "test:permissions:ui": "playwright test"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
@@ -36,7 +40,9 @@
     "write-excel-file": "^4.1.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
     "@eslint/js": "^9.9.1",
+    "@playwright/test": "^1.65.1",
     "@types/nodemailer": "^6.4.14",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^18.3.5",

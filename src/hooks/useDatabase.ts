@@ -1,3 +1,4 @@
+import { roles, type AccountRole } from '../lib/permissions';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from './useAuth';
@@ -109,6 +110,7 @@ export interface DatabaseTransaction {
   currency?: string;
   description: string;
   status: 'completed' | 'pending' | 'failed';
+  workflow_status?: import('../lib/transactionStatus').WorkflowStatus;
   created_at: string;
   updated_at: string;
   withdrawal_details?: Record<string, unknown>;
@@ -191,7 +193,7 @@ export const useDatabase = () => {
   const [referralCount, setReferralCount] = useState(0);
   const [referredUsers, setReferredUsers] = useState<any[]>([]);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
-  const [crmRole, setCrmRole] = useState<'client' | 'workflow_manager' | 'desk_manager' | 'agent' | 'retention_manager' | 'retention' | 'admin'>('client');
+  const [crmRole, setCrmRole] = useState<AccountRole>('client');
 
   // Fetch user balances
   const fetchBalances = useCallback(async () => {
@@ -377,8 +379,7 @@ export const useDatabase = () => {
         setReferralCode(data.referral_code);
         setReferralCount(data.referral_count || 0);
         setIsAdmin(data.is_admin || false);
-        const staffRoles = ['workflow_manager', 'desk_manager', 'agent', 'retention_manager', 'retention'] as const;
-        setCrmRole(data.is_admin ? 'admin' : !roleError && staffRoles.some(role => role === roleData) ? roleData as typeof staffRoles[number] : 'client');
+        setCrmRole(!roleError && roles.includes(roleData as AccountRole) ? roleData as AccountRole : 'client');
       }
     } catch (error) {
       console.error('Error fetching user profile:', error);

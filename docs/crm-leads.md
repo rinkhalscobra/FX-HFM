@@ -175,4 +175,4 @@ countries without an Office, and Offices without a Desk Manager remain in the
 review queues and do not create accounts. **Register** remains only as a retry
 control if automatic account creation fails.
 Invitation delivery requires Supabase Auth email sending and a production
-redirect URL configured for `https://atlasmarketstrade.com/reset-password`.
+redirect URL configured for the deployed HFM site's `/reset-password` route.

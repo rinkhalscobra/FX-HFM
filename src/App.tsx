@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Header';
+import SiteMetadata from './components/SiteMetadata';
 import AccountDashboard from './components/AccountDashboard';
 import TradingAccountBar from './components/TradingAccountBar';
 import TradingTicketPanel from './components/TradingTicketPanel';
@@ -51,13 +52,8 @@ import { useUserLeverage } from './hooks/useUserLeverage';
 import SwapCryptoPage from './components/SwapCryptoPage';
 import SpinTheWheel from './components/SpinTheWheel';
 import PaymentSandbox from './components/PaymentSandbox';
-import AdminCRMPage from './components/AdminCRMPage';
-import AdminIpGate from './components/AdminIpGate';
-import AdminIpAccessPage from './components/AdminIpAccessPage';
-import AdminLeadsPage from './components/AdminLeadsPage';
-import CRMHierarchyPage from './components/CRMHierarchyPage';
-import CRMStaffPage from './components/CRMStaffPage';
-import CRMNetworkGate from './components/CRMNetworkGate';
+import HierarchyWorkspace from './components/HierarchyWorkspace';
+import AccountSessionBoundary from './components/AccountSessionBoundary';
 
 export type TradingMode = 'home' | 'swap' | 'futures' | 'cfd' | 'robot' | 'wallet' | 'profile' | 'staking' | 'wheel' | 'payment_sandbox' | 'history' | 'support';
 
@@ -85,6 +81,7 @@ export interface Transaction {
   currency?: string;
   description: string;
   status: 'completed' | 'pending' | 'failed';
+  workflow_status?: import('./lib/transactionStatus').WorkflowStatus;
   timestamp: string;
   created_at?: string;
 }
@@ -567,6 +564,7 @@ const handleUpdatePassword = async (newPassword: string) => {
 
   return (
     <Router>
+      <SiteMetadata workspaceMode={tradingMode} passwordSetup={isPasswordSetupLink} />
       <div className="min-h-screen app-page-bg text-white">
           <Routes>
             <Route path="/client-access" element={<ClientAccessPage />} />
@@ -599,7 +597,7 @@ const handleUpdatePassword = async (newPassword: string) => {
               isPasswordSetupLink ? (
                 <ResetPasswordPage />
               ) : user ? (
-                <div className="workspace-shell">
+                <AccountSessionBoundary><div className="workspace-shell">
                   {isCrmClientSession && <div className="flex min-h-9 items-center justify-center gap-3 border-b border-amber-400/25 bg-amber-400/10 px-4 py-2 text-center text-xs font-medium text-amber-100"><span>Authorized CRM client session</span><span className="hidden text-amber-300/70 sm:inline">This tab is signed in as the selected client.</span><button type="button" onClick={() => window.close()} className="rounded-md border border-amber-300/25 px-2 py-1 text-[11px] font-semibold hover:bg-amber-300/10">Close client session</button></div>}
                   <Header
                     balancesReady={balancesReady}
@@ -839,83 +837,18 @@ const handleUpdatePassword = async (newPassword: string) => {
                     )}
 
                   </main>
-                </div>
+                </div></AccountSessionBoundary>
               ) : (
                 <Navigate to="/auth" replace />
               )
             } />
 
-            <Route path="/admin" element={
-              authLoading || (user && dbLoading) ? (
-                <div className="flex min-h-screen items-center justify-center app-page-bg text-slate-400">Verifying administrator access...</div>
-              ) : user ? (
-                isAdmin ? <Navigate to="/admin/clients" replace /> : <Navigate to="/dashboard" replace />
-              ) : <Navigate to="/auth" replace />
-            } />
+            {['/admin', '/admin/clients', '/admin/accounts/:accountId', '/admin/hierarchy', '/admin/ip-access', '/admin/leads', '/crm', '/crm/leads'].map(path => (
+              <Route key={path} path={path} element={authLoading || (user && dbLoading)
+                ? <div className="hfm-workspace">Verifying CRM access...</div>
+                : user ? <HierarchyWorkspace /> : <Navigate to="/signin" replace />} />
+            ))}
 
-            <Route path="/admin/clients" element={
-              authLoading || (user && dbLoading) ? (
-                <div className="flex min-h-screen items-center justify-center app-page-bg text-slate-400">Verifying administrator access...</div>
-              ) : user ? (
-                isAdmin ? <AdminIpGate><AdminCRMPage isAdmin /></AdminIpGate> : <Navigate to="/dashboard" replace />
-              ) : (
-                <Navigate to="/auth" replace />
-              )
-            } />
-
-            <Route path="/admin/accounts/:accountId" element={
-              authLoading || (user && dbLoading) ? (
-                <div className="flex min-h-screen items-center justify-center app-page-bg text-slate-400">Verifying administrator access...</div>
-              ) : user ? (
-                isAdmin ? <AdminIpGate><AdminCRMPage isAdmin /></AdminIpGate> : <Navigate to="/dashboard" replace />
-              ) : (
-                <Navigate to="/auth" replace />
-              )
-            } />
-
-            <Route path="/admin/hierarchy" element={
-              authLoading || (user && dbLoading) ? (
-                <div className="flex min-h-screen items-center justify-center app-page-bg text-slate-400">Verifying administrator access...</div>
-              ) : user ? (
-                isAdmin ? <AdminIpGate><CRMHierarchyPage /></AdminIpGate> : <Navigate to="/dashboard" replace />
-              ) : <Navigate to="/auth" replace />
-            } />
-
-            <Route path="/admin/ip-access" element={
-              authLoading || (user && dbLoading) ? (
-                <div className="flex min-h-screen items-center justify-center app-page-bg text-slate-400">Verifying administrator access...</div>
-              ) : user ? (
-                isAdmin ? <AdminIpGate><AdminIpAccessPage /></AdminIpGate> : <Navigate to="/dashboard" replace />
-              ) : <Navigate to="/auth" replace />
-            } />
-
-            <Route path="/admin/leads" element={
-              authLoading || (user && dbLoading) ? (
-                <div className="flex min-h-screen items-center justify-center app-page-bg text-slate-400">Verifying administrator access...</div>
-              ) : user ? (
-                isAdmin ? <AdminIpGate><AdminLeadsPage /></AdminIpGate> : <Navigate to="/dashboard" replace />
-              ) : <Navigate to="/auth" replace />
-            } />
-
-            <Route path="/crm" element={
-              authLoading || (user && dbLoading) ? (
-                <div className="flex min-h-screen items-center justify-center app-page-bg text-slate-400">Verifying CRM access...</div>
-              ) : user ? (
-                isAdmin ? <Navigate to="/admin/clients" replace /> :
-                  (['workflow_manager', 'desk_manager', 'agent', 'retention_manager', 'retention'] as const).some(role => role === crmRole)
-                    ? <CRMNetworkGate><CRMStaffPage role={crmRole as 'workflow_manager' | 'desk_manager' | 'agent' | 'retention_manager' | 'retention'} /></CRMNetworkGate>
-                    : <Navigate to="/dashboard" replace />
-              ) : <Navigate to="/auth" replace />
-            } />
-
-            <Route path="/crm/leads" element={
-              authLoading || (user && dbLoading) ? (
-                <div className="flex min-h-screen items-center justify-center app-page-bg text-slate-400">Verifying CRM access...</div>
-              ) : user && (crmRole === 'workflow_manager' || crmRole === 'desk_manager') ? (
-                <CRMNetworkGate><AdminLeadsPage staffMode /></CRMNetworkGate>
-              ) : <Navigate to="/dashboard" replace />
-            } />
-            
             {/* Auth routes */}
             <Route path="/auth" element={
               user ? <Navigate to="/dashboard" replace /> : <SignInPage />
@@ -956,7 +889,7 @@ const handleUpdatePassword = async (newPassword: string) => {
           
           {/* Auth Modal */}
           {showAuthModal && (
-            <AuthModal onClose={() => setShowAuthModal(false)} />
+            <AuthModal isOpen onClose={() => setShowAuthModal(false)} />
           )}
 
           {/* Market Loading Screen */}

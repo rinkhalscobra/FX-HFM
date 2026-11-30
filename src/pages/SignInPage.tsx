@@ -12,6 +12,8 @@ const SignInPage: React.FC = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loginKind, setLoginKind] = useState<'client' | 'staff'>('client');
+  const [caseNumber, setCaseNumber] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -22,10 +24,10 @@ const SignInPage: React.FC = () => {
     setError('');
 
     try {
-      const { error: signInError } = await signIn(email, password);
+      const { error: signInError, role } = await signIn(email, password, caseNumber, loginKind);
       if (signInError) throw signInError;
       sessionStorage.removeItem('marketLoadingShown');
-      navigate('/dashboard', { replace: true });
+      navigate(role === 'client' ? '/dashboard' : '/crm', { replace: true });
     } catch (signInError: any) {
       setError(signInError.message || 'Unable to sign in');
     } finally {
@@ -56,6 +58,15 @@ const SignInPage: React.FC = () => {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            <label className="block text-sm text-slate-200">Account type
+              <select className="app-input w-full mt-2 rounded-xl p-3" value={loginKind} onChange={event => setLoginKind(event.target.value as 'client' | 'staff')}>
+                <option value="client">Client</option><option value="staff">Staff</option>
+              </select>
+            </label>
+            {loginKind === 'client' && <label className="block text-sm text-slate-200">Case number
+              <input className="app-input w-full mt-2 rounded-xl p-3" value={caseNumber} onChange={event => setCaseNumber(event.target.value)} autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} maxLength={64} required />
+              <span className="block mt-2 text-xs">Enter your agent’s case number exactly, including capital letters.</span>
+            </label>}
             <div>
               <label className="mb-2 block text-sm text-slate-400">{t('auth.email')}</label>
               <div className="relative">

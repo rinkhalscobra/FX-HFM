@@ -1,3 +1,4 @@
+import type { AccountRole } from '../lib/permissions';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +9,7 @@ import type { User as UserType } from '@supabase/supabase-js';
 import { useFiatCurrency, type DisplayCurrency } from '../hooks/useFiatCurrency';
 import { useAppearance } from '../hooks/useAppearance';
 import AppSelect from './AppSelect';
+import BrandLogo from './BrandLogo';
 
 export interface HeaderProps {
   balancesReady?: boolean;
@@ -27,7 +29,7 @@ export interface HeaderProps {
   signOut: () => void;
   marketDataList: MarketData[];
   isAdmin: boolean;
-  crmRole: 'client' | 'workflow_manager' | 'desk_manager' | 'agent' | 'retention_manager' | 'retention' | 'admin';
+  crmRole: AccountRole;
 }
 
 
@@ -75,7 +77,7 @@ export default function Header({ balancesReady = true, tradingMode, setTradingMo
   return <>
     {mobileOpen && <button className="workspace-nav-backdrop" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
     <aside className={`workspace-sidebar ${expanded ? 'is-expanded' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}>
-      <button type="button" onClick={() => selectMode('home')} className="workspace-brand" aria-label="Atlas Market dashboard"><img src="/android-chrome-192x192.png" alt="" /><span>Atlas Market</span></button>
+      <button type="button" onClick={() => selectMode('home')} className="workspace-brand" aria-label="HFM dashboard"><BrandLogo cropPadding className="workspace-brand-logo" /></button>
       <button type="button" onClick={() => setExpanded(value => !value)} className="workspace-collapse" aria-label={expanded ? 'Collapse menu' : 'Expand menu'} aria-expanded={expanded}>{expanded ? <ChevronLeft size={17} /> : <ChevronRight size={17} />}<span>Collapse menu</span></button>
       <nav aria-label="Main navigation">{items.map(({ key, label, icon: Icon, color }) => <button key={key} type="button" title={!expanded ? label : undefined} onClick={() => selectMode(key as TradingMode)} aria-label={label} aria-current={tradingMode === key ? 'page' : undefined} className={`workspace-nav-item ${tradingMode === key ? 'is-active' : ''}`}><Icon size={21} strokeWidth={1.7} style={{ color }} /><span>{label}</span></button>)}</nav>
       <button type="button" className="workspace-signout" onClick={signOut} title="Sign out" aria-label="Sign out"><LogOut size={20} /><span>Sign out</span></button>

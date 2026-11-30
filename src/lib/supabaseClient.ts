@@ -5,6 +5,7 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const clientAccessBootstrap = typeof window !== 'undefined' && window.location.pathname === '/client-access';
 const clientAccessHash = clientAccessBootstrap ? new URLSearchParams(window.location.hash.slice(1)) : null;
 const clientAccessTokenHash = clientAccessHash?.get('token_hash') || null;
+const clientHandoff = clientAccessHash?.get('handoff') || null;
 const clientAccessExpectedUserId = clientAccessHash?.get('client_user_id') || null;
 if (clientAccessBootstrap) sessionStorage.setItem('crm_client_session', 'true');
 export const isCrmClientSession = typeof window !== 'undefined' && sessionStorage.getItem('crm_client_session') === 'true';
@@ -69,6 +70,7 @@ let activeClientAccessExpectedUserId: string | null = null;
 let activeClientAccessPromise: Promise<string | null> | null = null;
 
 export const bootstrapClientAccess = (tokenHash: string, expectedUserId?: string | null): Promise<string | null> => {
+  const handoffProof = new URLSearchParams(window.location.hash.slice(1)).get('handoff') || clientHandoff;
   if (activeClientAccessPromise && activeClientAccessToken === tokenHash && activeClientAccessExpectedUserId === expectedUserId) return activeClientAccessPromise;
 
   activeClientAccessToken = tokenHash;
@@ -85,13 +87,19 @@ export const bootstrapClientAccess = (tokenHash: string, expectedUserId?: string
           Authorization: `Bearer ${supabaseAnonKey}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ token_hash: clientAccessTokenHash, type: 'magiclink' }),
+        body: JSON.stringify({ token_hash: tokenHash, type: 'magiclink' }),
         signal: controller.signal,
       }).then(async response => {
         const payload = await response.json().catch(() => ({})) as Partial<ClientAuthSession> & { msg?: string; message?: string; error_description?: string };
         if (!response.ok) return payload.error_description || payload.message || payload.msg || 'The client access link is invalid or expired.';
         if (!payload.access_token || !payload.refresh_token || !payload.user?.id) return 'The authentication server returned an incomplete client session.';
         if (expectedUserId && payload.user.id !== expectedUserId) return 'The client session identity did not match the selected CRM account.';
+        if (!handoffProof) return 'This client access link has no staff authorization.';
+        const gate = await fetch(`${supabaseUrl}/functions/v1/hfm-auth`, {
+          method: 'POST', headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${payload.access_token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'complete_handoff', handoff: handoffProof }), signal: controller.signal,
+        });
+        if (!gate.ok) return 'Staff authorization expired or the client assignment changed. Open the dashboard again.';
         const session: ClientAuthSession = {
           access_token: payload.access_token,
           refresh_token: payload.refresh_token,

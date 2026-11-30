@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import CaseNumberLabel from './CaseNumberLabel';
 import { Line } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, type ChartOptions } from 'chart.js';
 import { ArrowDown, ArrowUp, ArrowUpDown, BarChart3 as ChartNoAxesColumn, CandlestickChart, ChevronLeft, ChevronRight, MonitorDown, MonitorUp, Repeat2, UserRound, Wallet, Sparkles } from 'lucide-react';
@@ -32,14 +33,18 @@ export default function AccountDashboard({ balancesReady = true, marginReady = t
   const { appearance } = useAppearance();
   const { positionHistory, loadPositionHistory, error, loading } = useFuturesTrading();
   const [clientId, setClientId] = useState<string>(user.user_metadata?.client_id || '');
+  const [historyAccountCurrency, setHistoryAccountCurrency] = useState<DisplayCurrency>('EUR');
   useEffect(() => {
     let active = true;
     void supabase.rpc('get_my_client_onboarding').then(({ data, error: accountError }) => {
-      if (active && !accountError && data?.profile?.client_id) setClientId(data.profile.client_id);
+      if (!active || accountError) return;
+      if (data?.profile?.client_id) setClientId(data.profile.client_id);
+      const baseCurrency = data?.trade_account?.base_currency;
+      if (baseCurrency === 'EUR' || baseCurrency === 'USD') setHistoryAccountCurrency(baseCurrency);
     });
     return () => { active = false; };
   }, [user.id]);
-  const [account, setAccount] = useState('all');
+  const [account, setAccount] = useState<DisplayCurrency>('EUR');
   const [interval, setInterval] = useState('daily');
   const [start, setStart] = useState(() => { const date = new Date(); date.setDate(date.getDate() - 30); return dateValue(date); });
   const [end, setEnd] = useState(() => dateValue(new Date()));
@@ -48,8 +53,8 @@ export default function AccountDashboard({ balancesReady = true, marginReady = t
   const dateError = start > end;
   const trades = useMemo(() => positionHistory.filter(trade => {
     const day = dateValue(new Date(trade.closeTime));
-    return !dateError && account !== 'usd' && day >= start && day <= end;
-  }), [positionHistory, account, start, end, dateError]);
+    return !dateError && account === historyAccountCurrency && day >= start && day <= end;
+  }), [positionHistory, account, historyAccountCurrency, start, end, dateError]);
   const winning = trades.filter(trade => trade.pnl > 0).length;
   const losing = trades.filter(trade => trade.pnl < 0).length;
   const profit = trades.reduce((total, trade) => total + trade.pnl, 0);
@@ -91,17 +96,17 @@ export default function AccountDashboard({ balancesReady = true, marginReady = t
     { label: 'Positions', description: 'Access an overview of all your positions', icon: ChartNoAxesColumn, color: 'yellow', action: () => onNavigate('futures') },
   ];
   return <div className="account-dashboard">
-    <div className="dashboard-welcome"><div><h1>Welcome, {name}</h1><span className="dashboard-client-id" title={clientId || user.id}>{clientId || `${user.id.slice(0, 16).toUpperCase()}...`}</span><span className="dashboard-tier">{tier}</span></div><div className="dashboard-funding"><button type="button" className="ref-button ref-button-primary" disabled={!balancesReady} onClick={() => onWalletAction('deposit')}><MonitorDown size={18} />Deposit</button><button type="button" className="ref-button ref-button-quiet" disabled={!balancesReady || !marginReady} onClick={() => onWalletAction('withdraw')}><MonitorUp size={18} />Withdraw</button></div></div>
+    <div className="dashboard-welcome"><div><h1>Welcome, {name}</h1><span className="dashboard-client-id" title={clientId || user.id}>{clientId || `${user.id.slice(0, 16).toUpperCase()}...`}</span><CaseNumberLabel/><span className="dashboard-tier">{tier}</span></div><div className="dashboard-funding"><button type="button" className="ref-button ref-button-primary" disabled={!balancesReady} onClick={() => onWalletAction('deposit')}><MonitorDown size={18} />Deposit</button><button type="button" className="ref-button ref-button-quiet" disabled={!balancesReady || !marginReady} onClick={() => onWalletAction('withdraw')}><MonitorUp size={18} />Withdraw</button></div></div>
     <section className="dashboard-statistics" aria-label="Trading statistics">
       <div className="dashboard-statistics-left">
-        <div className="dashboard-filters"><label>Select account<AppSelect aria-label="Statistics account" className="ref-select" value={account} onChange={event => setAccount(event.target.value)}><option value="all">All accounts</option><option value="trading">Trading account</option><option value="usd">USD cash account</option></AppSelect></label><div><span className="ref-field-label">Pick a date</span><div className="dashboard-date-range"><input aria-label="Start date" type="date" value={start} max={end} onChange={event => { if (event.target.value) setStart(event.target.value); }} /><span>–</span><input aria-label="End date" type="date" value={end} min={start} onChange={event => { if (event.target.value) setEnd(event.target.value); }} /></div></div><label>Currency<AppSelect aria-label="Dashboard currency" className="ref-select" value={code} onChange={event => setCurrency(event.target.value as DisplayCurrency)}><option value="EUR">EUR</option><option value="USD">USD</option></AppSelect></label></div>
+        <div className="dashboard-filters"><label>Select account<AppSelect aria-label="Statistics account" className="ref-select" value={account} onChange={event => setAccount(event.target.value as DisplayCurrency)}><option value="EUR">EUR Account</option><option value="USD">USD Account</option></AppSelect></label><div><span className="ref-field-label">Pick a date</span><div className="dashboard-date-range"><input aria-label="Start date" type="date" value={start} max={end} onChange={event => { if (event.target.value) setStart(event.target.value); }} /><span>–</span><input aria-label="End date" type="date" value={end} min={start} onChange={event => { if (event.target.value) setEnd(event.target.value); }} /></div></div><label>Currency<AppSelect aria-label="Dashboard currency" className="ref-select" value={code} onChange={event => setCurrency(event.target.value as DisplayCurrency)}><option value="EUR">EUR</option><option value="USD">USD</option></AppSelect></label></div>
         <span className="dashboard-period">{new Date(`${start}T12:00:00`).toLocaleDateString('en-GB')} – {new Date(`${end}T12:00:00`).toLocaleDateString('en-GB')}</span>
         <h2>Statistics</h2>
         {error && <p role="alert" className="ref-negative">Trade statistics could not be loaded. <button type="button" onClick={() => void loadPositionHistory()}>Try again</button></p>}
         {dateError && <p role="alert" className="ref-negative">The start date must be before the end date.</p>}
         <div className="dashboard-stat-cards"><div className="dashboard-stat-total"><div className="dashboard-hit-rate" style={{ background: `conic-gradient(#177f89 ${hitRate}%, var(--ref-line) 0)` }}><div><strong>{hitRate}%</strong><span>Hit rate</span></div></div><div className="dashboard-stat-count"><ArrowUpDown size={30} /><strong>{loading ? '…' : trades.length}</strong><span>Total trades</span></div></div><div className="dashboard-stat-card is-winning"><ArrowUp size={32} strokeWidth={1.3} /><strong>{loading ? '…' : winning}</strong><span>Winning trades</span></div><div className="dashboard-stat-card is-losing"><ArrowDown size={32} strokeWidth={1.3} /><strong>{loading ? '…' : losing}</strong><span>Losing trades</span></div><div className="dashboard-stat-card is-profit"><ChartNoAxesColumn size={32} strokeWidth={1.3} /><strong>{formatFiat(profit)}</strong><span>Total Profit</span></div></div>
       </div>
-      <div className="dashboard-pnl"><div className="dashboard-section-heading"><h2>Profit & Loss</h2><div><button type="button" className="ref-icon-button" aria-label="Previous period" onClick={() => movePeriod(-1)} disabled={dateError}><ChevronLeft size={16} /></button><button type="button" className="ref-icon-button" aria-label="Next period" onClick={() => movePeriod(1)} disabled={dateError}><ChevronRight size={16} /></button><AppSelect aria-label="Profit and loss interval" value={interval} onChange={event => setInterval(event.target.value)} className="ref-select"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></AppSelect></div></div><div className="dashboard-pnl-chart"><Line data={chartData} options={options} />{!trades.length && <p>{loading ? 'Loading trades…' : error ? 'Trade data unavailable' : 'No closed trades in this period'}</p>}</div></div>
+      <div className="dashboard-pnl"><div className="dashboard-section-heading"><h2>Profit & Loss</h2><div><button type="button" className="ref-icon-button" aria-label="Previous period" onClick={() => movePeriod(-1)} disabled={dateError}><ChevronLeft size={16} /></button><button type="button" className="ref-icon-button" aria-label="Next period" onClick={() => movePeriod(1)} disabled={dateError}><ChevronRight size={16} /></button><AppSelect aria-label="Profit and loss interval" value={interval} onChange={event => setInterval(event.target.value)} className="ref-select"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></AppSelect></div></div><div className="dashboard-pnl-chart"><Line data={chartData} options={options} />{!trades.length && <p>{loading ? 'Loading trades…' : error ? 'Trade data unavailable' : `No closed trades for the ${account} account in this period`}</p>}</div></div>
     </section>
     <div className="dashboard-bottom-grid"><section><div className="dashboard-section-heading"><h2>Trading Accounts</h2><button type="button" className="ref-button ref-button-primary" onClick={() => onWalletAction('overview')}>Manage accounts</button></div><div className="dashboard-account-cards">{(['EUR', 'USD'] as const).map(currency => {
       const balance = !balancesReady ? '--' : currency === 'EUR' ? formatEur(convertUsdToEur(usdtBalance)) : formatUsd(usdBalance);

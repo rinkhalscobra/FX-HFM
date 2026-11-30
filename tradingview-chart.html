@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TradingView Advanced Chart</title>
+    <link rel="stylesheet" href="/ui-tokens.css">
+    <title>Market Chart | HFM</title>
+    <meta name="application-name" content="HFM">
+    <meta name="description" content="Review market charts and price movements in the HFM trading workspace.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0b1019">
     <style>
         * {
             margin: 0;
@@ -103,7 +108,7 @@
             background-color: #065f46;
             color: #10b981;
             padding: 6px 12px;
-            border-radius: 8px;
+            border-radius: var(--ref-radius);
             font-size: 12px;
             font-weight: 500;
         }
@@ -131,7 +136,7 @@
         .interval-selector {
             display: flex;
             background-color: #334155;
-            border-radius: 8px;
+            border-radius: var(--ref-radius);
             padding: 4px;
             gap: 2px;
         }
@@ -141,7 +146,7 @@
             border: none;
             color: #94a3b8;
             padding: 6px 12px;
-            border-radius: 6px;
+            border-radius: var(--ref-radius);
             font-size: 12px;
             font-weight: 500;
             cursor: pointer;
@@ -163,7 +168,7 @@
             border: none;
             color: white;
             padding: 8px 16px;
-            border-radius: 8px;
+            border-radius: var(--ref-radius);
             font-size: 12px;
             font-weight: 500;
             cursor: pointer;

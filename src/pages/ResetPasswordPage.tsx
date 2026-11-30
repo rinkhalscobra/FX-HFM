@@ -18,7 +18,7 @@ const ResetPasswordPage: React.FC = () => {
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
 
-  const { updatePassword } = useAuth();
+  const { updatePassword, signOut } = useAuth();
   const [isInvite] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('type') === 'invite');
   const [isSessionSet, setIsSessionSet] = useState(false);
 
@@ -59,8 +59,8 @@ const ResetPasswordPage: React.FC = () => {
     try {
       if (!isSessionSet) throw new Error('Verify your invitation or reset link first.');
       // Validate passwords
-      if (password.length < 6) {
-        throw new Error('Password must be at least 6 characters long');
+      if (password.length < 12) {
+        throw new Error('Password must be at least 12 characters long');
       }
 
       if (password !== confirmPassword) {
@@ -74,6 +74,7 @@ const ResetPasswordPage: React.FC = () => {
         throw error;
       }
 
+      await signOut();
       setSuccess(true);
       
       // Redirect to sign in after 3 seconds

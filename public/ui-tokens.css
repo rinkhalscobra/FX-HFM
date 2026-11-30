@@ -1,0 +1,4 @@
+/* Shared by the application and standalone chart document. */
+:root {
+  --ref-radius: 4px;
+}

@@ -52,7 +52,7 @@ const footerGroups = [
   {
     title: "Company",
     links: [
-      { label: "About Atlas", to: "/company" },
+      { label: "About HFM", to: "/company" },
       { label: "Our approach", to: "/company#approach" },
       { label: "Support centre", to: "/support" },
       { label: "Contact", to: "/support#contact" },
@@ -82,13 +82,13 @@ export const MarketingHeader = () => {
       <div className="marketing-chrome relative z-[60] border-b border-white/[0.06] text-[11px] text-slate-500">
       </div>
       <header className="marketing-chrome sticky top-0 z-50 border-b border-white/[0.07]">
-        <div className="mx-auto flex h-[72px] max-w-[1380px] items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex h-[72px] max-w-[1380px] items-center justify-between px-5 sm:h-20 sm:px-8">
           <Link
             to="/"
             className="flex shrink-0 items-center"
-            aria-label="Atlas Market home"
+            aria-label="HFM home"
           >
-            <BrandLogo className="h-11 w-[142px] object-contain object-left" />
+            <BrandLogo cropPadding className="h-[52px] w-16 sm:h-14 sm:w-[70px]" />
           </Link>
 
           <nav
@@ -184,7 +184,7 @@ export const MarketingFooter = () => (
     <div className="mx-auto max-w-[1380px] px-5 pb-8 pt-16 sm:px-8 lg:pt-20">
       <div className="grid gap-12 border-b border-white/[0.08] pb-14 lg:grid-cols-[1.25fr_2fr]">
         <div className="max-w-sm">
-          <BrandLogo className="h-12 w-[156px] object-contain object-left" />
+          <BrandLogo cropPadding className="h-[72px] w-[90px] sm:h-20 sm:w-[100px]" />
           <p className="mt-6 text-sm leading-6 text-slate-500">
             A multi-market trading workspace designed for clear decisions,
             precise execution, and complete portfolio visibility.
@@ -276,7 +276,7 @@ export const MarketingFooter = () => (
           </p>
         </div>
         <div className="mt-7 flex flex-col gap-3 border-t border-white/[0.06] pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Atlas Market. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} HFM. All rights reserved.</p>
           <p>
             Market data shown on public pages may be delayed or illustrative.
           </p>

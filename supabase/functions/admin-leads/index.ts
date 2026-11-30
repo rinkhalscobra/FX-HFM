@@ -14,6 +14,7 @@ import {
   routePhoneToOffice,
 } from "../_shared/leadPhoneRouting.ts";
 import { automaticallyRegisterRoutedLeads } from "../_shared/automaticLeadRegistration.ts";
+import { clients as hfmClients } from '../_shared/hfm-http.ts';
 import { canExportLeads } from "../_shared/leadExportAccess.ts";
 
 const cors = {
@@ -714,6 +715,12 @@ Deno.serve(async (request) => {
     if (authError || !actor.user)
       return json({ error: "Invalid CRM session" }, 401);
     const actorId = actor.user.id;
+    const { data: access, error: accessError } = await hfmClients(request).actor.rpc('hfm_context');
+    if (accessError || access?.role !== 'superior_admin') {
+      return json({ error: 'Legacy lead imports require an active Superior Admin session' }, 403);
+    }
+    if (action === 'register_lead') return json({ error: 'Register clients using an active agent case number in the account workspace' }, 400);
+
     const [
       { data: profile, error: profileError },
       { data: staffRole, error: roleError },
@@ -739,16 +746,6 @@ Deno.serve(async (request) => {
       request.headers.get("cf-connecting-ip") ||
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       "";
-    if (isAdmin) {
-      if (!clientIp)
-        return json({ error: "Administrator network access required" }, 403);
-      const { data: ipAllowed, error: ipError } = await admin.rpc(
-        "crm_is_ip_allowlisted",
-        { p_ip: clientIp },
-      );
-      if (ipError || ipAllowed !== true)
-        return json({ error: "Administrator network access required" }, 403);
-    }
     const staffActions =
       actorRole === "workflow_manager"
         ? [
@@ -771,7 +768,6 @@ Deno.serve(async (request) => {
         403,
       );
     }
-    if (!clientIp) return json({ error: "CRM network access required" }, 403);
     const requestedCompanyId =
       typeof body.company_id === "string" ? body.company_id : null;
     const { data: actorContext, error: contextError } = await admin.rpc(
@@ -794,7 +790,7 @@ Deno.serve(async (request) => {
 
     if (action === "export_leads") {
       if (!canExportLeads(isAdmin, clientIp))
-        return json({ error: "Lead export is not available from this network" }, 403);
+        return json({ error: "Superior Admin access required" }, 403);
 
       const status = ["new", "inviting", "registered", "existing"].includes(
         String(body.status),
@@ -985,7 +981,7 @@ Deno.serve(async (request) => {
         .eq("company_id", companyId);
       if (officeError) throw officeError;
       const officeById = new Map(
-        (officeRows || []).map((office) => [
+        (officeRows || []).map((office: { id: string; code: string | null; name: string | null }) => [
           String(office.id),
           `${String(office.code || "").trim()} · ${String(office.name || "").trim()}`.replace(
             /^ · | · $/g,
@@ -1635,7 +1631,7 @@ Deno.serve(async (request) => {
         }),
         total: assigneeTotal ?? leadResult.count ?? 0,
         sources: isAdmin
-          ? (sourceResult.data || []).map((source) => ({
+          ? (sourceResult.data || []).map((source: { id: string; [key: string]: unknown }) => ({
               ...source,
               lead_count: sourceCountById.get(String(source.id)) || 0,
             }))

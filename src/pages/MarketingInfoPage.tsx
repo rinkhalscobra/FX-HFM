@@ -159,7 +159,7 @@ const PlatformPage = () => {
   return (
     <>
       <PageHero
-        eyebrow="Atlas platform"
+        eyebrow="HFM platform"
         title="A trading workspace without the noise."
         description="Built to keep research, execution, and portfolio management connected—whether you are checking one market or managing several positions."
         primary={{
@@ -259,7 +259,7 @@ const PlatformPage = () => {
           >
             <p>
               Balances, positions, working orders, and longer-term allocations
-              all affect the same portfolio. Atlas keeps that relationship
+              all affect the same portfolio. HFM keeps that relationship
               visible so decisions are made with fuller context.
             </p>
             <ul className="mt-7 space-y-3">
@@ -406,7 +406,7 @@ const MarketsPage = () => {
       icon: Globe2,
       title: "Global CFDs",
       eyebrow: "One account, broader markets",
-      text: "Follow selected forex, commodities, indices, and equities without leaving the Atlas market workspace.",
+      text: "Follow selected forex, commodities, indices, and equities without leaving the HFM workspace.",
       features: [
         "Currency pairs and metals",
         "Selected indices and equities",
@@ -417,7 +417,7 @@ const MarketsPage = () => {
   return (
     <>
       <PageHero
-        eyebrow="Atlas markets"
+        eyebrow="HFM markets"
         title="More ways to express a market view."
         description="Move across digital assets and selected global markets from one account—with consistent tools, clearer product context, and portfolio-wide visibility."
         primary={{ label: "Compare product routes", to: "/products" }}
@@ -846,9 +846,9 @@ const SecurityPage = () => {
   return (
     <>
       <PageHero
-        eyebrow="Security at Atlas"
+        eyebrow="Security at HFM"
         title="Confidence begins with control."
-        description="Security is more than a login screen. Atlas combines account safeguards, verification workflows, activity visibility, and trading risk tools across the client experience."
+        description="Security is more than a login screen. HFM combines account safeguards, verification workflows, activity visibility, and trading risk tools across the client experience."
         primary={{
           label: "Review account safeguards",
           to: "/security#safeguards",
@@ -984,9 +984,9 @@ const SecurityPage = () => {
 const CompanyPage = () => (
   <>
     <PageHero
-      eyebrow="About Atlas"
+      eyebrow="About HFM"
       title="Built for clearer market participation."
-      description="Atlas Market brings multi-asset access, modern execution tools, and portfolio visibility into one considered experience."
+      description="HFM brings multi-asset access, modern execution tools, and portfolio visibility into one considered experience."
       primary={{ label: "Read our approach", to: "/company#approach" }}
       secondary={{ label: "See the platform", to: "/platform" }}
       aside={
@@ -1066,7 +1066,7 @@ const CompanyPage = () => (
         >
           <p>
             Serious market tools should feel dependable, direct, and respectful
-            of the user’s time. Atlas is developed around that standard—from the
+            of the user’s time. HFM is developed around that standard—from the
             first market search to the complete account history.
           </p>
         </SectionIntro>
@@ -1129,7 +1129,7 @@ const CompanyPage = () => (
 const SupportPage = () => (
   <>
     <PageHero
-      eyebrow="Atlas support"
+      eyebrow="HFM support"
       title="Answers when you need them."
       description="Find guidance on accounts, funding, trading products, portfolio activity, and security—or reach the support team for account-specific help."
       primary={{ label: "Browse help categories", to: "/support#topics" }}
@@ -1257,7 +1257,7 @@ const SupportPage = () => (
           ))}
           <div className="sm:col-span-2 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-5 text-xs leading-6 text-amber-100/60">
             Never send a password, one-time code, recovery phrase, private key,
-            or full payment-card details. Atlas support does not need these
+            or full payment-card details. HFM support does not need these
             secrets to investigate an account request.
           </div>
         </div>
@@ -1356,7 +1356,7 @@ const legalCopy = {
     eyebrow: "Legal information",
     title: "Privacy policy",
     intro:
-      "This page describes the categories of information used to provide, secure, and improve the Atlas Market experience.",
+      "This page describes the categories of information used to provide, secure, and improve the HFM experience.",
     summary: [
       ["Coverage", "Account and platform data"],
       ["Purpose", "Operate, secure, and support"],
@@ -1395,7 +1395,7 @@ const legalCopy = {
     eyebrow: "Legal information",
     title: "Terms of use",
     intro:
-      "These website terms describe the basic conditions for accessing Atlas Market public pages and account services.",
+      "These website terms describe the basic conditions for accessing HFM public pages and account services.",
     summary: [
       ["Scope", "Website and account services"],
       ["Availability", "Eligibility dependent"],

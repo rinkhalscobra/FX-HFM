@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { visibleTransactionStatus } from '../lib/transactionStatus';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -322,10 +323,13 @@ const WalletPage: React.FC<WalletPageProps> = ({
 
   const getStatusColor = (status: string) => {
     switch (status) {
+      case 'approved':
       case 'completed':
         return 'text-green-400';
+      case 'processing':
       case 'pending':
         return 'text-yellow-400';
+      case 'rejected':
       case 'failed':
         return 'text-red-400';
       default:
@@ -335,10 +339,13 @@ const WalletPage: React.FC<WalletPageProps> = ({
 
   const getStatusIcon = (status: string) => {
     switch (status) {
+      case 'approved':
       case 'completed':
         return <CheckCircle size={14} className="text-green-400" />;
+      case 'processing':
       case 'pending':
         return <Clock size={14} className="text-yellow-400" />;
+      case 'rejected':
       case 'failed':
         return <AlertTriangle size={14} className="text-red-400" />;
       default:
@@ -617,9 +624,9 @@ const WalletPage: React.FC<WalletPageProps> = ({
                         {showBalance ? `${isPositiveTransaction(transaction.type) ? '+' : ''}${formatTransactionAmount(transaction)}` : '••••••'}
                       </div>
                       <div className="flex items-center gap-1">
-                        {getStatusIcon(transaction.status)}
-                        <span className={`text-xs ${getStatusColor(transaction.status)}`}>
-                          {transaction.status}
+                        {getStatusIcon(visibleTransactionStatus(transaction))}
+                        <span className={`text-xs ${getStatusColor(visibleTransactionStatus(transaction))}`}>
+                          {visibleTransactionStatus(transaction).replace(/^./, letter => letter.toUpperCase())}
                         </span>
                       </div>
                     </div>
@@ -890,9 +897,9 @@ const WalletPage: React.FC<WalletPageProps> = ({
                       {showBalance ? `${isPositiveTransaction(transaction.type) ? '+' : ''}${formatTransactionAmount(transaction)}` : '••••••'}
                     </div>
                     <div className="flex items-center gap-1">
-                      {getStatusIcon(transaction.status)}
-                      <span className={`text-sm ${getStatusColor(transaction.status)}`}>
-                        {transaction.status}
+                      {getStatusIcon(visibleTransactionStatus(transaction))}
+                      <span className={`text-sm ${getStatusColor(visibleTransactionStatus(transaction))}`}>
+                        {visibleTransactionStatus(transaction).replace(/^./, letter => letter.toUpperCase())}
                       </span>
                     </div>
                   </div>
