@@ -54,8 +54,21 @@ GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO authenticate
 GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.balances ENABLE ROW LEVEL SECURITY;
-CREATE POLICY legacy_everyone ON public.users FOR ALL TO authenticated USING(true) WITH CHECK(true);
-CREATE POLICY legacy_everyone ON public.balances FOR ALL TO authenticated USING(true) WITH CHECK(true);
+-- Real legacy policies retain function OID dependencies when the RPC migration
+-- renames/moves their helper. Keep them permissive to exercise hfm_boundary too.
+CREATE FUNCTION public.check_admin_role(user_id uuid) RETURNS boolean
+ LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
+ SELECT EXISTS(SELECT 1 FROM public.users u WHERE u.id=user_id AND u.is_admin)
+$$;
+CREATE POLICY legacy_everyone ON public.users FOR ALL TO authenticated
+ USING(public.check_admin_role(auth.uid()) OR auth.uid() IS NOT NULL)
+ WITH CHECK(public.check_admin_role(auth.uid()) OR auth.uid() IS NOT NULL);
+CREATE POLICY legacy_everyone ON public.balances FOR ALL TO authenticated
+ USING(public.check_admin_role(auth.uid()) OR auth.uid() IS NOT NULL)
+ WITH CHECK(public.check_admin_role(auth.uid()) OR auth.uid() IS NOT NULL);
+ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Admins can manage all transactions" ON public.transactions FOR ALL TO authenticated
+ USING(public.check_admin_role(auth.uid())) WITH CHECK(public.check_admin_role(auth.uid()));
 INSERT INTO public.crm_companies(id,name) VALUES('10000000-0000-0000-0000-000000000001','Company'),('10000000-0000-0000-0000-000000000002','Other company');
 INSERT INTO public.crm_offices(id,name,code,company_id) VALUES
 ('20000000-0000-0000-0000-000000000001','Berlin','BER','10000000-0000-0000-0000-000000000001'),

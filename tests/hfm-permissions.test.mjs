@@ -40,6 +40,52 @@ test("HFM database hierarchy and workflows", async (t) => {
       );
     }
   }
+  await t.test("legacy policy dependencies reproduce 42501 after RPC retirement", async () => {
+    await actor(6);
+    for (const table of ["users", "balances", "transactions"]) {
+      await assert.rejects(() => db.query(`SELECT * FROM ${table}`), (error) => {
+        assert.equal(error.code, "42501");
+        assert.match(error.message, /permission denied for function hfm_legacy_\d+/);
+        return true;
+      });
+    }
+    await root();
+  });
+  const policyRepair = readFileSync(
+    "supabase/migrations/20261130120000_rebind_legacy_policy_functions.sql", "utf8",
+  );
+  await db.exec(policyRepair);
+  await t.test("policy repair restores scoped reads and keeps private implementations revoked", async () => {
+    await actor(11);
+    assert.equal(await scalar("SELECT count(*)::int value FROM users"), 1);
+    assert.equal(await scalar("SELECT count(*)::int value FROM balances"), 1);
+    assert.equal(await scalar("SELECT count(*)::int value FROM transactions"), 4);
+    await actor(6);
+    assert.equal(await scalar("SELECT count(*)::int value FROM transactions"), 0);
+    await actor(1);
+    assert.equal(await scalar("SELECT count(*)::int value FROM transactions"), 4);
+    await root();
+    assert.equal(await scalar(`SELECT count(*)::int value FROM pg_depend dep
+      JOIN pg_proc fn ON fn.oid=dep.refobjid
+      JOIN pg_namespace ns ON ns.oid=fn.pronamespace
+      WHERE dep.classid='pg_policy'::regclass AND dep.refclassid='pg_proc'::regclass
+        AND ns.nspname='crm_private' AND fn.proname ~ '^hfm_legacy_[0-9]+$'`), 0);
+    assert.equal(await scalar(`SELECT count(*)::int value FROM pg_proc fn
+      JOIN pg_namespace ns ON ns.oid=fn.pronamespace
+      WHERE ns.nspname='crm_private' AND fn.proname ~ '^hfm_legacy_[0-9]+$'
+        AND (has_function_privilege('authenticated',fn.oid,'EXECUTE')
+          OR has_function_privilege('anon',fn.oid,'EXECUTE'))`), 0);
+    const policy = (await db.query(`SELECT polcmd,polpermissive,
+      pg_get_expr(polqual,polrelid) AS using_expression,
+      pg_get_expr(polwithcheck,polrelid) AS check_expression
+      FROM pg_policy WHERE polname='Admins can manage all transactions'`)).rows[0];
+    assert.equal(policy.polcmd, "*");
+    assert.equal(policy.polpermissive, true);
+    assert.match(policy.using_expression, /check_admin_role\(/);
+    assert.match(policy.check_expression, /check_admin_role\(/);
+    // Reapplying the repair must leave all policies and permissions intact.
+    await db.exec(policyRepair);
+  });
   await t.test(
     "migration preserves identities, balances and quarantines conflicting legacy links",
     async () => {
