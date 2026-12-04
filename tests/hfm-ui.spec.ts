@@ -208,10 +208,74 @@ const languageExpectations = [
   { code: 'en', welcome: 'Welcome,', statistics: 'Statistics', account: 'Select account', profile: 'Profile' },
 ];
 
+test('Twelve Data stays paused across market navigation, timers, focus and manual refresh', async ({ page }) => {
+  await mock(page, 'client');
+  const providerRequests: string[] = [];
+  page.on('request', request => {
+    if (/twelvedata\.com|\/functions\/v1\/(?:cfd-market-data|twelve-crypto-market-data)/i.test(request.url())) {
+      providerRequests.push(request.url());
+    }
+  });
+  await page.clock.install();
+  await page.goto('/dashboard');
+  await expect(page.locator('.dashboard-welcome h1')).toBeVisible();
+  for (const market of ['CFD', 'Futures', 'Swap']) {
+    await page.locator(`.workspace-nav-item[aria-label="${market}"]`).click();
+    await expect(page.getByText('Market data paused', { exact: false }).first()).toBeVisible();
+    await page.clock.fastForward('05:00');
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('focus'));
+      window.dispatchEvent(new Event('online'));
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    const retry = page.getByRole('button', { name: /Retry quote|Refresh/, exact: false }).first();
+    if (await retry.isVisible()) await retry.click();
+  }
+  expect(providerRequests).toEqual([]);
+});
+
 async function selectLanguage(page: Page, language: string) {
   await page.locator('.workspace-language [role="combobox"]').first().click();
   await page.getByRole('option', { name: language.toUpperCase(), exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', language);
+}
+
+for (const failure of ['network', 'missing', 'server', 'credentials'] as const) {
+  test(`staff sign-in handles ${failure} failures without creating a session`, async ({ page }) => {
+    await page.routeWebSocket('**/*', socket => socket.close());
+    await page.addInitScript(() => {
+      localStorage.setItem('i18nextLng', 'en');
+      sessionStorage.setItem('marketLoadingShown', 'true');
+    });
+    let authRequests = 0;
+    await page.route('**/*', route => {
+      const request = route.request();
+      if (request.url().startsWith('http://127.0.0.1:5180')) return route.continue();
+      if (request.url() === `${host}/functions/v1/hfm-auth`) {
+        authRequests++;
+        expect(request.postDataJSON()).toMatchObject({ action: 'sign_in', login_kind: 'staff' });
+        if (failure === 'network') return route.abort('failed');
+        const status = failure === 'missing' ? 404 : failure === 'server' ? 503 : 401;
+        return route.fulfill({ status, json: failure === 'credentials'
+          ? { error: 'Invalid sign-in credentials' }
+          : { code: 'NOT_FOUND', message: 'Requested function was not found' } });
+      }
+      return route.fulfill({ json: [] });
+    });
+    await page.goto('/signin');
+    await page.locator('form select').selectOption('staff');
+    await page.locator('input[type="email"]').fill('staff@example.test');
+    await page.locator('input[type="password"]').fill('InvalidPassword');
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.getByText(failure === 'credentials'
+      ? 'Invalid sign-in credentials'
+      : 'The authentication service is unavailable. Please try again later or contact support.', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/signin$/);
+    await expect(page.locator('form button[type="submit"]')).toBeEnabled();
+    expect(authRequests).toBe(1);
+    const storedSession = await page.evaluate(key => localStorage.getItem(key), `sb-${new URL(host).hostname.split('.')[0]}-auth-token`);
+    expect(storedSession).toBeNull();
+  });
 }
 
 test('all five languages update the dashboard, navigation, filters and open menus', async ({ page }) => {

@@ -1,6 +1,7 @@
 import { translate, useLocale } from '../lib/localization';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { TWELVE_DATA_PAUSED } from '../config/marketData';
 
 type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'disconnected';
 type PriceDirection = 'up' | 'down' | 'neutral';
@@ -36,7 +37,7 @@ export const BybitDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [quotes, setQuotes] = useState<Map<string, CryptoTickerData>>(new Map());
   const [quotesReady, setQuotesReady] = useState(false);
   const [directions, setDirections] = useState<Map<string, PriceDirection>>(new Map());
-  const [connectionState, setConnectionState] = useState<ConnectionState>('connecting');
+  const [connectionState, setConnectionState] = useState<ConnectionState>(TWELVE_DATA_PAUSED ? 'disconnected' : 'connecting');
   const lastRefreshRef = useRef(new Map<string, number>());
   const inflightRef = useRef(new Set<string>());
 
@@ -80,6 +81,7 @@ export const BybitDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, [mergeQuotes]);
 
   const refreshQuote = useCallback(async (symbol: string, force = false) => {
+    if (TWELVE_DATA_PAUSED) return;
     const normalized = symbol.toUpperCase();
     if (!/^[A-Z0-9]{2,24}$/.test(normalized) || document.hidden || !navigator.onLine) return;
     const last = lastRefreshRef.current.get(normalized) || 0;
@@ -106,6 +108,7 @@ export const BybitDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   useEffect(() => { void loadQuotes(); }, [loadQuotes]);
   useEffect(() => {
+    if (TWELVE_DATA_PAUSED) return;
     const { data: { subscription } } = supabase.auth.onAuthStateChange(event => {
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
         window.setTimeout(() => void loadQuotes(), 0);
@@ -114,6 +117,7 @@ export const BybitDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return () => subscription.unsubscribe();
   }, [loadQuotes]);
   useEffect(() => {
+    if (TWELVE_DATA_PAUSED) return;
     const timer = window.setInterval(() => {
       if (!document.hidden && navigator.onLine) void loadQuotes();
     }, 30_000);
@@ -123,6 +127,7 @@ export const BybitDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return () => { window.clearInterval(timer); window.removeEventListener('focus', onFocus); window.removeEventListener('online', onFocus); };
   }, [loadQuotes]);
   useEffect(() => {
+    if (TWELVE_DATA_PAUSED) return;
     const channel = supabase.channel(`twelve-crypto-quotes-${crypto.randomUUID()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'crypto_market_quotes' }, payload => {
         if (payload.new) mergeQuotes([payload.new as StoredQuote]);

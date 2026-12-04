@@ -1,4 +1,5 @@
-import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
+import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { isTwelveDataUrl, TWELVE_DATA_PAUSED } from '../_shared/twelve-data-pause.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -6,7 +7,7 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, GET, OPTIONS, PUT, DELETE',
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -26,11 +27,20 @@ serve(async (req) => {
       )
     }
 
+    if (TWELVE_DATA_PAUSED && isTwelveDataUrl(url)) {
+      return new Response(JSON.stringify({ error: 'Twelve Data is paused', paused: true }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      })
+    }
+
     console.log(`🔄 Proxying ${method || 'GET'} request to: ${url}`)
 
     // Prepare request options
     const requestOptions: RequestInit = {
       method: method || 'GET',
+      // Do not let an indirect URL redirect around the provider pause.
+      ...(TWELVE_DATA_PAUSED ? { redirect: 'error' as const } : {}),
       headers: {
         'Content-Type': 'application/json',
         ...headers,
@@ -100,7 +110,7 @@ serve(async (req) => {
     
     return new Response(
       JSON.stringify({ 
-        error: error.message,
+        error: error instanceof Error ? error.message : 'Proxy request failed',
         details: 'Failed to proxy request to external API'
       }),
       {

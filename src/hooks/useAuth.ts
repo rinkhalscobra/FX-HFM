@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Session, User } from '@supabase/supabase-js';
+import { FunctionsFetchError, FunctionsRelayError, Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabaseClient';
 import type { AccountRole } from '../lib/permissions';
 
 async function authenticate(body: Record<string, unknown>) {
   const { data: response, error } = await supabase.functions.invoke('hfm-auth', { body });
   if (error || response?.error) {
-    const detail = error?.context instanceof Response ? await error.context.clone().json().catch(() => null) : null;
-    return { data: { user: null, session: null }, error: new Error(detail?.error || response?.error || error?.message || 'Authentication failed'), role: undefined as AccountRole | undefined };
+    const context = error?.context instanceof Response ? error.context : null;
+    const detail = context ? await context.clone().json().catch(() => null) : null;
+    // Missing functions fail browser preflight and surface as FunctionsFetchError.
+    // Keep service outages separate from a genuine credentials rejection.
+    const unavailable = error instanceof FunctionsFetchError || error instanceof FunctionsRelayError
+      || context?.status === 404 || (context !== null && context.status >= 500);
+    const message = unavailable
+      ? 'The authentication service is unavailable. Please try again later or contact support.'
+      : detail?.error || response?.error || error?.message || 'Authentication failed';
+    return { data: { user: null, session: null }, error: new Error(message), role: undefined as AccountRole | undefined };
   }
   const data = response.data as { user: User | null; session: Session | null };
   if (data?.session) {

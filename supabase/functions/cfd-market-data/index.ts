@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.39.0";
 import { CFD_INSTRUMENTS } from "../../../src/constants/tradingPairs.ts";
+import { twelveDataPauseResponse } from "../_shared/twelve-data-pause.ts";
 
 type InstrumentType = "forex" | "commodity" | "stock" | "index";
 type RequestedInstrument = { symbol: string; type: InstrumentType };
@@ -250,6 +251,8 @@ const refreshPrices = async (
 };
 
 Deno.serve(async (request: Request) => {
+  const paused = twelveDataPauseResponse();
+  if (paused) return paused;
   if (request.method === "OPTIONS") return new Response("ok", { status: 200, headers: corsHeaders });
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 

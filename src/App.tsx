@@ -1,4 +1,5 @@
 import { translate, useLocale } from './lib/localization';
+import { TWELVE_DATA_PAUSED } from './config/marketData';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Header';
@@ -145,7 +146,7 @@ function AppContent() {
   // The selected CFD quote is refreshed while its workspace is open.
   // Supabase Realtime pushes each stored quote to the UI without reloading it.
   useEffect(() => {
-    if (!user || tradingMode !== 'cfd') return;
+    if (TWELVE_DATA_PAUSED || !user || tradingMode !== 'cfd') return;
     const refreshSelected = () => {
       if (!document.hidden) void refreshQuotes(selectedPair);
     };
@@ -163,7 +164,7 @@ function AppContent() {
   }, [refreshQuotes, selectedPair, tradingMode, user]);
 
   useEffect(() => {
-    if (!user || tradingMode !== 'futures') return;
+    if (TWELVE_DATA_PAUSED || !user || tradingMode !== 'futures') return;
     const refreshSelected = () => {
       if (!document.hidden) void refreshCryptoQuote(selectedPair);
     };

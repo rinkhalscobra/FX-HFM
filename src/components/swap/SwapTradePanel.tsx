@@ -2,6 +2,7 @@ import { translate, useLocale } from '../../lib/localization';
 import { AlertTriangle, ArrowDown, CheckCircle, Lock, RefreshCw } from 'lucide-react';
 import SwapAssetField, { type SwapAssetFieldProps } from './SwapAssetField';
 import type { SwapCurrency } from './types';
+import { TWELVE_DATA_PAUSED } from '../../config/marketData';
 
 interface SwapTradePanelProps {
   fromField: SwapAssetFieldProps;
@@ -44,7 +45,7 @@ export default function SwapTradePanel({ fromField, toField, fromCurrency, toCur
             </span>
           ) : (
             <>
-              <span className="flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${isBybitConnected && canQuote ? 'bg-green-400' : 'bg-amber-400'}`} />{translate(canQuote ? 'Twelve Data quote' : 'Quote unavailable')}</span>
+              <span className="flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${isBybitConnected && canQuote ? 'bg-green-400' : 'bg-amber-400'}`} />{translate(TWELVE_DATA_PAUSED ? 'Market data paused' : canQuote ? 'Twelve Data quote' : 'Quote unavailable')}</span>
               <button type="button" onClick={onRefresh} className="flex items-center gap-1 text-blue-400 hover:text-blue-300" title={translate("Refresh prices now")}><RefreshCw size={14} /> {translate(" Refresh")}</button>
             </>
           )}

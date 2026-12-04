@@ -7,6 +7,7 @@ import {
   resolveCfdAppSymbol
 } from '../constants/tradingPairs';
 import { supabase } from '../lib/supabaseClient';
+import { TWELVE_DATA_PAUSED } from '../config/marketData';
 
 export interface MarketDataItem {
   id?: string;
@@ -62,7 +63,7 @@ export const MarketDataProvider: React.FC<MarketDataProviderProps> = ({ children
   const [snapshotData, setSnapshotData] = useState<MarketDataItem[]>([]);
   const [quotesReady, setQuotesReady] = useState(false);
   const [lastSnapshotTime, setLastSnapshotTime] = useState<number>(Date.now());
-  const [connectionState, setConnectionState] = useState<ConnectionState>('connecting');
+  const [connectionState, setConnectionState] = useState<ConnectionState>(TWELVE_DATA_PAUSED ? 'disconnected' : 'connecting');
   const [error, setError] = useState<string | null>(null);
   const catalogRefreshInFlightRef = useRef(false);
   const selectedRefreshInFlightRef = useRef(new Set<string>());
@@ -144,6 +145,7 @@ export const MarketDataProvider: React.FC<MarketDataProviderProps> = ({ children
   }, []);
 
   const refreshFreeMarketCache = useCallback(async (symbol?: string, force = false) => {
+    if (TWELVE_DATA_PAUSED) return;
     const instrument = symbol ? getCfdInstrument(symbol) : undefined;
     if (symbol && (!instrument || !FREE_PRICE_SYMBOLS.has(instrument.symbol))) return;
     const instruments = instrument
@@ -207,6 +209,7 @@ export const MarketDataProvider: React.FC<MarketDataProviderProps> = ({ children
 
   // Realtime can be interrupted while the browser sleeps or reconnects.
   useEffect(() => {
+    if (TWELVE_DATA_PAUSED) return;
     const timer = window.setInterval(() => {
       if (!document.hidden && navigator.onLine) void loadDatabaseFallback();
     }, 30_000);
@@ -214,6 +217,7 @@ export const MarketDataProvider: React.FC<MarketDataProviderProps> = ({ children
   }, [loadDatabaseFallback]);
 
   useEffect(() => {
+    if (TWELVE_DATA_PAUSED) return;
     const channel = supabase
       .channel(`market-data-live-${crypto.randomUUID()}`)
       .on(
@@ -270,6 +274,7 @@ export const MarketDataProvider: React.FC<MarketDataProviderProps> = ({ children
   }, [loadDatabaseFallback]);
 
   useEffect(() => {
+    if (TWELVE_DATA_PAUSED) return;
     const catchUp = () => {
       if (document.hidden) return;
       void loadDatabaseFallback();

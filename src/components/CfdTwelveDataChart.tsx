@@ -13,6 +13,7 @@ import { getCfdInstrument } from '../constants/tradingPairs';
 import { useMarketData } from '../contexts/MarketDataContext';
 import { useBybitData } from '../contexts/BybitDataContext';
 import { supabase } from '../lib/supabaseClient';
+import { TWELVE_DATA_PAUSED } from '../config/marketData';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
 
@@ -59,6 +60,7 @@ export default function CfdTwelveDataChart({ selectedPair, market = 'cfd' }: { s
       setLoading(false);
     };
     void load();
+    if (TWELVE_DATA_PAUSED) return () => { active = false; };
     const onHistoryUpdated = (event: Event) => {
       if (market === 'crypto' && (event as CustomEvent<{ symbol: string }>).detail?.symbol === selectedPair) {
         void load();
@@ -154,7 +156,7 @@ export default function CfdTwelveDataChart({ selectedPair, market = 'cfd' }: { s
           </div>
         )}
       </div>
-      <div className="workspace-chart-footer"><span>{selectedPair} / {translate(timeframe)}m</span><span>{translate("Twelve Data / ")}{quote?.timestamp ? new Date(quote.timestamp).toLocaleTimeString(locale, { timeZone: 'UTC' }) : '--'} {translate(" (UTC)")}</span></div>
+      <div className="workspace-chart-footer"><span>{selectedPair} / {translate(timeframe)}m</span><span>{TWELVE_DATA_PAUSED ? translate('Market data paused') : translate("Twelve Data / ")}{' '}{quote?.timestamp ? new Date(quote.timestamp).toLocaleTimeString(locale, { timeZone: 'UTC' }) : '--'} {translate(" (UTC)")}</span></div>
     </div>
   );
 }

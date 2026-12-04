@@ -36,7 +36,7 @@ The old company/IP role model no longer grants account authority. The new worksp
 
 ## Deployment
 
-These changes are prepared locally. They have not been applied to the connected Supabase database or deployed to hosted Edge Functions.
+The frontend, database migrations, and hosted Edge Functions must be released together. Verify the target project's deployment state using the checklist below.
 
 1. Back up the database, including the Auth schema. Rehearse on a staging copy containing the current migration history. Check staff mapping, office vacancies, and historical settlement evidence before a production release.
 2. Identify an existing platform administrator. If none has `is_admin=true` with `company_id IS NULL`, the first migration deliberately aborts rather than choosing a global administrator. In the same migration connection, set `hfm.bootstrap_superior_id` to an explicitly selected **existing administrator UUID**, then run the migration. For example, run `SET hfm.bootstrap_superior_id = '<selected-admin-uuid>';` before the migration SQL. This setting is connection-local; a separate SQL Editor connection does not configure a CLI migration connection.
@@ -46,6 +46,21 @@ These changes are prepared locally. They have not been applied to the connected 
 6. Validate actual hosted Auth sign-in, email confirmation/recovery, staff provisioning, password/email changes, dashboard handoffs, and Realtime delivery on staging. Test two simultaneous connections changing the same funding transaction. Embedded database tests serialize statements and do not replace that hosted concurrency check.
 
 Reverting the frontend alone is not a database rollback. Keep a restorable deployment snapshot and reconcile any activity written after release before considering a rollback. Do not remove the canonical columns or recreate Auth users to undo an assignment change.
+
+### Sign-in reports an unavailable Edge Function
+
+The frontend requires the hosted `hfm-auth` function for both sign-in and registration. A missing function returns HTTP 404 with `NOT_FOUND`; its failed browser CORS preflight can surface as `Failed to send a request to the Edge Function`. Changing passwords or bypassing the function with direct Auth sign-in does not repair this deployment issue and would skip the client case-number/session checks.
+
+After verifying that the hierarchy migrations above are applied, sign in to the Supabase CLI with an account that has Edge Function deployment access to the target project, then deploy the two new endpoints from this repository:
+
+```powershell
+npx supabase login
+npx supabase functions deploy hfm-auth hfm-accounts --remote=fvejfplhmjcmgkhblryt --use-api --no-verify-jwt
+```
+
+The handlers enforce authentication internally; public OPTIONS and password exchange require gateway JWT verification to be disabled, as recorded in `supabase/config.toml`. A CLI HTTP 403 means the current account or token lacks project access or the required permissions. A deployment token needs `edge_functions_write`; listing functions also needs `edge_functions_read`.
+
+Verify that OPTIONS requests to both `/functions/v1/hfm-auth` and `/functions/v1/hfm-accounts` return 200 with the CORS headers from the handlers. An invalid action sent to `hfm-auth` should return its JSON 400 response, rather than a gateway 404. Then verify Staff sign-in and Client sign-in with an exact case number using existing accounts. No service-role key belongs in frontend environment variables.
 
 ## Case numbers and sign-in
 

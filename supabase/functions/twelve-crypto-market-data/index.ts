@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.39.0";
 import { TOP_CRYPTO_PAIRS } from "../../../src/constants/tradingPairs.ts";
+import { twelveDataPauseResponse } from "../_shared/twelve-data-pause.ts";
 
 type Quote = { symbol?: string; status?: string; close?: string; percent_change?: string;
   high?: string; low?: string; volume?: string; last_quote_at?: number; timestamp?: number; is_market_open?: boolean };
@@ -18,7 +19,7 @@ const json = (body: Record<string, unknown>, status = 200) => new Response(JSON.
 const mappings: Mapping[] = [...new Set([
   ...TOP_CRYPTO_PAIRS.filter(item => item.active).map(item => item.symbol),
   "USDCUSDT", "SHIBUSDT", "PEPEUSDT",
-])].flatMap(symbol => {
+])].flatMap<Mapping>(symbol => {
   if (symbol === "KASUSDT") return [];
   if (symbol === "1000PEPEUSDT") return [{ symbol, provider: "PEPE/USD", multiplier: 1000, directUsdt: false }];
   if (symbol === "SHIB1000USDT") return [{ symbol, provider: "SHIB/USD", multiplier: 1000, directUsdt: false }];
@@ -155,6 +156,8 @@ const refresh = async (admin: ReturnType<typeof createClient>, selected: Mapping
 };
 
 Deno.serve(async request => {
+  const paused = twelveDataPauseResponse();
+  if (paused) return paused;
   if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
   const url = Deno.env.get("SUPABASE_URL") || "", serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";

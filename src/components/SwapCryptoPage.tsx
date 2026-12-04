@@ -11,6 +11,7 @@ import SwapRecentSwaps from './swap/SwapRecentSwaps';
 import SwapTradePanel from './swap/SwapTradePanel';
 import SwapWorkspaceHeader from './swap/SwapWorkspaceHeader';
 import type { SwapCurrency } from './swap/types';
+import { TWELVE_DATA_PAUSED } from '../config/marketData';
 
 interface SwapCryptoPageProps {
   usdtBalance: number;
@@ -123,6 +124,7 @@ const SwapCryptoPage: React.FC<SwapCryptoPageProps> = ({
     price: 0 // Will be set by useEffect
   }));
   const refreshSwapQuotes = useCallback(() => {
+    if (TWELVE_DATA_PAUSED) return;
     void Promise.all([fromCurrency.symbol, toCurrency.symbol]
       .filter(symbol => symbol !== 'EUR' && symbol !== 'USD')
       .map(symbol => refreshCryptoQuote(`${symbol}USDT`, true)));
@@ -239,6 +241,7 @@ const SwapCryptoPage: React.FC<SwapCryptoPageProps> = ({
 
   // Set up interval to refresh market data every minute when on swap page
   useEffect(() => {
+    if (TWELVE_DATA_PAUSED) return;
     // Refresh snapshot to get latest prices
     refreshSwapQuotes();
 
